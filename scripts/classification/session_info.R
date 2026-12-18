@@ -3,4 +3,4 @@ source(file.path(snakemake@scriptdir, "00_common.R"))
 suppressPackageStartupMessages({
   library(class); library(randomForest); library(cluster); library(ReactomePA); library(enrichplot)
 })
-writeLines(capture.output(sessionInfo()), out$session)
+writeLines(gsub(path.expand("~"), "~", capture.output(sessionInfo()), fixed = TRUE), out$session)

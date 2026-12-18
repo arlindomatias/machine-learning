@@ -28,8 +28,8 @@ it contains no scientific data and is not a scientific experiment.
 
 ## Persistent layout and storage check
 
-Expected environment variable: `DATA` points to the datasets root. On this
-host it is `/mnt/sda2/HD/Datasets`. Paths below are outside Git.
+Expected environment variable: `DATA` points to the datasets root, on a
+persistent disk. Paths below are outside Git.
 
 ```text
 $DATA/BBB_permeability/mlflow/
@@ -46,7 +46,7 @@ $DATA/BBB_permeability/mlflow/
 Verify storage before starting (run this first if setting up again):
 
 ```bash
-: "${DATA:?Set DATA to the datasets root, e.g. export DATA=/mnt/sda2/HD/Datasets}"
+: "${DATA:?Set DATA to the datasets root, e.g. export DATA=/path/to/datasets}"
 df -h "$DATA"
 test -d "$DATA" && test -w "$DATA"
 mkdir -p "$DATA/BBB_permeability/mlflow/artifacts" \
@@ -56,7 +56,7 @@ rm "$DATA/BBB_permeability/mlflow/.write_test"
 ```
 
 On 2026-12-18 the shared disk was mounted and writable with about 359 GB
-available (`df -h /mnt/sda2/HD/Datasets` showed 932G total, 574G used, 359G
+available (`df -h "$DATA"` showed 932G total, 574G used, 359G
 available, 62% use). The `BBB_permeability` directory was created after the
 existence/write check because it did not exist yet.
 
@@ -89,7 +89,7 @@ conda create -n tracking --file BBB_permeability/envs/tracking.linux-64.pin.txt
 
 The SSL variables are only needed for Conda network operations on this host:
 its base Anaconda certificate bundle
-(`/home/arlindo/anaconda3/ssl/cacert.pem`) is empty. The base installation and
+(`~/anaconda3/ssl/cacert.pem`) is empty. The base installation and
 global Conda configuration were not modified. MLflow itself talks over
 loopback HTTP for this setup.
 
@@ -111,7 +111,7 @@ Expected: no diff from the lock, and
 Set these in every new shell (from the repository root, or use absolute paths):
 
 ```bash
-: "${DATA:?Set DATA to the datasets root, e.g. export DATA=/mnt/sda2/HD/Datasets}"
+: "${DATA:?Set DATA to the datasets root, e.g. export DATA=/path/to/datasets}"
 export REPO="$HOME/github/machine-learning"
 export TRACKING_BIN="$(conda info --base)/envs/tracking/bin"
 export MLFLOW_HOME="$DATA/BBB_permeability/mlflow"
@@ -272,7 +272,7 @@ the rendered MLflow UI. The UI uses the same REST endpoints verified above.
 - **Environment**: `tracking` Conda environment; Python 3.12.16, MLflow
   3.18.1, SQLAlchemy 2.1.10, SQLite 3.55.0. Lock matches `conda list -n
   tracking --explicit` exactly.
-- **Storage**: `$DATA=/mnt/sda2/HD/Datasets`, mounted and writable; persistent
+- **Storage**: `$DATA` mounted and writable; persistent
   files under `$DATA/BBB_permeability/mlflow/`.
 - **Experiment**: `mlops-tracking-smoke`, experiment ID `1` (only one smoke
   run; the other experiment is MLflow's `Default`).

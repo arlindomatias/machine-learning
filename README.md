@@ -20,7 +20,7 @@ Projects follow the same layout as the `bulk-rna-seq` repository:
 | `scripts/` | Shared scripts: `html_report.py` (copied from `bulk-rna-seq/scripts/`, keep identical) and one folder per pipeline. `scripts/classification/` holds the shared workflow (`workflow.smk`), its scripts and its conda environments (`envs/<name>.yaml` with `name: <name>`, plus `<name>.linux-64.pin.txt`). See its README. |
 
 - **Heavy raw files never go into the repository:** they live under `$DATA/<dataset>/`, with
-  `$DATA=/mnt/sda2/HD/Datasets`. Snakefiles read the path from the environment.
+  `DATA` set to your datasets folder. Snakefiles read the path from the environment.
 - Dataset-specific values (inputs, classes, models, cutoffs, seed) go in each project's `config.yaml`. A project
   folder holds only `config.yaml` and a short `Snakefile` that includes the shared workflow.
 - Every rule has a `log:`.
