@@ -1,0 +1,6 @@
+name: tracking
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12.16
+  - mlflow=3.18.1

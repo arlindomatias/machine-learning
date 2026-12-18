@@ -1,0 +1,10 @@
+# Local execution state
+/.snakemake/
+/logs/
+/cache/
+/mlruns/
+/mlartifacts/
+/mlflow.db*
+# Keep record-level exports local pending redistribution review.
+/data/compounds.tsv
+/data/evidence.tsv

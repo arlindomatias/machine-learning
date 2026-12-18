@@ -1,0 +1,104 @@
+import os
+from pathlib import Path
+
+configfile: "config.yaml"
+configfile: "config/tracking.yaml"
+
+SNAPSHOT = Path(os.environ["DATA"]) / config["storage_dir"] / config["snapshot"]
+ENV = "envs/bbb-linkage.yaml"
+LOCK = "envs/bbb-linkage.linux-64.pin.txt"
+COMMON = "../scripts/acquisition/phase2_io.py"
+SOURCE_RECEIPT = "cache/phase2_source.json"
+IDENTITY_INDEX = "cache/phase2_pubchem.json"
+
+
+rule all:
+    input:
+        "data/source_manifest.tsv",
+        "data/compounds.tsv",
+        "data/evidence.tsv",
+        "results/linkage_qc.tsv",
+        "logs/dataset_tracking_receipt.json",
+
+
+rule verify_benchmark_source:
+    input:
+        config="config.yaml",
+        common=COMMON,
+        lock=LOCK,
+    output:
+        receipt=SOURCE_RECEIPT,
+    params:
+        snapshot=str(SNAPSHOT),
+    log:
+        "logs/verify_benchmark_source.log",
+    conda:
+        ENV
+    script:
+        "../scripts/acquisition/fetch_benchmark.py"
+
+
+rule acquire_pubchem_identities:
+    input:
+        receipt=SOURCE_RECEIPT,
+        config="config.yaml",
+        common=COMMON,
+        lock=LOCK,
+    output:
+        index=IDENTITY_INDEX,
+    params:
+        snapshot=str(SNAPSHOT),
+    log:
+        "logs/acquire_pubchem_identities.log",
+    conda:
+        ENV
+    script:
+        "../scripts/acquisition/pubchem_identity.py"
+
+
+rule link_benchmark:
+    input:
+        receipt=SOURCE_RECEIPT,
+        index=IDENTITY_INDEX,
+        config="config.yaml",
+        common=COMMON,
+        lock=LOCK,
+    output:
+        manifest="data/source_manifest.tsv",
+        compounds="data/compounds.tsv",
+        evidence="data/evidence.tsv",
+        qc="results/linkage_qc.tsv",
+    log:
+        "logs/link_benchmark.log",
+    conda:
+        ENV
+    script:
+        "../scripts/curation/link_benchmark.py"
+
+
+rule track_datasets:
+    input:
+        compounds=rules.link_benchmark.output.compounds,
+        evidence=rules.link_benchmark.output.evidence,
+        qc=rules.link_benchmark.output.qc,
+        manifest=rules.link_benchmark.output.manifest,
+        config=["config.yaml", "config/tracking.yaml"],
+        locks=[LOCK, "envs/tracking.linux-64.pin.txt"],
+        code=[
+            "Snakefile", COMMON,
+            "../scripts/acquisition/fetch_benchmark.py",
+            "../scripts/acquisition/pubchem_identity.py",
+            "../scripts/curation/link_benchmark.py",
+            "../scripts/mlops/track_datasets.py",
+        ],
+    output:
+        receipt="logs/dataset_tracking_receipt.json",
+    params:
+        tracking_uri=config["tracking"]["tracking_uri"],
+        experiment=config["tracking"]["experiment"],
+    log:
+        "logs/track_datasets.log",
+    conda:
+        "envs/tracking.yaml"
+    script:
+        "../scripts/mlops/track_datasets.py"

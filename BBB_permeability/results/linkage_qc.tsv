@@ -1,0 +1,58 @@
+source	source_version	metric	unit	group	published_class	linkage_status	match_method	reason	count	denominator
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	raw_rows	source_record						7807	7807
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	disposition_total	source_record			matched			3687	7807
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	disposition_total	source_record			quarantined			4069	7807
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	disposition_total	source_record			excluded			51	7807
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	group_total	source_record	A					1058	7807
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	group_total	source_record	B					3621	7807
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	group_total	source_record	C					3077	7807
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	group_total	source_record	D					51	7807
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	A	BBB+	matched	cid	exact_structure_agreement	562	1058
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	A	BBB+	matched	inchikey	exact_structure_agreement	1	1058
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	A	BBB+	quarantined	cid	structure_disagreement	10	1058
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	A	BBB+	quarantined	cid	unspecified_source_stereochemistry	269	1058
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	A	BBB+	quarantined	inchikey	pubchem_identifier_not_found	88	1058
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	A	BBB-	matched	cid	exact_structure_agreement	61	1058
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	A	BBB-	quarantined	cid	structure_disagreement	4	1058
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	A	BBB-	quarantined	cid	unspecified_source_stereochemistry	42	1058
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	A	BBB-	quarantined	inchikey	pubchem_identifier_not_found	20	1058
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	A	BBB-	quarantined	inchikey	unspecified_source_stereochemistry	1	1058
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	B	BBB+	matched	cid	exact_structure_agreement	1279	3621
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	B	BBB+	quarantined	cid	structure_disagreement	11	3621
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	B	BBB+	quarantined	cid	unspecified_source_stereochemistry	844	3621
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	B	BBB+	quarantined	inchikey	pubchem_identifier_not_found	350	3621
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	B	BBB+	quarantined	inchikey	unspecified_source_stereochemistry	2	3621
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	B	BBB-	matched	cid	exact_structure_agreement	384	3621
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	B	BBB-	matched	inchikey	exact_structure_agreement	5	3621
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	B	BBB-	quarantined	cid	structure_disagreement	23	3621
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	B	BBB-	quarantined	cid	unresolved_multicomponent_structure	2	3621
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	B	BBB-	quarantined	cid	unspecified_source_stereochemistry	428	3621
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	B	BBB-	quarantined	inchikey	pubchem_identifier_not_found	282	3621
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	B	BBB-	quarantined	inchikey	unspecified_source_stereochemistry	11	3621
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	C	BBB+	matched	cid	exact_structure_agreement	801	3077
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	C	BBB+	matched	inchikey	exact_structure_agreement	6	3077
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	C	BBB+	quarantined	cid	structure_disagreement	8	3077
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	C	BBB+	quarantined	cid	unspecified_source_stereochemistry	213	3077
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	C	BBB+	quarantined	inchikey	pubchem_identifier_not_found	507	3077
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	C	BBB+	quarantined	inchikey	unspecified_source_stereochemistry	1	3077
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	C	BBB-	matched	cid	exact_structure_agreement	581	3077
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	C	BBB-	matched	inchikey	exact_structure_agreement	7	3077
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	C	BBB-	quarantined	cid	structure_disagreement	59	3077
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	C	BBB-	quarantined	cid	unresolved_multicomponent_structure	1	3077
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	C	BBB-	quarantined	cid	unspecified_source_stereochemistry	537	3077
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	C	BBB-	quarantined	inchikey	multiple_pubchem_candidates	1	3077
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	C	BBB-	quarantined	inchikey	pubchem_identifier_not_found	348	3077
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	C	BBB-	quarantined	inchikey	unspecified_source_stereochemistry	7	3077
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	D	BBB+	excluded	none	audit_only_group	4	51
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	linkage_detail	source_record	D	BBB-	excluded	none	audit_only_group	47	51
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	present_reported_cid	source_record						6170	7807
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	present_reported_inchi	source_record						7807	7807
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	present_reported_smiles	source_record						7807	7807
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	present_reference_as_reported	source_record						7807	7807
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	present_aggregate_logbb_as_reported	source_record						1058	7807
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	present_source_threshold_as_reported	source_record						3621	7807
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	accepted_unique_compounds	compound						3687	3687
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	repeated_exact_identities	compound						0	3687
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	extra_rows_sharing_exact_identity	source_record						0	3687
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	primary_transfer_exact_identity_overlap	transfer_compound						0	1395
+B3DB	75dab1cc607bb7a03f3de5c576cffd223e767844	primary_transfer_identical_reference_field_overlap	transfer_reference_field						0	63

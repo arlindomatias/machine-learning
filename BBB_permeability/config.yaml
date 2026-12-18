@@ -1,0 +1,50 @@
+storage_dir: BBB_permeability
+snapshot: phase2-2026-12-18-v1
+rule_version: phase2-exact-identity-v1
+source:
+  name: B3DB
+  repository: https://github.com/theochem/B3DB
+  release: 75dab1cc607bb7a03f3de5c576cffd223e767844
+  path: B3DB/B3DB_classification.tsv
+  url: https://raw.githubusercontent.com/theochem/B3DB/75dab1cc607bb7a03f3de5c576cffd223e767844/B3DB/B3DB_classification.tsv
+  citation: https://doi.org/10.1038/s41597-021-01069-5
+  license: https://raw.githubusercontent.com/theochem/B3DB/75dab1cc607bb7a03f3de5c576cffd223e767844/LICENSE
+  git_blob_sha1: ae21ca402d571dd5373d21061acef789533bb54f
+  bytes: 2635683
+  schema_version: b3db-classification-tsv-v1
+  expected_header: [NO., compound_name, IUPAC_name, SMILES, CID, logBB, BBB+/BBB-, Inchi, threshold, reference, group, comments]
+  source_fields:
+    record_id: NO.
+    name: compound_name
+    smiles: SMILES
+    cid: CID
+    inchi: Inchi
+    group: group
+    label: BBB+/BBB-
+    reference: reference
+    comments: comments
+    reported_logbb: logBB
+    reported_threshold: threshold
+  missing_values: ["", "NA", "NaN", "None"]
+  label_values: [BBB+, BBB-]
+  group_roles:
+    A: primary
+    B: primary
+    C: transfer_only
+    D: audit_only
+  endpoint: bbb_benchmark_class
+
+pubchem:
+  name: PubChem
+  url: https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound
+  citation: https://doi.org/10.1093/nar/gky294
+  license: https://pubchem.ncbi.nlm.nih.gov/pcfe/docs/markdown/downloads.md
+  schema_version: pug-rest-identity-v1
+  cid_batch_size: 50
+  inchikey_batch_size: 35
+  requests_per_second: 4
+  attempts: 4
+  timeout_seconds: 30
+  max_requests: 2400
+  max_retry_wait_seconds: 90
+  max_response_bytes: 1048576

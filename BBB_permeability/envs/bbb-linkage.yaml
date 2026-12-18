@@ -1,0 +1,7 @@
+name: bbb-linkage
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12.16
+  - rdkit=2026.09.3
