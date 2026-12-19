@@ -7,6 +7,7 @@ configfile: "config/features.yaml"
 configfile: "config/validation.yaml"
 configfile: "config/comparison.yaml"
 configfile: "config/baselines.yaml"
+configfile: "config/uncertainty.yaml"
 
 SNAPSHOT = Path(os.environ["DATA"]) / config["storage_dir"] / config["snapshot"]
 FEATURES = SNAPSHOT / "features"
@@ -26,6 +27,10 @@ BASELINE = "{design}/{model}/{representation}"
 OOF = str(VALIDATION / "oof" / (BASELINE + ".tsv"))
 FOLD_METRICS = "cache/baselines/" + BASELINE + ".tsv"
 RUN_RECEIPT = "logs/baselines/" + BASELINE + ".json"
+UNCERTAINTY = config["uncertainty"]
+PAIRED = {f"{m}_{r}": OOF.format(design=d, model=m, representation=r)
+          for d, m, r in COMBINATIONS if d == UNCERTAINTY["design"]
+          and (m != "prior" or r == next(iter(MATRIX_FILES)))}
 
 
 def baseline_files(pattern):
@@ -58,6 +63,8 @@ rule all:
         "results/baseline_summary.tsv",
         expand("plots/baseline_{design}.png", design=COMPARISON["designs"]),
         "logs/baseline_comparison.run",
+        "results/paired_brier.tsv",
+        "logs/paired_brier.run",
 
 
 rule verify_benchmark_source:
@@ -202,7 +209,7 @@ rule track_datasets:
         config=["config.yaml", "config/tracking.yaml"],
         locks=[LOCK, "envs/tracking.linux-64.pin.txt"],
         code=[
-            "Snakefile", COMMON,
+            ancient("Snakefile"), COMMON,
             "../scripts/acquisition/fetch_benchmark.py",
             "../scripts/acquisition/pubchem_identity.py",
             "../scripts/curation/link_benchmark.py",
@@ -344,3 +351,48 @@ rule compare_baselines:
         "envs/tracking.yaml"
     script:
         "../scripts/modeling/compare_baselines.py"
+
+
+rule paired_brier:
+    input:
+        development=rules.make_splits.output.development,
+        index=COHORT_FILES["index"],
+        matrices=list(MATRIX_FILES.values()),
+        predictions=list(PAIRED.values()),
+        settings="config/uncertainty.yaml",
+    output:
+        table="results/paired_brier.tsv",
+    params:
+        candidates=list(PAIRED),
+        reference=UNCERTAINTY["reference"],
+        seed=UNCERTAINTY["seed"],
+        replicates=UNCERTAINTY["replicates"],
+        confidence=UNCERTAINTY["confidence"],
+    log:
+        "logs/paired_brier.log",
+    conda:
+        "envs/tracking.yaml"
+    script:
+        "../scripts/modeling/paired_brier.py"
+
+
+rule track_uncertainty:
+    input:
+        table=rules.paired_brier.output.table,
+        comparison=rules.compare_baselines.output.receipt,
+        script_path="../scripts/modeling/paired_brier.py",
+        development=rules.make_splits.output.development,
+        predictions=list(PAIRED.values()),
+    output:
+        receipt="logs/paired_brier.run",
+    params:
+        settings=UNCERTAINTY,
+        tracking_uri=config["tracking"]["tracking_uri"],
+        experiment=COMPARISON["experiment"],
+        candidates=list(PAIRED),
+    log:
+        "logs/track_uncertainty.log",
+    conda:
+        "envs/tracking.yaml"
+    script:
+        "../scripts/mlops/track_uncertainty.py"

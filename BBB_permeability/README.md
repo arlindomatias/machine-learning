@@ -75,6 +75,18 @@ and [grouped random plots](plots/baseline_random.png). In the local
 run to inspect its five validation folds. The [comparison run](http://127.0.0.1:5000/#/experiments/5/runs/5ef26d2706a34ef0a7dc12cc219f8005)
 contains aggregate plots and tables only.
 
+### Phase 5: uncertainty in the baseline comparison
+
+The [paired Brier differences](results/paired_brier.tsv) subtract the FS07
+logistic score from each candidate score. Positive differences favor FS07.
+The workflow resamples 987 structural components within their original folds
+5,000 times using paired draws across models and structure-weighted scores.
+The 95% percentile intervals include zero for ordinary FS01 and FS04, and
+only narrowly exclude zero for FS05. These exploratory intervals condition
+on fixed development predictions, omit refitting uncertainty and do not
+adjust for multiple comparisons or post hoc choice of the reference.
+They do not establish a definitive winner.
+
 ## Reproduction
 
 Work from `BBB_permeability/` with Snakemake 9, Conda, and `DATA` pointing

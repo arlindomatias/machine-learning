@@ -1,0 +1,6 @@
+uncertainty:
+  design: scaffold
+  reference: logistic_FS07
+  replicates: 5000
+  seed: 45
+  confidence: 0.95
