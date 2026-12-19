@@ -75,6 +75,17 @@ slope and offset, log loss and a Brier decomposition. The fitted diagnostic
 coefficients are descriptive; do not apply them to the probabilities or
 change thresholds, eligibility, splits or model selection.
 
+## 2026-12-19 — Matched sensitivity analysis
+
+The user authorized continuing with the strict versus expanded comparison.
+Use the same strict development validation structures in each frozen scaffold
+fold for SVM/FS05, Extra Trees/FS04, Random Forest/FS04 and logistic/FS07.
+Only training pools may gain eligible expanded-only records. Keep C and the
+final holdout out of fitting and scoring. Before training, audit related forms,
+shared scaffolds and identical vectors across all four representations. Check
+whether new records bridge frozen partitions and report eligible additions
+per fold. Do not move the original validation rows to resolve a conflict.
+
 ## 2026-12-19 — Phase 5 nested comparison
 
 The user authorized the proposed five-by-three nested validation protocol.
