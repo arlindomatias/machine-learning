@@ -11,10 +11,12 @@ configfile: "config/uncertainty.yaml"
 configfile: "config/frozen_baselines.yaml"
 configfile: "config/nested.yaml"
 configfile: "config/calibration.yaml"
+configfile: "config/expansion.yaml"
 
 SNAPSHOT = Path(os.environ["DATA"]) / config["storage_dir"] / config["snapshot"]
 FEATURES = SNAPSHOT / "features"
 VALIDATION = SNAPSHOT / "validation"
+EXPANSION = VALIDATION / "expansion"
 NESTED = config["nested"]
 NESTED_GRID = [(model, rep) for model in NESTED["models"] for rep in NESTED["representations"]]
 NESTED_OOF = str(VALIDATION / "nested" / "{model}" / "{representation}.tsv")
@@ -47,6 +49,15 @@ CALIBRATION = config["calibration"]
 CAL_GRID = [(m, r) for m in CALIBRATION["baseline_models"] for r in MATRIX_FILES] + NESTED_GRID
 CAL_INPUTS = [PAIRED[f"{m}_{r}"] if m in CALIBRATION["baseline_models"]
               else NESTED_OOF.format(model=m, representation=r) for m, r in CAL_GRID]
+EXP_GRID = list(config["expansion"]["candidates"].items())
+STRICT_OOF = [CAL_INPUTS[CAL_GRID.index(pair)] for pair in EXP_GRID]
+EXP_OOF = str(EXPANSION / "{model}" / "{representation}.tsv")
+EXP_METRICS = "cache/expansion/{model}/{representation}.tsv"
+EXP_RECEIPT = "logs/expansion/{model}/{representation}.json"
+
+
+def expansion_paths(pattern):
+    return [pattern.format(model=model, representation=rep) for model, rep in EXP_GRID]
 
 
 def baseline_files(pattern):
@@ -89,6 +100,11 @@ rule all:
         "results/reliability_bins.tsv",
         "plots/reliability.png",
         "logs/calibration.run",
+        "results/expansion_qc.tsv",
+        "logs/expansion_audit.run",
+        "results/expansion_metrics.tsv",
+        "results/expansion_comparison.tsv",
+        "logs/expansion_comparison.run",
 
 
 rule verify_benchmark_source:
@@ -436,7 +452,12 @@ rule track_uncertainty:
 onstart:
     # A phase 5 invocation must not silently rebuild its reference or holdout.
     planned = {job.rule.name for job in workflow.dag.needrun_jobs()}
-    downstream = {"evaluate_nested", "compare_nested", "paired_brier", "track_uncertainty", "calibration"}
+    downstream = {"evaluate_nested", "compare_nested", "paired_brier", "track_uncertainty",
+                  "calibration", "audit_expansion", "track_expansion_audit",
+                  "fit_expansion", "compare_expansion"}
+    if planned & {"fit_expansion", "compare_expansion"} and planned & {
+            "evaluate_nested", "audit_expansion", "track_expansion_audit"}:
+        raise ValueError("Restore the reviewed eligibility and strict comparison before sensitivity fits")
     if "calibration" in planned and "evaluate_nested" in planned:
         raise ValueError("Frozen calibration diagnostics cannot trigger nested refits")
     upstream = planned - downstream - {"all"}
@@ -538,3 +559,117 @@ rule calibration:
         "envs/bbb-comparison.yaml"
     script:
         "../scripts/modeling/calibration_report.py"
+
+
+rule audit_expansion:
+    input:
+        development=lambda wc: frozen_paths([str(VALIDATION / "development.tsv")])[0],
+        holdout=lambda wc: frozen_paths([str(VALIDATION / "holdout_ids.tsv")])[0],
+        index=lambda wc: frozen_paths([COHORT_FILES["index"]])[0],
+        membership=lambda wc: frozen_paths([COHORT_FILES["membership"]])[0],
+        matrices=lambda wc: frozen_paths(list(MATRIX_FILES.values())),
+        settings="config/expansion.yaml",
+    output:
+        qc="results/expansion_qc.tsv",
+        eligibility=str(EXPANSION / "eligibility.tsv"),
+        groups=str(EXPANSION / "groups.tsv"),
+    params:
+        hashes={**{k: config["frozen_baselines"][k] for k in ("index", "matrices", "development")},
+                **{k: config["expansion"][k] for k in ("membership", "holdout")}},
+        matrix_names=list(MATRIX_FILES),
+    log:
+        "logs/audit_expansion.log",
+    conda:
+        "envs/bbb-comparison.yaml"
+    script:
+        "../scripts/curation/audit_expansion.py"
+
+
+rule track_expansion_audit:
+    input:
+        qc=rules.audit_expansion.output.qc,
+        eligibility=rules.audit_expansion.output.eligibility,
+        groups=rules.audit_expansion.output.groups,
+        code="../scripts/curation/audit_expansion.py",
+        settings="config/expansion.yaml",
+        frozen="config/frozen_baselines.yaml",
+        lock="envs/bbb-comparison.linux-64.pin.txt",
+    output:
+        receipt="logs/expansion_audit.run",
+    params:
+        tracking_uri=config["tracking"]["tracking_uri"],
+        experiment=config["tracking"]["experiment"],
+    log:
+        "logs/track_expansion_audit.log",
+    conda:
+        "envs/bbb-comparison.yaml"
+    script:
+        "../scripts/mlops/track_expansion_audit.py"
+
+
+rule fit_expansion:
+    input:
+        development=lambda wc: frozen_paths([str(VALIDATION / "development.tsv")])[0],
+        index=lambda wc: frozen_paths([COHORT_FILES["index"]])[0],
+        matrices=lambda wc: frozen_paths(list(MATRIX_FILES.values())),
+        labels=lambda wc: frozen_paths([COHORT_FILES["labels"]])[0],
+        eligibility=rules.audit_expansion.output.eligibility,
+        audit_receipt=rules.track_expansion_audit.output.receipt,
+        feature_receipt="logs/features/{representation}.json",
+        provenance=[
+            "config/expansion.yaml", "config/baselines.yaml", *NESTED_PROVENANCE,
+            "../scripts/modeling/fit_expansion.py",
+        ],
+    output:
+        predictions=EXP_OOF,
+        metrics=EXP_METRICS,
+        receipt=EXP_RECEIPT,
+    params:
+        frozen=config["frozen_baselines"],
+        expansion=config["expansion"],
+        nested=NESTED,
+        baselines=config["baselines"],
+        matrix_names=list(MATRIX_FILES),
+        experiment=COMPARISON["experiment"],
+        tracking_uri=config["tracking"]["tracking_uri"],
+    log:
+        "logs/expansion/{model}/{representation}.log",
+    conda:
+        "envs/bbb-comparison.yaml"
+    script:
+        "../scripts/modeling/fit_expansion.py"
+
+
+rule compare_expansion:
+    input:
+        development=rules.make_splits.output.development,
+        index=COHORT_FILES["index"],
+        matrices=list(MATRIX_FILES.values()),
+        baseline="results/baseline_summary.tsv",
+        nested="results/nested_comparison.tsv",
+        strict=lambda wc: frozen_paths(STRICT_OOF),
+        expanded=expansion_paths(EXP_OOF),
+        metrics=expansion_paths(EXP_METRICS),
+        receipts=expansion_paths(EXP_RECEIPT),
+        audit_receipt=rules.track_expansion_audit.output.receipt,
+        helpers=["../scripts/modeling/verify_nested.py", "../scripts/modeling/calibration_metrics.py",
+                 "../scripts/modeling/paired_brier.py"],
+    output:
+        table="results/expansion_comparison.tsv",
+        metrics="results/expansion_metrics.tsv",
+        receipt="logs/expansion_comparison.run",
+    params:
+        grid=EXP_GRID,
+        matrix_names=list(MATRIX_FILES),
+        frozen=config["frozen_baselines"],
+        bootstrap=UNCERTAINTY,
+        calibration=CALIBRATION,
+        threshold=config["baselines"]["threshold"],
+        experiment=COMPARISON["experiment"],
+        tracking_uri=config["tracking"]["tracking_uri"],
+    log:
+        "logs/expansion_comparison.log",
+    conda:
+        "envs/bbb-comparison.yaml"
+    script:
+        "../scripts/modeling/compare_expansion.py"

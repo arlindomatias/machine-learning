@@ -1,0 +1,94 @@
+fold	metric	detail	count	denominator
+	strict_structures		2291	3847
+	strict_holdout_structures		459	2291
+	strict_development_structures		1832	2291
+	strict_components		1220	2291
+	expanded_only_structures		1556	3847
+	expanded_only_evidence_records	A	307	1556
+	expanded_only_evidence_records	B	1249	1556
+	union_components		1507	3847
+	largest_union_component		225	3847
+	empty_scaffold	strict	153	2291
+	incomplete_tautomer_enumeration	strict	34	2291
+	empty_scaffold	expanded_only	52	1556
+	incomplete_tautomer_enumeration	expanded_only	60	1556
+	expanded_only_direct_strict_links	related_form_group_id	861	1556
+	expanded_only_direct_strict_links	scaffold_id	1087	1556
+	expanded_only_direct_strict_links	FS01_vector	848	1556
+	expanded_only_direct_strict_links	FS04_vector	897	1556
+	expanded_only_direct_strict_links	FS05_vector	26	1556
+	expanded_only_direct_strict_links	FS07_vector	26	1556
+	expanded_only_direct_multilink_structures		5	1556
+	multilink_components		1	1507
+	multilink_components	no_direct_multilink_structure	0	1
+	bridged_components	any	1	1507
+	expanded_only_structures_in_bridged_components	any	107	1556
+	bridged_components	holdout_development	1	1507
+	expanded_only_structures_in_bridged_components	holdout_development	107	1556
+	bridged_components	development_folds	1	1507
+	expanded_only_structures_in_bridged_components	development_folds	107	1556
+0	expanded_only_structures	eligible	1136	1556
+0	expanded_only_components	eligible	625	786
+0	expanded_only_structures	holdout	198	1556
+0	expanded_only_components	holdout	86	786
+0	expanded_only_structures	validation	115	1556
+0	expanded_only_components	validation	74	786
+0	expanded_only_structures	both	107	1556
+0	expanded_only_components	both	1	786
+0	strict_training_structures		1465	1832
+0	strict_validation_structures		367	1832
+0	strict_training_structures_in_blocked_addition_components		62	1465
+0	strict_training_components		806	1465
+0	augmented_training_components		1095	2601
+1	expanded_only_structures	eligible	1106	1556
+1	expanded_only_components	eligible	615	786
+1	expanded_only_structures	holdout	305	1556
+1	expanded_only_components	holdout	87	786
+1	expanded_only_structures	validation	145	1556
+1	expanded_only_components	validation	84	786
+1	expanded_only_structures	both	0	1556
+1	expanded_only_components	both	0	786
+1	strict_training_structures		1465	1832
+1	strict_validation_structures		367	1832
+1	strict_training_structures_in_blocked_addition_components		63	1465
+1	strict_training_components		776	1465
+1	augmented_training_components		1064	2571
+2	expanded_only_structures	eligible	1062	1556
+2	expanded_only_components	eligible	619	786
+2	expanded_only_structures	holdout	305	1556
+2	expanded_only_components	holdout	87	786
+2	expanded_only_structures	validation	189	1556
+2	expanded_only_components	validation	80	786
+2	expanded_only_structures	both	0	1556
+2	expanded_only_components	both	0	786
+2	strict_training_structures		1465	1832
+2	strict_validation_structures		367	1832
+2	strict_training_structures_in_blocked_addition_components		63	1465
+2	strict_training_components		786	1465
+2	augmented_training_components		1074	2527
+3	expanded_only_structures	eligible	1032	1556
+3	expanded_only_components	eligible	612	786
+3	expanded_only_structures	holdout	305	1556
+3	expanded_only_components	holdout	87	786
+3	expanded_only_structures	validation	219	1556
+3	expanded_only_components	validation	87	786
+3	expanded_only_structures	both	0	1556
+3	expanded_only_components	both	0	786
+3	strict_training_structures		1467	1832
+3	strict_validation_structures		365	1832
+3	strict_training_structures_in_blocked_addition_components		63	1467
+3	strict_training_components		792	1467
+3	augmented_training_components		1080	2499
+4	expanded_only_structures	eligible	1100	1556
+4	expanded_only_components	eligible	614	786
+4	expanded_only_structures	holdout	198	1556
+4	expanded_only_components	holdout	86	786
+4	expanded_only_structures	validation	151	1556
+4	expanded_only_components	validation	85	786
+4	expanded_only_structures	both	107	1556
+4	expanded_only_components	both	1	786
+4	strict_training_structures		1466	1832
+4	strict_validation_structures		366	1832
+4	strict_training_structures_in_blocked_addition_components		1	1466
+4	strict_training_components		788	1466
+4	augmented_training_components		1077	2566

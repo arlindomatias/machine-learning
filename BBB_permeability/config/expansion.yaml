@@ -1,0 +1,11 @@
+expansion:
+  # Holdout checksum recorded before phase 4 fitting. Membership and label
+  # digests from feature run 6a0e6cf6d7334bdcb1dc884f2bbba4a4.
+  holdout: 5d8e6f0bbef00a0a722ed5bba4343037931d88f82628694e6341d56414b500f3
+  membership: fedf712467292614ff197e5e6fcd30500ad47e5babad5fdf89f8fe108c90aedd
+  labels: 9df287f620fcf54a106a411d431c53c930bcfb356bac84024a7ff051c35f9551
+  candidates:
+    svm: FS05
+    extra: FS04
+    rf: FS04
+    logistic: FS07

@@ -139,6 +139,23 @@ describes agreement with the benchmark, not a human brain exposure rate.
 [Reliability diagrams](plots/reliability.png) · [Diagnostic table](results/calibration.tsv) ·
 [Bin counts](results/reliability_bins.tsv) · [Methods](docs/calibration.md)
 
+### Does expanding the training cohort help?
+
+Adding 1,032–1,136 eligible structures per training fold lowered the observed
+Brier score only for logistic regression. All four paired 95% intervals
+included zero. The evaluation used the same 1,832 strict development
+structures in both arms. Performance on the additions themselves is unknown.
+
+| Procedure | Strict Brier | Expanded Brier | Expanded − strict (95% interval) |
+|---|---:|---:|---:|
+| SVM / FS05 | 0.10920 | 0.10970 | +0.00050 (−0.00167, +0.00258) |
+| Extra Trees / FS04 | 0.10939 | 0.10984 | +0.00044 (−0.00326, +0.00426) |
+| Random Forest / FS04 | 0.11084 | 0.11178 | +0.00094 (−0.00278, +0.00472) |
+| Logistic / FS07 | 0.12131 | 0.11836 | −0.00294 (−0.00919, +0.00262) |
+
+[Eligibility and methods](docs/expansion.md) · [Paired results](results/expansion_comparison.tsv) ·
+[Expanded fold metrics](results/expansion_metrics.tsv)
+
 ## Reproduction
 
 Work from `BBB_permeability/` with Snakemake 9, Conda, and `DATA` pointing
