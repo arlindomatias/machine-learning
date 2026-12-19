@@ -8,10 +8,22 @@ configfile: "config/validation.yaml"
 configfile: "config/comparison.yaml"
 configfile: "config/baselines.yaml"
 configfile: "config/uncertainty.yaml"
+configfile: "config/frozen_baselines.yaml"
+configfile: "config/nested.yaml"
+configfile: "config/calibration.yaml"
 
 SNAPSHOT = Path(os.environ["DATA"]) / config["storage_dir"] / config["snapshot"]
 FEATURES = SNAPSHOT / "features"
 VALIDATION = SNAPSHOT / "validation"
+NESTED = config["nested"]
+NESTED_GRID = [(model, rep) for model in NESTED["models"] for rep in NESTED["representations"]]
+NESTED_OOF = str(VALIDATION / "nested" / "{model}" / "{representation}.tsv")
+NESTED_METRICS = "cache/nested/{model}/{representation}.tsv"
+NESTED_RECEIPT = "logs/nested/{model}/{representation}.json"
+
+
+def nested_paths(pattern):
+    return [pattern.format(model=m, representation=r) for m, r in NESTED_GRID]
 COHORT_FILES = {
     "index": str(FEATURES / "row_index.tsv"),
     "membership": str(FEATURES / "cohort_membership.tsv"),
@@ -31,6 +43,10 @@ UNCERTAINTY = config["uncertainty"]
 PAIRED = {f"{m}_{r}": OOF.format(design=d, model=m, representation=r)
           for d, m, r in COMBINATIONS if d == UNCERTAINTY["design"]
           and (m != "prior" or r == next(iter(MATRIX_FILES)))}
+CALIBRATION = config["calibration"]
+CAL_GRID = [(m, r) for m in CALIBRATION["baseline_models"] for r in MATRIX_FILES] + NESTED_GRID
+CAL_INPUTS = [PAIRED[f"{m}_{r}"] if m in CALIBRATION["baseline_models"]
+              else NESTED_OOF.format(model=m, representation=r) for m, r in CAL_GRID]
 
 
 def baseline_files(pattern):
@@ -65,6 +81,14 @@ rule all:
         "logs/baseline_comparison.run",
         "results/paired_brier.tsv",
         "logs/paired_brier.run",
+        "results/nested_metrics.tsv",
+        "results/nested_comparison.tsv",
+        "plots/nested_comparison.png",
+        "logs/nested_comparison.run",
+        "results/calibration.tsv",
+        "results/reliability_bins.tsv",
+        "plots/reliability.png",
+        "logs/calibration.run",
 
 
 rule verify_benchmark_source:
@@ -353,17 +377,28 @@ rule compare_baselines:
         "../scripts/modeling/compare_baselines.py"
 
 
+def frozen_paths(paths):
+    # Check before Snakemake considers producers for missing historical files.
+    missing = [path for path in paths if not Path(path).is_file()]
+    if missing:
+        raise ValueError(f"Restore frozen baseline artifacts before replay: {missing}")
+    return paths
+
+
 rule paired_brier:
     input:
-        development=rules.make_splits.output.development,
-        index=COHORT_FILES["index"],
-        matrices=list(MATRIX_FILES.values()),
-        predictions=list(PAIRED.values()),
+        development=lambda wc: frozen_paths([str(VALIDATION / "development.tsv")])[0],
+        index=lambda wc: frozen_paths([COHORT_FILES["index"]])[0],
+        matrices=lambda wc: frozen_paths(list(MATRIX_FILES.values())),
+        predictions=lambda wc: frozen_paths(list(PAIRED.values())),
         settings="config/uncertainty.yaml",
+        hashes="config/frozen_baselines.yaml",
     output:
         table="results/paired_brier.tsv",
     params:
         candidates=list(PAIRED),
+        representations=list(MATRIX_FILES),
+        frozen=config["frozen_baselines"],
         reference=UNCERTAINTY["reference"],
         seed=UNCERTAINTY["seed"],
         replicates=UNCERTAINTY["replicates"],
@@ -396,3 +431,110 @@ rule track_uncertainty:
         "envs/tracking.yaml"
     script:
         "../scripts/mlops/track_uncertainty.py"
+
+
+onstart:
+    # A phase 5 invocation must not silently rebuild its reference or holdout.
+    planned = {job.rule.name for job in workflow.dag.needrun_jobs()}
+    downstream = {"evaluate_nested", "compare_nested", "paired_brier", "track_uncertainty", "calibration"}
+    if "calibration" in planned and "evaluate_nested" in planned:
+        raise ValueError("Frozen calibration diagnostics cannot trigger nested refits")
+    upstream = planned - downstream - {"all"}
+    if planned & downstream and upstream:
+        raise ValueError(f"Frozen replay cannot rebuild upstream jobs: {sorted(upstream)}")
+
+
+NESTED_PROVENANCE = [
+    "config/nested.yaml", "config/frozen_baselines.yaml",
+    "envs/bbb-comparison.linux-64.pin.txt",
+    "../scripts/modeling/nested_models.py", "../scripts/modeling/paired_brier.py",
+    "../scripts/modeling/evaluate_nested.py",
+]
+
+
+rule evaluate_nested:
+    input:
+        development=lambda wc: frozen_paths([str(VALIDATION / "development.tsv")])[0],
+        index=lambda wc: frozen_paths([COHORT_FILES["index"]])[0],
+        matrices=lambda wc: frozen_paths(list(MATRIX_FILES.values())),
+        feature_receipt="logs/features/{representation}.json",
+        provenance=NESTED_PROVENANCE,
+    output:
+        predictions=NESTED_OOF,
+        metrics=NESTED_METRICS,
+        receipt=NESTED_RECEIPT,
+    params:
+        settings=NESTED,
+        threshold=config["baselines"]["threshold"],
+        frozen=config["frozen_baselines"],
+        matrix_names=list(MATRIX_FILES),
+        tracking_uri=config["tracking"]["tracking_uri"],
+        experiment=COMPARISON["experiment"],
+    log:
+        "logs/nested/{model}/{representation}.log",
+    conda:
+        "envs/bbb-comparison.yaml"
+    script:
+        "../scripts/modeling/evaluate_nested.py"
+
+
+rule compare_nested:
+    input:
+        development=lambda wc: frozen_paths([str(VALIDATION / "development.tsv")])[0],
+        index=lambda wc: frozen_paths([COHORT_FILES["index"]])[0],
+        matrices=lambda wc: frozen_paths(list(MATRIX_FILES.values())),
+        reference=lambda wc: frozen_paths([PAIRED[UNCERTAINTY["reference"]]])[0],
+        baselines="results/baseline_metrics.tsv",
+        predictions=nested_paths(NESTED_OOF),
+        metrics=nested_paths(NESTED_METRICS),
+        receipts=nested_paths(NESTED_RECEIPT),
+        provenance=NESTED_PROVENANCE,
+        verify="../scripts/modeling/verify_nested.py",
+    output:
+        metrics="results/nested_metrics.tsv",
+        table="results/nested_comparison.tsv",
+        plot="plots/nested_comparison.png",
+        receipt="logs/nested_comparison.run",
+    params:
+        grid=NESTED_GRID,
+        threshold=config["baselines"]["threshold"],
+        bootstrap=UNCERTAINTY,
+        frozen=config["frozen_baselines"],
+        matrix_names=list(MATRIX_FILES),
+        tracking_uri=config["tracking"]["tracking_uri"],
+        experiment=COMPARISON["experiment"],
+    log:
+        "logs/nested_comparison.log",
+    conda:
+        "envs/bbb-comparison.yaml"
+    script:
+        "../scripts/modeling/compare_nested.py"
+
+
+rule calibration:
+    input:
+        development=lambda wc: frozen_paths([str(VALIDATION / "development.tsv")])[0],
+        predictions=lambda wc: frozen_paths(CAL_INPUTS),
+        baseline="results/baseline_summary.tsv",
+        nested="results/nested_comparison.tsv",
+        settings="config/calibration.yaml",
+        helper="../scripts/modeling/calibration_metrics.py",
+        code="../scripts/modeling/calibration_report.py",
+        lock="envs/bbb-comparison.linux-64.pin.txt",
+    output:
+        table="results/calibration.tsv",
+        bins="results/reliability_bins.tsv",
+        plot="plots/reliability.png",
+        receipt="logs/calibration.run",
+    params:
+        grid=CAL_GRID,
+        settings=CALIBRATION,
+        frozen=config["frozen_baselines"],
+        tracking_uri=config["tracking"]["tracking_uri"],
+        experiment=COMPARISON["experiment"],
+    log:
+        "logs/calibration.log",
+    conda:
+        "envs/bbb-comparison.yaml"
+    script:
+        "../scripts/modeling/calibration_report.py"

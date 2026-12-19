@@ -87,6 +87,58 @@ on fixed development predictions, omit refitting uncertainty and do not
 adjust for multiple comparisons or post hoc choice of the reference.
 They do not establish a definitive winner.
 
+For an isolated replay from the frozen development predictions, run:
+
+```sh
+snakemake logs/paired_brier.run --use-conda --cores 1 --forcerun paired_brier \
+  --allowed-rules paired_brier track_uncertainty
+```
+
+This allows only the bootstrap and its tracking rule. Restore missing local
+inputs rather than regenerating folds or predictions. The [digest manifest](config/frozen_baselines.yaml)
+binds the development assignments, row index, four matrices and nine prediction
+files to their original roles. A replay must reproduce the committed TSV.
+
+### Nested algorithm comparison
+
+The [nested protocol](docs/nested_validation.md) evaluated 16 combinations
+of classifier and representation with grouped hyperparameter and calibration
+search. The 1,832 development structures and five outer folds are unchanged.
+
+| Procedure | Brier ↓ | ROC-AUC | Sensitivity | Specificity |
+|---|---:|---:|---:|---:|
+| Logistic regression, FS07 (reference) | 0.1213 | 0.829 | 94.7% | 41.2% |
+| SVM, FS05 | 0.1092 | 0.829 | 97.9% | 33.1% |
+| Extra Trees, FS04 | 0.1094 | 0.848 | 98.2% | 29.8% |
+| Random Forest, FS07 | 0.1105 | 0.830 | 98.2% | 31.5% |
+| XGBoost, FS07 | 0.1175 | 0.820 | 97.7% | 26.5% |
+
+Each new algorithm is shown with its lowest observed pooled Brier score.
+At threshold 0.5, none of the 16 candidates matched the reference specificity.
+The 0.0002 difference between the first two Brier scores is descriptive;
+the intervals compare each candidate with the reference, not with one another.
+No final model was selected or evaluated on the holdout.
+
+![Paired Brier differences and operating characteristics](plots/nested_comparison.png)
+
+[All candidates](results/nested_comparison.tsv) · [Fold metrics](results/nested_metrics.tsv) ·
+[Local MLflow comparison](http://127.0.0.1:5000/#/experiments/5/runs/9e7b4902bc344632ab2bd91cd944b4bc)
+
+### Calibration of the 24 frozen procedures
+
+The lowest observed Brier score (SVM/FS05, 0.1092), log loss (Extra Trees/FS04,
+0.3508) and ten-bin expected calibration error (Random Forest/FS04, 0.0099)
+belong to different procedures. ECE depends on binning: with 20 bins the
+lowest value was 0.0186 for logistic FS01, versus 0.0274 for RF/FS04.
+These diagnostics do not select a final model or change its probabilities.
+
+For example, in the 0.80–0.90 prediction bin of RF/FS04, the mean prediction
+was 85.6% and 325 of 386 structures (84.2%) carried a BBB+ label. This
+describes agreement with the benchmark, not a human brain exposure rate.
+
+[Reliability diagrams](plots/reliability.png) · [Diagnostic table](results/calibration.tsv) ·
+[Bin counts](results/reliability_bins.tsv) · [Methods](docs/calibration.md)
+
 ## Reproduction
 
 Work from `BBB_permeability/` with Snakemake 9, Conda, and `DATA` pointing

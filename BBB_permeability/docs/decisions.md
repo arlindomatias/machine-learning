@@ -65,3 +65,24 @@ average precision, MCC, F1, sensitivity, specificity, confusion matrices at
 0.5 and calibration curves. BBB+ is the positive class. No holdout evaluation,
 threshold optimization, final model selection, abstention policy or promotion
 is authorized at this stage.
+
+## 2026-12-19 — Calibration diagnostics
+
+The user authorized analysis of frozen out-of-fold probabilities on the strict
+development cohort for 16 nested procedures and eight logistic baselines.
+Use reliability diagrams, expected calibration error, calibration intercept,
+slope and offset, log loss and a Brier decomposition. The fitted diagnostic
+coefficients are descriptive; do not apply them to the probabilities or
+change thresholds, eligibility, splits or model selection.
+
+## 2026-12-19 — Phase 5 nested comparison
+
+The user authorized the proposed five-by-three nested validation protocol.
+Compare Random Forest, Extra Trees, CPU XGBoost and SVM across the same four
+representations, with phase 4 logistic regression as the fixed reference.
+Use the frozen strict development scaffold folds, three grouped inner folds,
+RandomizedSearchCV and negative Brier scoring (report positive Brier loss).
+Fit preprocessing and any sigmoid or isotonic calibration using only training
+data inside the relevant split. Keep uncertainty conditional on the frozen
+development assignments. Exclude the final holdout, transfer and expanded-only
+records. This comparison does not authorize final selection or test access.

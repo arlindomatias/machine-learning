@@ -5,6 +5,7 @@ and predictions. They do not capture refitting variability or dependence from
 shared training sets or studies, and are not simultaneous confidence intervals.
 """
 
+import hashlib
 import logging
 import sys
 from pathlib import Path
@@ -113,8 +114,23 @@ def bootstrap_differences(differences, components, folds, seed, replicates, conf
     return differences.mean(axis=0), limits
 
 
+def check_frozen(inputs, params):
+    expected = params.frozen
+    files = [(key, getattr(inputs, key), expected[key]) for key in ("development", "index")]
+    for kind, names in (("matrices", params.representations), ("predictions", params.candidates)):
+        if set(names) != set(expected[kind]) or len(names) != len(expected[kind]):
+            raise ValueError(f"Frozen {kind} names do not match")
+        for name, path in zip(names, getattr(inputs, kind), strict=True):
+            files.append((name, path, expected[kind][name]))
+    for name, path, digest in files:
+        with Path(path).open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+                raise ValueError(f"Frozen input mismatch: {name} ({path})")
+
+
 def run(workflow):
     params = workflow.params
+    check_frozen(workflow.input, params)
     labels = list(params.candidates)
     predictions = list(workflow.input.predictions)
     matrices = list(workflow.input.matrices)

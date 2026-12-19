@@ -1,0 +1,34 @@
+nested:
+  seed: 5942
+  models: [rf, extra, xgb, svm]
+  representations: [FS01, FS04, FS05, FS07]
+  inner_folds: 3
+  calibration_folds: 3
+  search_iterations: 3
+  trees: 64
+  svm_max_iterations: 10000
+  isotonic_min_rows: 800
+  isotonic_min_class_rows: 40
+  layouts:
+    FS01: {columns: 12, continuous_columns: [0, 1, 2, 9, 10]}
+    FS04: {columns: 167, continuous_columns: []}
+    FS05: {columns: 2048, continuous_columns: []}
+    FS07: {columns: 2060, continuous_columns: [0, 1, 2, 9, 10]}
+  search_space:
+    rf:
+      max_depth: [null, 8, 16]
+      min_samples_leaf: [1, 3, 6]
+      max_features: [sqrt, 0.5, 1.0]
+    extra:
+      max_depth: [null, 8, 16]
+      min_samples_leaf: [1, 3, 6]
+      max_features: [sqrt, 0.5, 1.0]
+    xgb:
+      max_depth: [2, 4, 6]
+      learning_rate: [0.05, 0.10, 0.20]
+      min_child_weight: [1, 4]
+      subsample: [0.8, 1.0]
+      colsample_bytree: [0.7, 1.0]
+    svm:
+      C: [0.5, 1.0, 4.0, 16.0]
+      gamma: [scale, 0.01, 0.1]

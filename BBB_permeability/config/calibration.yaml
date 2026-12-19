@@ -1,0 +1,12 @@
+calibration:
+  n_bins: 10
+  sensitivity_bins: [5, 20]
+  epsilon: 1.0e-15
+  baseline_models: [logistic, balanced]
+  labels:
+    logistic: Logistic
+    balanced: Balanced logistic
+    rf: Random Forest
+    extra: Extra Trees
+    xgb: XGBoost
+    svm: SVM
