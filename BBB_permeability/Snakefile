@@ -12,6 +12,9 @@ configfile: "config/frozen_baselines.yaml"
 configfile: "config/nested.yaml"
 configfile: "config/calibration.yaml"
 configfile: "config/expansion.yaml"
+configfile: "config/applicability.yaml"
+configfile: "config/abstention.yaml"
+configfile: "config/asymmetric.yaml"
 
 SNAPSHOT = Path(os.environ["DATA"]) / config["storage_dir"] / config["snapshot"]
 FEATURES = SNAPSHOT / "features"
@@ -105,6 +108,18 @@ rule all:
         "results/expansion_metrics.tsv",
         "results/expansion_comparison.tsv",
         "logs/expansion_comparison.run",
+        "results/applicability.tsv",
+        "results/similarity_bands.tsv",
+        "plots/applicability.png",
+        "logs/applicability.run",
+        "results/abstention.tsv",
+        "results/abstention_folds.tsv",
+        "logs/abstention.run",
+        "results/asymmetric.tsv",
+        "logs/asymmetric.run",
+        "results/error_profiles.tsv",
+        "results/linear_shap.tsv",
+        "logs/interpretation.run",
 
 
 rule verify_benchmark_source:
@@ -454,7 +469,15 @@ onstart:
     planned = {job.rule.name for job in workflow.dag.needrun_jobs()}
     downstream = {"evaluate_nested", "compare_nested", "paired_brier", "track_uncertainty",
                   "calibration", "audit_expansion", "track_expansion_audit",
-                  "fit_expansion", "compare_expansion"}
+                  "fit_expansion", "compare_expansion", "applicability", "abstention", "asymmetric"}
+    if "interpretation" in planned and planned - {"interpretation", "all"}:
+        raise ValueError("Interpretation requires frozen development inputs")
+    if "asymmetric" in planned and planned - {"asymmetric", "all"}:
+        raise ValueError("Restore reviewed symmetric controls before asymmetric diagnostics")
+    if "abstention" in planned and planned - {"abstention", "all"}:
+        raise ValueError("Restore reviewed applicability inputs before abstention analysis")
+    if "applicability" in planned and planned - {"applicability", "all"}:
+        raise ValueError("Restore frozen inputs before running applicability diagnostics")
     if planned & {"fit_expansion", "compare_expansion"} and planned & {
             "evaluate_nested", "audit_expansion", "track_expansion_audit"}:
         raise ValueError("Restore the reviewed eligibility and strict comparison before sensitivity fits")
@@ -673,3 +696,128 @@ rule compare_expansion:
         "envs/bbb-comparison.yaml"
     script:
         "../scripts/modeling/compare_expansion.py"
+
+
+rule applicability:
+    input:
+        development=lambda wc: frozen_paths([str(VALIDATION / "development.tsv")])[0],
+        matrix=lambda wc: frozen_paths([MATRIX_FILES[config["applicability"]["fingerprint"]]])[0],
+        predictions=lambda wc: frozen_paths(STRICT_OOF),
+        calibration="results/calibration.tsv",
+        settings="config/applicability.yaml",
+        helper="../scripts/modeling/applicability_metrics.py",
+        reader="../scripts/modeling/paired_brier.py",
+        code="../scripts/modeling/applicability_report.py",
+        lock="envs/bbb-comparison.linux-64.pin.txt",
+    output:
+        table="results/applicability.tsv",
+        bands="results/similarity_bands.tsv",
+        plot="plots/applicability.png",
+        receipt="logs/applicability.run",
+    params:
+        grid=EXP_GRID,
+        settings=config["applicability"],
+        labels=CALIBRATION["labels"],
+        frozen=config["frozen_baselines"],
+        experiment=COMPARISON["experiment"],
+        tracking_uri=config["tracking"]["tracking_uri"],
+    log:
+        "logs/applicability.log",
+    conda:
+        "envs/bbb-comparison.yaml"
+    script:
+        "../scripts/modeling/applicability_report.py"
+
+
+rule abstention:
+    input:
+        development=lambda wc: frozen_paths([str(VALIDATION / "development.tsv")])[0],
+        matrix=lambda wc: frozen_paths([MATRIX_FILES[config["applicability"]["fingerprint"]]])[0],
+        predictions=lambda wc: frozen_paths(STRICT_OOF),
+        reference="results/applicability.tsv",
+        settings="config/abstention.yaml",
+        helper="../scripts/modeling/abstention_metrics.py",
+        similarity="../scripts/modeling/applicability_metrics.py",
+        reader="../scripts/modeling/paired_brier.py",
+        code="../scripts/modeling/abstention_report.py",
+        lock="envs/bbb-comparison.linux-64.pin.txt",
+    output:
+        pooled="results/abstention.tsv",
+        folds="results/abstention_folds.tsv",
+        receipt="logs/abstention.run",
+    params:
+        grid=EXP_GRID,
+        settings=config["abstention"],
+        experiment=COMPARISON["experiment"],
+        tracking_uri=config["tracking"]["tracking_uri"],
+    log:
+        "logs/abstention.log",
+    conda:
+        "envs/bbb-comparison.yaml"
+    script:
+        "../scripts/modeling/abstention_report.py"
+
+
+rule asymmetric:
+    input:
+        development=lambda wc: frozen_paths([str(VALIDATION / "development.tsv")])[0],
+        matrix=lambda wc: frozen_paths([MATRIX_FILES[config["applicability"]["fingerprint"]]])[0],
+        predictions=lambda wc: frozen_paths(STRICT_OOF),
+        pooled=rules.abstention.output.pooled,
+        folds=rules.abstention.output.folds,
+        settings="config/abstention.yaml",
+        source="config/asymmetric.yaml",
+        helper="../scripts/modeling/abstention_metrics.py",
+        similarity="../scripts/modeling/applicability_metrics.py",
+        reader="../scripts/modeling/paired_brier.py",
+        evaluator="../scripts/modeling/asymmetric_metrics.py",
+        code="../scripts/modeling/asymmetric_report.py",
+        lock="envs/bbb-comparison.linux-64.pin.txt",
+    output:
+        pooled="results/asymmetric.tsv",
+        folds="cache/asymmetric_folds.tsv",
+        receipt="logs/asymmetric.run",
+    params:
+        grid=EXP_GRID,
+        settings=config["abstention"],
+        source=config["asymmetric"]["source_run"],
+        experiment=COMPARISON["experiment"],
+        tracking_uri=config["tracking"]["tracking_uri"],
+    log:
+        "logs/asymmetric.log",
+    conda:
+        "envs/bbb-comparison.yaml"
+    script:
+        "../scripts/modeling/asymmetric_report.py"
+
+
+rule interpretation:
+    input:
+        development=lambda wc: frozen_paths([str(VALIDATION / "development.tsv")])[0],
+        matrix=lambda wc: frozen_paths([MATRIX_FILES["FS07"]])[0],
+        predictions=lambda wc: frozen_paths(STRICT_OOF),
+        calibration="results/calibration.tsv",
+        settings="config/baselines.yaml",
+        features="config/features.yaml",
+        helper="../scripts/modeling/linear_attribution.py",
+        reader="../scripts/modeling/paired_brier.py",
+        code="../scripts/modeling/interpretation.py",
+        lock="envs/bbb-comparison.linux-64.pin.txt",
+    output:
+        errors="results/error_profiles.tsv",
+        shap="results/linear_shap.tsv",
+        receipt="logs/interpretation.run",
+    params:
+        grid=EXP_GRID,
+        settings=config["baselines"],
+        frozen=config["frozen_baselines"],
+        calibration_hash=config["applicability"]["calibration_sha256"],
+        descriptors=config["features"]["representation"]["descriptors"],
+        experiment=COMPARISON["experiment"],
+        tracking_uri=config["tracking"]["tracking_uri"],
+    log:
+        "logs/interpretation.log",
+    conda:
+        "envs/bbb-comparison.yaml"
+    script:
+        "../scripts/modeling/interpretation.py"

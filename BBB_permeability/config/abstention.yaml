@@ -1,0 +1,5 @@
+abstention:
+  source_run: ab326eee78c64434ab5f33a01b86c457
+  applicability_sha256: 843009c1bcfb01305564c03035c0485d3eaab619706ecb969e60af1e57d370c1
+  similarity: [0.0, 0.2, 0.3, 0.4, 0.5, 0.6]
+  confidence: [0.5, 0.6, 0.7, 0.8, 0.9, 0.95]

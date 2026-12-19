@@ -156,6 +156,101 @@ structures in both arms. Performance on the additions themselves is unknown.
 [Eligibility and methods](docs/expansion.md) · [Paired results](results/expansion_comparison.tsv) ·
 [Expanded fold metrics](results/expansion_metrics.tsv)
 
+### Chemical similarity, confidence and coverage
+
+The median similarity to the nearest training structure was 0.419. All four
+procedures had lower Brier scores in the 0.60–1.00 band than in the 0.20–0.30
+band. The relationship was not monotonic across all bands. Only 41 structures
+had similarity below 0.20.
+
+For SVM / FS05, two filters retained the same number of structures but
+different class compositions. Confidence is the probability assigned to
+the predicted class. Classification uses the original 0.5 decision threshold.
+
+| Descriptive filter | Retained | BBB− retained | Classification error | Brier |
+|---|---:|---:|---:|---:|
+| None | 1,832 | 359 | 14.8% | 0.1092 |
+| Training similarity ≥ 0.30 | 1,453 | 270 | 13.4% | 0.0998 |
+| Confidence ≥ 0.80 | 1,453 | 215 | 9.5% | 0.0816 |
+
+The confidence filter retained 84.0% of BBB+ structures but only 59.9% of
+BBB− structures. The lower overall error comes with uneven class coverage.
+These comparisons do not establish an abstention threshold.
+
+![Probability error versus coverage](plots/applicability.png)
+
+[Methods](docs/applicability.md) · [Coverage and risk](results/applicability.tsv) ·
+[Similarity bands](results/similarity_bands.tsv) ·
+[Local MLflow run](http://127.0.0.1:5000/#/experiments/5/runs/ab326eee78c64434ab5f33a01b86c457)
+
+### What does abstention cost?
+
+Across the four procedures, all 100 pooled combinations with both filters
+active had higher classification error among rejected than retained predictions.
+In 97 combinations, coverage was lower for BBB− than BBB+. These are
+overlapping subsets of one development cohort, not independent replications.
+
+For example, requiring similarity ≥ 0.30 and confidence ≥ 0.80 gives:
+
+| Procedure | Retained | BBB− coverage | Error retained | Error rejected |
+|---|---:|---:|---:|---:|
+| SVM / FS05 | 1,189 | 48.7% | 8.5% | 26.4% |
+| Extra Trees / FS04 | 1,021 | 32.3% | 5.8% | 27.1% |
+| Random Forest / FS04 | 1,023 | 34.3% | 6.8% | 26.0% |
+| Logistic / FS07 | 1,238 | 51.0% | 9.5% | 28.8% |
+
+For SVM, adding this similarity requirement to confidence alone withheld
+264 more predictions: 37 errors and 227 correct classifications. Of 359
+BBB− structures, 80 were correctly classified, 95 were called BBB+ and
+184 received no decision. Specificity among retained rows varied from
+17.6% to 73.7% across folds. No rule has been adopted.
+
+[Pooled grid](results/abstention.tsv) · [Fold grid](results/abstention_folds.tsv) ·
+[Local MLflow run](http://127.0.0.1:5000/#/experiments/5/runs/611e31eb4eaa4075a24ffb5878dd1ba0)
+
+### Does a lower confidence minimum for negative predictions help?
+
+Holding similarity and the positive prediction minimum fixed, we compared
+each lower negative minimum with the corresponding symmetric rule. Of 360
+pooled contrasts, 356 recovered additional true negatives, 302 added false
+negatives and 346 increased Brier loss among retained predictions. These
+comparisons reuse the same structures and change the population evaluated.
+
+At similarity ≥ 0.30 and positive confidence ≥ 0.80, lowering negative
+confidence from 0.80 to 0.60 had the following effects:
+
+| Procedure | Additional true negatives | Additional false negatives | BBB− coverage before → after |
+|---|---:|---:|---:|
+| SVM / FS05 | 11 | 7 | 48.7% → 51.8% |
+| Extra Trees / FS04 | 15 | 4 | 32.3% → 36.5% |
+| Random Forest / FS04 | 29 | 12 | 34.3% → 42.3% |
+| Logistic / FS07 | 25 | 23 | 51.0% → 57.9% |
+
+The rule changes which predictions are reported, not the underlying class
+predictions. It cannot correct false positives. No cutoff has been selected.
+
+[Asymmetric results](results/asymmetric.tsv) · [Methods](docs/applicability.md) ·
+[Local MLflow run](http://127.0.0.1:5000/#/experiments/5/runs/4c2e98e4fb2041cc93a6c38d2066ee69)
+
+### Development error profiles and linear attribution
+
+The [error profiles](results/error_profiles.tsv) report descriptor quartiles
+by confusion cell for each strict procedure. The [linear SHAP table](results/linear_shap.tsv)
+explains only logistic FS07. Each of its five training folds was reconstructed
+with the original scaling and parameters, reproducing all 1,832 probabilities
+exactly. For each validation row, the interventional contribution in log odds
+is the coefficient times the difference from the training-fold mean, both
+on the model input scale. Adding the training mean logit to the contributions
+and applying the sigmoid recovered probabilities within 2.0 × 10⁻¹⁵.
+
+Heavy atom count, hydrogen bond donor count and calculated logP had the
+largest mean absolute contributions. These describe this fitted model;
+correlated descriptors can share or offset contributions. A hashed Morgan
+bit can represent multiple environments and does not identify a unique
+substructure. Independent interpretation review is pending.
+
+[Local MLflow run](http://127.0.0.1:5000/#/experiments/5/runs/4449750cc58c4b52845817eeba72e7a9)
+
 ## Reproduction
 
 Work from `BBB_permeability/` with Snakemake 9, Conda, and `DATA` pointing

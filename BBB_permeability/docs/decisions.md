@@ -97,3 +97,35 @@ Fit preprocessing and any sigmoid or isotonic calibration using only training
 data inside the relevant split. Keep uncertainty conditional on the frozen
 development assignments. Exclude the final holdout, transfer and expanded-only
 records. This comparison does not authorize final selection or test access.
+
+## 2026-12-19 — Applicability and confidence diagnostics
+
+The user authorized continuing with the proposed development-only diagnostics.
+Assess whether errors vary with similarity to the corresponding training set
+and with predicted confidence. Reuse the four strict scaffold-CV procedures
+from the sensitivity comparison. Describe coverage and error without selecting
+an abstention rule, changing predictions, refitting or opening the final test.
+
+## 2026-12-19 — Exploratory abstention analysis
+
+The user authorized proceeding with the proposed investigation of joint
+similarity and confidence filters. Compare coverage by class, retained and
+rejected errors, and variation across the five frozen development folds for
+the same four strict procedures. Include single-filter and unfiltered controls.
+This analysis does not adopt an operating point or select a model.
+
+## 2026-12-19 — Predicted-class confidence minima
+
+The user authorized exploring separate confidence minima for predicted BBB+
+and BBB−. Cross the existing confidence grid for both predicted classes at
+each existing similarity minimum. Use the same frozen strict development
+predictions and verify the symmetric controls. Assess coverage gains alongside
+additional correct and incorrect calls. No operating point is authorized.
+
+## 2026-12-19 — Development interpretability
+
+The user authorized interpretability and error analysis. Start with descriptive
+physicochemical profiles of strict scaffold out-of-fold errors for the four
+procedures and exact linear SHAP for logistic FS07. Reconstruct each frozen
+logistic training fold only to recover its coefficients, requiring probability
+parity before reporting. Do not retune, score the holdout or infer mechanisms.
