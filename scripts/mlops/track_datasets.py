@@ -209,10 +209,10 @@ def main():
     specs = [
         ("compounds", paths(sm.input.compounds, "input.compounds", True)[0]),
         ("evidence", paths(sm.input.evidence, "input.evidence", True)[0]),
-        ("qc", paths(sm.input.qc, "input.qc", True)[0]),
         ("manifest", paths(sm.input.manifest, "input.manifest", True)[0]),
     ]
-    for kind, value, label in (("config", sm.input.config, "input.config"),
+    for kind, value, label in (("qc", sm.input.qc, "input.qc"),
+                               ("config", sm.input.config, "input.config"),
                                ("lock", sm.input.locks, "input.locks"),
                                ("code", sm.input.code, "input.code")):
         specs += [(kind, path) for path in paths(value, label)]

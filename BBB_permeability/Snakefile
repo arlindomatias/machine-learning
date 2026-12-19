@@ -3,8 +3,33 @@ from pathlib import Path
 
 configfile: "config.yaml"
 configfile: "config/tracking.yaml"
+configfile: "config/features.yaml"
+configfile: "config/validation.yaml"
+configfile: "config/comparison.yaml"
+configfile: "config/baselines.yaml"
 
 SNAPSHOT = Path(os.environ["DATA"]) / config["storage_dir"] / config["snapshot"]
+FEATURES = SNAPSHOT / "features"
+VALIDATION = SNAPSHOT / "validation"
+COHORT_FILES = {
+    "index": str(FEATURES / "row_index.tsv"),
+    "membership": str(FEATURES / "cohort_membership.tsv"),
+    "labels": str(FEATURES / "labels.tsv"),
+    "references": str(FEATURES / "references.tsv"),
+    "overlap": str(FEATURES / "transfer_overlap_flags.tsv"),
+}
+MATRIX_FILES = {name: str(FEATURES / f"{name}.npy") for name in ("FS01", "FS04", "FS05", "FS07")}
+COMPARISON = config["comparison"]
+COMBINATIONS = [(d, m, r) for d in COMPARISON["designs"]
+                for m in COMPARISON["models"] for r in MATRIX_FILES]
+BASELINE = "{design}/{model}/{representation}"
+OOF = str(VALIDATION / "oof" / (BASELINE + ".tsv"))
+FOLD_METRICS = "cache/baselines/" + BASELINE + ".tsv"
+RUN_RECEIPT = "logs/baselines/" + BASELINE + ".json"
+
+
+def baseline_files(pattern):
+    return [pattern.format(design=d, model=m, representation=r) for d, m, r in COMBINATIONS]
 ENV = "envs/bbb-linkage.yaml"
 LOCK = "envs/bbb-linkage.linux-64.pin.txt"
 COMMON = "../scripts/acquisition/phase2_io.py"
@@ -18,7 +43,21 @@ rule all:
         "data/compounds.tsv",
         "data/evidence.tsv",
         "results/linkage_qc.tsv",
+        "results/retention.tsv",
+        "results/quarantine_reasons.tsv",
+        "results/stereo_audit.tsv",
+        "results/transfer_overlap.tsv",
         "logs/dataset_tracking_receipt.json",
+        list(COHORT_FILES.values()),
+        list(MATRIX_FILES.values()),
+        "results/structure_qc.tsv",
+        "results/feature_qc.tsv",
+        "data/feature_dictionary.tsv",
+        expand("logs/features/{representation}.json", representation=list(MATRIX_FILES)),
+        "results/baseline_metrics.tsv",
+        "results/baseline_summary.tsv",
+        expand("plots/baseline_{design}.png", design=COMPARISON["designs"]),
+        "logs/baseline_comparison.run",
 
 
 rule verify_benchmark_source:
@@ -76,11 +115,89 @@ rule link_benchmark:
         "../scripts/curation/link_benchmark.py"
 
 
+rule audit_retention:
+    input:
+        evidence=rules.link_benchmark.output.evidence,
+    output:
+        retention="results/retention.tsv",
+        reasons="results/quarantine_reasons.tsv",
+    log:
+        "logs/audit_retention.log",
+    conda:
+        ENV
+    script:
+        "../scripts/curation/audit_retention.py"
+
+
+rule audit_identity:
+    input:
+        evidence=rules.link_benchmark.output.evidence,
+        compounds=rules.link_benchmark.output.compounds,
+    output:
+        stereo="results/stereo_audit.tsv",
+        overlap="results/transfer_overlap.tsv",
+    params:
+        snapshot=str(SNAPSHOT),
+        reference_separator=config["audit"]["reference_separator"],
+    log:
+        "logs/audit_identity.log",
+    conda:
+        ENV
+    script:
+        "../scripts/curation/audit_identity.py"
+
+
+rule build_feature_cohorts:
+    input:
+        evidence=rules.link_benchmark.output.evidence,
+        compounds=rules.link_benchmark.output.compounds,
+        frozen_manifest=str(SNAPSHOT / "frozen_source_manifest.tsv"),
+        settings="config/features.yaml",
+        common=COMMON,
+        pubchem="../scripts/acquisition/pubchem_identity.py",
+        lock=LOCK,
+    output:
+        qc="results/structure_qc.tsv",
+        **COHORT_FILES,
+    params:
+        snapshot=str(SNAPSHOT),
+        cohort=config["features"]["cohort"],
+        grouping=config["features"]["grouping"],
+        missing=config["source"]["missing_values"],
+    log:
+        "logs/build_feature_cohorts.log",
+    conda:
+        ENV
+    script:
+        "../scripts/cheminformatics/build_feature_cohorts.py"
+
+
+rule compute_feature_matrices:
+    input:
+        index=rules.build_feature_cohorts.output.index,
+        settings="config/features.yaml",
+        common=COMMON,
+        lock=LOCK,
+    output:
+        dictionary="data/feature_dictionary.tsv",
+        qc="results/feature_qc.tsv",
+        **MATRIX_FILES,
+    params:
+        representation=config["features"]["representation"],
+    log:
+        "logs/compute_feature_matrices.log",
+    conda:
+        ENV
+    script:
+        "../scripts/cheminformatics/compute_feature_matrices.py"
+
+
 rule track_datasets:
     input:
         compounds=rules.link_benchmark.output.compounds,
         evidence=rules.link_benchmark.output.evidence,
-        qc=rules.link_benchmark.output.qc,
+        qc=[rules.link_benchmark.output.qc, *rules.audit_retention.output,
+            *rules.audit_identity.output],
         manifest=rules.link_benchmark.output.manifest,
         config=["config.yaml", "config/tracking.yaml"],
         locks=[LOCK, "envs/tracking.linux-64.pin.txt"],
@@ -89,6 +206,8 @@ rule track_datasets:
             "../scripts/acquisition/fetch_benchmark.py",
             "../scripts/acquisition/pubchem_identity.py",
             "../scripts/curation/link_benchmark.py",
+            "../scripts/curation/audit_retention.py",
+            "../scripts/curation/audit_identity.py",
             "../scripts/mlops/track_datasets.py",
         ],
     output:
@@ -102,3 +221,126 @@ rule track_datasets:
         "envs/tracking.yaml"
     script:
         "../scripts/mlops/track_datasets.py"
+
+
+def feature_parameters(wildcards):
+    settings = config["features"]["representation"]
+    components = config["tracking"]["feature_components"][wildcards.representation]
+    widths = {
+        "descriptors": len(settings["descriptors"]),
+        "maccs_bits": settings["maccs_bits"],
+        "morgan": settings["morgan"]["n_bits"],
+    }
+    return {"columns": sum(widths[key] for key in components),
+            **{key: settings[key] for key in components}}
+
+
+rule track_features:
+    input:
+        matrix=lambda wc: MATRIX_FILES[wc.representation],
+        index=COHORT_FILES["index"],
+        lineage=rules.track_datasets.output.receipt,
+        provenance=[
+            *[path for key, path in COHORT_FILES.items() if key != "index"],
+            rules.build_feature_cohorts.output.qc,
+            rules.compute_feature_matrices.output.dictionary,
+            rules.compute_feature_matrices.output.qc,
+            "config/features.yaml", "config/tracking.yaml",
+            LOCK, "envs/tracking.linux-64.pin.txt",
+            "../scripts/cheminformatics/build_feature_cohorts.py",
+            "../scripts/cheminformatics/compute_feature_matrices.py",
+            "../scripts/mlops/track_features.py",
+        ],
+    output:
+        receipt="logs/features/{representation}.json",
+    params:
+        tracking_uri=config["tracking"]["tracking_uri"],
+        experiment=config["tracking"]["feature_experiment"],
+        representation=lambda wc: wc.representation,
+        feature_params=feature_parameters,
+    log:
+        "logs/features/{representation}.log",
+    conda:
+        "envs/tracking.yaml"
+    script:
+        "../scripts/mlops/track_features.py"
+
+
+rule make_splits:
+    input:
+        index=COHORT_FILES["index"],
+        membership=COHORT_FILES["membership"],
+        labels=COHORT_FILES["labels"],
+        references=COHORT_FILES["references"],
+        feature_qc=rules.compute_feature_matrices.output.qc,
+        settings="config/validation.yaml",
+        common=COMMON,
+        lock="envs/tracking.linux-64.pin.txt",
+        **MATRIX_FILES,
+    output:
+        development=str(VALIDATION / "development.tsv"),
+        holdout=str(VALIDATION / "holdout_ids.tsv"),
+        qc="results/split_qc.tsv",
+    params:
+        settings=config["validation"],
+        representations=list(MATRIX_FILES),
+    log:
+        "logs/make_splits.log",
+    conda:
+        "envs/tracking.yaml"
+    script:
+        "../scripts/modeling/make_splits.py"
+
+
+rule fit_baselines:
+    input:
+        matrix=lambda wc: MATRIX_FILES[wc.representation],
+        development=rules.make_splits.output.development,
+        feature_receipt="logs/features/{representation}.json",
+        provenance=[
+            "config/baselines.yaml", "config/comparison.yaml", "config/validation.yaml",
+            "config/features.yaml", "envs/tracking.linux-64.pin.txt",
+            "../scripts/modeling/make_splits.py", "../scripts/modeling/fit_baselines.py",
+            "../scripts/mlops/baseline_tracking.py",
+        ],
+    output:
+        predictions=OOF,
+        metrics=FOLD_METRICS,
+        receipt=RUN_RECEIPT,
+    params:
+        design=lambda wc: wc.design,
+        model=lambda wc: wc.model,
+        representation=lambda wc: wc.representation,
+        settings=config["baselines"],
+        tracking_uri=config["tracking"]["tracking_uri"],
+        experiment=COMPARISON["experiment"],
+    log:
+        "logs/baselines/" + BASELINE + ".log",
+    conda:
+        "envs/tracking.yaml"
+    script:
+        "../scripts/modeling/fit_baselines.py"
+
+
+rule compare_baselines:
+    input:
+        development=rules.make_splits.output.development,
+        predictions=baseline_files(OOF),
+        metrics=baseline_files(FOLD_METRICS),
+        receipts=baseline_files(RUN_RECEIPT),
+    output:
+        summary="results/baseline_summary.tsv",
+        metrics="results/baseline_metrics.tsv",
+        plots=expand("plots/baseline_{design}.png", design=COMPARISON["designs"]),
+        receipt="logs/baseline_comparison.run",
+    params:
+        comparison=COMPARISON,
+        combinations=COMBINATIONS,
+        representations=list(MATRIX_FILES),
+        tracking_uri=config["tracking"]["tracking_uri"],
+    log:
+        "logs/baseline_comparison.log",
+    conda:
+        "envs/tracking.yaml"
+    script:
+        "../scripts/modeling/compare_baselines.py"

@@ -1,0 +1,87 @@
+metric	view	unit	source_group	published_class	detail	count	denominator
+source_records_reconciled		source_record				7807	7807
+source_disposition		source_record	A	BBB+	expanded_stereo_concordant	264	930
+source_disposition		source_record	A	BBB+	expansion_isomeric_graph_disagreement	5	930
+source_disposition		source_record	A	BBB+	matched_primary	563	930
+source_disposition		source_record	A	BBB+	not_eligible_under_approved_view	98	930
+source_disposition		source_record	A	BBB-	expanded_stereo_concordant	43	128
+source_disposition		source_record	A	BBB-	matched_primary	61	128
+source_disposition		source_record	A	BBB-	not_eligible_under_approved_view	24	128
+source_disposition		source_record	B	BBB+	expanded_stereo_concordant	838	2486
+source_disposition		source_record	B	BBB+	expansion_isomeric_graph_disagreement	8	2486
+source_disposition		source_record	B	BBB+	matched_primary	1279	2486
+source_disposition		source_record	B	BBB+	not_eligible_under_approved_view	361	2486
+source_disposition		source_record	B	BBB-	approved_name_structure_quarantine	1	1135
+source_disposition		source_record	B	BBB-	expanded_stereo_concordant	411	1135
+source_disposition		source_record	B	BBB-	expansion_isomeric_graph_disagreement	28	1135
+source_disposition		source_record	B	BBB-	matched_primary	388	1135
+source_disposition		source_record	B	BBB-	not_eligible_under_approved_view	307	1135
+source_disposition		source_record	C	BBB+	matched_transfer	807	1536
+source_disposition		source_record	C	BBB+	not_eligible_under_approved_view	729	1536
+source_disposition		source_record	C	BBB-	matched_transfer	588	1541
+source_disposition		source_record	C	BBB-	not_eligible_under_approved_view	953	1541
+source_disposition		source_record	D	BBB+	audit_only_excluded	4	4
+source_disposition		source_record	D	BBB-	audit_only_excluded	47	47
+view_membership	strict_primary	source_record				2291	7807
+view_membership	strict_primary	distinct_structure				2291	5242
+view_membership	strict_primary	source_record	A	BBB+		563	930
+view_membership	strict_primary	source_record	A	BBB-		61	128
+view_membership	strict_primary	source_record	B	BBB+		1279	2486
+view_membership	strict_primary	source_record	B	BBB-		388	1135
+view_membership	strict_primary	distinct_structure		BBB+		1842	2291
+view_membership	strict_primary	distinct_structure		BBB-		449	2291
+view_membership	expanded_primary	source_record				3847	7807
+view_membership	expanded_primary	distinct_structure				3847	5242
+view_membership	expanded_primary	source_record	A	BBB+		827	930
+view_membership	expanded_primary	source_record	A	BBB-		104	128
+view_membership	expanded_primary	source_record	B	BBB+		2117	2486
+view_membership	expanded_primary	source_record	B	BBB-		799	1135
+view_membership	expanded_primary	distinct_structure		BBB+		2944	3847
+view_membership	expanded_primary	distinct_structure		BBB-		903	3847
+view_membership	matched_transfer	source_record				1395	7807
+view_membership	matched_transfer	distinct_structure				1395	5242
+view_membership	matched_transfer	source_record	C	BBB+		807	1536
+view_membership	matched_transfer	source_record	C	BBB-		588	1541
+view_membership	matched_transfer	distinct_structure		BBB+		807	1395
+view_membership	matched_transfer	distinct_structure		BBB-		588	1395
+feature_index		distinct_structure				5242	5242
+reference_coverage		source_record				7807	7807
+group_count		group			full_inchikey	5242	5242
+group_members		distinct_structure			full_inchikey	5242	5242
+members_in_non_singleton_group		distinct_structure			full_inchikey	0	5242
+group_count		group			connectivity	3231	5242
+group_members		distinct_structure			connectivity	5242	5242
+members_in_non_singleton_group		distinct_structure			connectivity	3189	5242
+group_count		group			parent_id	3233	5242
+group_members		distinct_structure			parent_id	5242	5242
+members_in_non_singleton_group		distinct_structure			parent_id	3186	5242
+group_count		group			tautomer_parent_id	3158	5242
+group_members		distinct_structure			tautomer_parent_id	5105	5242
+members_in_non_singleton_group		distinct_structure			tautomer_parent_id	3087	5242
+group_count		group			related_form_group_id	3224	5242
+group_members		distinct_structure			related_form_group_id	5242	5242
+members_in_non_singleton_group		distinct_structure			related_form_group_id	3202	5242
+group_count		group			scaffold_id	1662	5242
+group_members		distinct_structure			scaffold_id	4969	5242
+members_in_non_singleton_group		distinct_structure			scaffold_id	4126	5242
+tautomer_enumeration		distinct_structure			Completed	5105	5242
+tautomer_enumeration		distinct_structure			MaxTautomersReached	19	5242
+tautomer_enumeration		distinct_structure			MaxTransformsReached	118	5242
+matched_transfer_overlap	strict_primary	distinct_transfer_structure			full_inchikey	0	1395
+matched_transfer_overlap	strict_primary	distinct_transfer_structure			connectivity	526	1395
+matched_transfer_overlap	strict_primary	distinct_transfer_structure			parent_id	526	1395
+matched_transfer_overlap	strict_primary	distinct_transfer_structure			tautomer_parent_id	510	1395
+matched_transfer_overlap	strict_primary	distinct_transfer_structure			related_form_group_id	527	1395
+matched_transfer_overlap	strict_primary	distinct_transfer_structure			scaffold_id	858	1395
+matched_transfer_overlap	strict_primary	distinct_transfer_structure			reference_token	1395	1395
+matched_transfer_overlap	strict_primary	distinct_transfer_structure			connectivity_and_reference_token_same_primary_record	130	1395
+matched_transfer_unshared_connectivity	strict_primary	distinct_transfer_structure				869	1395
+matched_transfer_overlap	expanded_primary	distinct_transfer_structure			full_inchikey	0	1395
+matched_transfer_overlap	expanded_primary	distinct_transfer_structure			connectivity	841	1395
+matched_transfer_overlap	expanded_primary	distinct_transfer_structure			parent_id	841	1395
+matched_transfer_overlap	expanded_primary	distinct_transfer_structure			tautomer_parent_id	812	1395
+matched_transfer_overlap	expanded_primary	distinct_transfer_structure			related_form_group_id	842	1395
+matched_transfer_overlap	expanded_primary	distinct_transfer_structure			scaffold_id	1013	1395
+matched_transfer_overlap	expanded_primary	distinct_transfer_structure			reference_token	1395	1395
+matched_transfer_overlap	expanded_primary	distinct_transfer_structure			connectivity_and_reference_token_same_primary_record	394	1395
+matched_transfer_unshared_connectivity	expanded_primary	distinct_transfer_structure				554	1395

@@ -1,0 +1,256 @@
+cohort_role	source_group	published_class	query_type	linkage_status	linkage_reason	count	denominator	status_denominator	reason_rate	share_of_status	positive_class	negative_class	positive_denominator	negative_denominator	positive_count	negative_count	gap_contribution_pp
+all_cohorts	A	BBB+	all_routes	quarantined	pubchem_identifier_not_found	88	930	367	0.0946236559	0.2397820163							
+all_cohorts	A	BBB+	all_routes	quarantined	structure_disagreement	10	930	367	0.0107526882	0.0272479564							
+all_cohorts	A	BBB+	all_routes	quarantined	unspecified_source_stereochemistry	269	930	367	0.2892473118	0.7329700272							
+all_cohorts	A	BBB+	cid	quarantined	structure_disagreement	10	841	279	0.0118906064	0.0358422939							
+all_cohorts	A	BBB+	cid	quarantined	unspecified_source_stereochemistry	269	841	279	0.3198573127	0.9641577061							
+all_cohorts	A	BBB+	inchikey	quarantined	pubchem_identifier_not_found	88	89	88	0.9887640449	1.0000000000							
+all_cohorts	A	BBB-	all_routes	quarantined	pubchem_identifier_not_found	20	128	67	0.1562500000	0.2985074627							
+all_cohorts	A	BBB-	all_routes	quarantined	structure_disagreement	4	128	67	0.0312500000	0.0597014925							
+all_cohorts	A	BBB-	all_routes	quarantined	unspecified_source_stereochemistry	43	128	67	0.3359375000	0.6417910448							
+all_cohorts	A	BBB-	cid	quarantined	structure_disagreement	4	107	46	0.0373831776	0.0869565217							
+all_cohorts	A	BBB-	cid	quarantined	unspecified_source_stereochemistry	42	107	46	0.3925233645	0.9130434783							
+all_cohorts	A	BBB-	inchikey	quarantined	pubchem_identifier_not_found	20	21	21	0.9523809524	0.9523809524							
+all_cohorts	A	BBB-	inchikey	quarantined	unspecified_source_stereochemistry	1	21	21	0.0476190476	0.0476190476							
+all_cohorts	A	all_classes	all_routes	quarantined	pubchem_identifier_not_found	108	1058	434	0.1020793951	0.2488479263							
+all_cohorts	A	all_classes	all_routes	quarantined	structure_disagreement	14	1058	434	0.0132325142	0.0322580645							
+all_cohorts	A	all_classes	all_routes	quarantined	unspecified_source_stereochemistry	312	1058	434	0.2948960302	0.7188940092							
+all_cohorts	A	all_classes	cid	quarantined	structure_disagreement	14	948	325	0.0147679325	0.0430769231							
+all_cohorts	A	all_classes	cid	quarantined	unspecified_source_stereochemistry	311	948	325	0.3280590717	0.9569230769							
+all_cohorts	A	all_classes	inchikey	quarantined	pubchem_identifier_not_found	108	110	109	0.9818181818	0.9908256881							
+all_cohorts	A	all_classes	inchikey	quarantined	unspecified_source_stereochemistry	1	110	109	0.0090909091	0.0091743119							
+all_cohorts	B	BBB+	all_routes	quarantined	pubchem_identifier_not_found	350	2486	1207	0.1407884151	0.2899751450							
+all_cohorts	B	BBB+	all_routes	quarantined	structure_disagreement	11	2486	1207	0.0044247788	0.0091135046							
+all_cohorts	B	BBB+	all_routes	quarantined	unspecified_source_stereochemistry	846	2486	1207	0.3403057120	0.7009113505							
+all_cohorts	B	BBB+	cid	quarantined	structure_disagreement	11	2134	855	0.0051546392	0.0128654971							
+all_cohorts	B	BBB+	cid	quarantined	unspecified_source_stereochemistry	844	2134	855	0.3955014058	0.9871345029							
+all_cohorts	B	BBB+	inchikey	quarantined	pubchem_identifier_not_found	350	352	352	0.9943181818	0.9943181818							
+all_cohorts	B	BBB+	inchikey	quarantined	unspecified_source_stereochemistry	2	352	352	0.0056818182	0.0056818182							
+all_cohorts	B	BBB-	all_routes	quarantined	pubchem_identifier_not_found	282	1135	746	0.2484581498	0.3780160858							
+all_cohorts	B	BBB-	all_routes	quarantined	structure_disagreement	23	1135	746	0.0202643172	0.0308310992							
+all_cohorts	B	BBB-	all_routes	quarantined	unresolved_multicomponent_structure	2	1135	746	0.0017621145	0.0026809651							
+all_cohorts	B	BBB-	all_routes	quarantined	unspecified_source_stereochemistry	439	1135	746	0.3867841410	0.5884718499							
+all_cohorts	B	BBB-	cid	quarantined	structure_disagreement	23	837	453	0.0274790920	0.0507726269							
+all_cohorts	B	BBB-	cid	quarantined	unresolved_multicomponent_structure	2	837	453	0.0023894863	0.0044150110							
+all_cohorts	B	BBB-	cid	quarantined	unspecified_source_stereochemistry	428	837	453	0.5113500597	0.9448123620							
+all_cohorts	B	BBB-	inchikey	quarantined	pubchem_identifier_not_found	282	298	293	0.9463087248	0.9624573379							
+all_cohorts	B	BBB-	inchikey	quarantined	unspecified_source_stereochemistry	11	298	293	0.0369127517	0.0375426621							
+all_cohorts	B	all_classes	all_routes	quarantined	pubchem_identifier_not_found	632	3621	1953	0.1745374206	0.3236047107							
+all_cohorts	B	all_classes	all_routes	quarantined	structure_disagreement	34	3621	1953	0.0093896714	0.0174091142							
+all_cohorts	B	all_classes	all_routes	quarantined	unresolved_multicomponent_structure	2	3621	1953	0.0005523336	0.0010240655							
+all_cohorts	B	all_classes	all_routes	quarantined	unspecified_source_stereochemistry	1285	3621	1953	0.3548743441	0.6579621096							
+all_cohorts	B	all_classes	cid	quarantined	structure_disagreement	34	2971	1308	0.0114439583	0.0259938838							
+all_cohorts	B	all_classes	cid	quarantined	unresolved_multicomponent_structure	2	2971	1308	0.0006731740	0.0015290520							
+all_cohorts	B	all_classes	cid	quarantined	unspecified_source_stereochemistry	1272	2971	1308	0.4281386738	0.9724770642							
+all_cohorts	B	all_classes	inchikey	quarantined	pubchem_identifier_not_found	632	650	645	0.9723076923	0.9798449612							
+all_cohorts	B	all_classes	inchikey	quarantined	unspecified_source_stereochemistry	13	650	645	0.0200000000	0.0201550388							
+all_cohorts	C	BBB+	all_routes	quarantined	pubchem_identifier_not_found	507	1536	729	0.3300781250	0.6954732510							
+all_cohorts	C	BBB+	all_routes	quarantined	structure_disagreement	8	1536	729	0.0052083333	0.0109739369							
+all_cohorts	C	BBB+	all_routes	quarantined	unspecified_source_stereochemistry	214	1536	729	0.1393229167	0.2935528121							
+all_cohorts	C	BBB+	cid	quarantined	structure_disagreement	8	1022	221	0.0078277886	0.0361990950							
+all_cohorts	C	BBB+	cid	quarantined	unspecified_source_stereochemistry	213	1022	221	0.2084148728	0.9638009050							
+all_cohorts	C	BBB+	inchikey	quarantined	pubchem_identifier_not_found	507	514	508	0.9863813230	0.9980314961							
+all_cohorts	C	BBB+	inchikey	quarantined	unspecified_source_stereochemistry	1	514	508	0.0019455253	0.0019685039							
+all_cohorts	C	BBB-	all_routes	quarantined	multiple_pubchem_candidates	1	1541	953	0.0006489293	0.0010493179							
+all_cohorts	C	BBB-	all_routes	quarantined	pubchem_identifier_not_found	348	1541	953	0.2258273848	0.3651626443							
+all_cohorts	C	BBB-	all_routes	quarantined	structure_disagreement	59	1541	953	0.0382868267	0.0619097587							
+all_cohorts	C	BBB-	all_routes	quarantined	unresolved_multicomponent_structure	1	1541	953	0.0006489293	0.0010493179							
+all_cohorts	C	BBB-	all_routes	quarantined	unspecified_source_stereochemistry	544	1541	953	0.3530175211	0.5708289612							
+all_cohorts	C	BBB-	cid	quarantined	structure_disagreement	59	1178	597	0.0500848896	0.0988274707							
+all_cohorts	C	BBB-	cid	quarantined	unresolved_multicomponent_structure	1	1178	597	0.0008488964	0.0016750419							
+all_cohorts	C	BBB-	cid	quarantined	unspecified_source_stereochemistry	537	1178	597	0.4558573854	0.8994974874							
+all_cohorts	C	BBB-	inchikey	quarantined	multiple_pubchem_candidates	1	363	356	0.0027548209	0.0028089888							
+all_cohorts	C	BBB-	inchikey	quarantined	pubchem_identifier_not_found	348	363	356	0.9586776860	0.9775280899							
+all_cohorts	C	BBB-	inchikey	quarantined	unspecified_source_stereochemistry	7	363	356	0.0192837466	0.0196629213							
+all_cohorts	C	all_classes	all_routes	quarantined	multiple_pubchem_candidates	1	3077	1682	0.0003249919	0.0005945303							
+all_cohorts	C	all_classes	all_routes	quarantined	pubchem_identifier_not_found	855	3077	1682	0.2778680533	0.5083234245							
+all_cohorts	C	all_classes	all_routes	quarantined	structure_disagreement	67	3077	1682	0.0217744556	0.0398335315							
+all_cohorts	C	all_classes	all_routes	quarantined	unresolved_multicomponent_structure	1	3077	1682	0.0003249919	0.0005945303							
+all_cohorts	C	all_classes	all_routes	quarantined	unspecified_source_stereochemistry	758	3077	1682	0.2463438414	0.4506539834							
+all_cohorts	C	all_classes	cid	quarantined	structure_disagreement	67	2200	818	0.0304545455	0.0819070905							
+all_cohorts	C	all_classes	cid	quarantined	unresolved_multicomponent_structure	1	2200	818	0.0004545455	0.0012224939							
+all_cohorts	C	all_classes	cid	quarantined	unspecified_source_stereochemistry	750	2200	818	0.3409090909	0.9168704156							
+all_cohorts	C	all_classes	inchikey	quarantined	multiple_pubchem_candidates	1	877	864	0.0011402509	0.0011574074							
+all_cohorts	C	all_classes	inchikey	quarantined	pubchem_identifier_not_found	855	877	864	0.9749144812	0.9895833333							
+all_cohorts	C	all_classes	inchikey	quarantined	unspecified_source_stereochemistry	8	877	864	0.0091220068	0.0092592593							
+all_cohorts	D	BBB+	all_routes	excluded	audit_only_group	4	4	4	1.0000000000	1.0000000000							
+all_cohorts	D	BBB+	no_recorded_route	excluded	audit_only_group	4	4	4	1.0000000000	1.0000000000							
+all_cohorts	D	BBB-	all_routes	excluded	audit_only_group	47	47	47	1.0000000000	1.0000000000							
+all_cohorts	D	BBB-	no_recorded_route	excluded	audit_only_group	47	47	47	1.0000000000	1.0000000000							
+all_cohorts	D	all_classes	all_routes	excluded	audit_only_group	51	51	51	1.0000000000	1.0000000000							
+all_cohorts	D	all_classes	no_recorded_route	excluded	audit_only_group	51	51	51	1.0000000000	1.0000000000							
+all_cohorts	all_groups	BBB+	all_routes	excluded	audit_only_group	4	4956	4	0.0008071025	1.0000000000							
+all_cohorts	all_groups	BBB+	all_routes	quarantined	pubchem_identifier_not_found	945	4956	2303	0.1906779661	0.4103343465							
+all_cohorts	all_groups	BBB+	all_routes	quarantined	structure_disagreement	29	4956	2303	0.0058514931	0.0125922710							
+all_cohorts	all_groups	BBB+	all_routes	quarantined	unspecified_source_stereochemistry	1329	4956	2303	0.2681598063	0.5770733825							
+all_cohorts	all_groups	BBB+	cid	quarantined	structure_disagreement	29	3997	1355	0.0072554416	0.0214022140							
+all_cohorts	all_groups	BBB+	cid	quarantined	unspecified_source_stereochemistry	1326	3997	1355	0.3317488116	0.9785977860							
+all_cohorts	all_groups	BBB+	inchikey	quarantined	pubchem_identifier_not_found	945	955	948	0.9895287958	0.9968354430							
+all_cohorts	all_groups	BBB+	inchikey	quarantined	unspecified_source_stereochemistry	3	955	948	0.0031413613	0.0031645570							
+all_cohorts	all_groups	BBB+	no_recorded_route	excluded	audit_only_group	4	4	4	1.0000000000	1.0000000000							
+all_cohorts	all_groups	BBB-	all_routes	excluded	audit_only_group	47	2851	47	0.0164854437	1.0000000000							
+all_cohorts	all_groups	BBB-	all_routes	quarantined	multiple_pubchem_candidates	1	2851	1766	0.0003507541	0.0005662514							
+all_cohorts	all_groups	BBB-	all_routes	quarantined	pubchem_identifier_not_found	650	2851	1766	0.2279901789	0.3680634202							
+all_cohorts	all_groups	BBB-	all_routes	quarantined	structure_disagreement	86	2851	1766	0.0301648544	0.0486976217							
+all_cohorts	all_groups	BBB-	all_routes	quarantined	unresolved_multicomponent_structure	3	2851	1766	0.0010522624	0.0016987542							
+all_cohorts	all_groups	BBB-	all_routes	quarantined	unspecified_source_stereochemistry	1026	2851	1766	0.3598737285	0.5809739524							
+all_cohorts	all_groups	BBB-	cid	quarantined	structure_disagreement	86	2122	1096	0.0405278040	0.0784671533							
+all_cohorts	all_groups	BBB-	cid	quarantined	unresolved_multicomponent_structure	3	2122	1096	0.0014137606	0.0027372263							
+all_cohorts	all_groups	BBB-	cid	quarantined	unspecified_source_stereochemistry	1007	2122	1096	0.4745523091	0.9187956204							
+all_cohorts	all_groups	BBB-	inchikey	quarantined	multiple_pubchem_candidates	1	682	670	0.0014662757	0.0014925373							
+all_cohorts	all_groups	BBB-	inchikey	quarantined	pubchem_identifier_not_found	650	682	670	0.9530791789	0.9701492537							
+all_cohorts	all_groups	BBB-	inchikey	quarantined	unspecified_source_stereochemistry	19	682	670	0.0278592375	0.0283582090							
+all_cohorts	all_groups	BBB-	no_recorded_route	excluded	audit_only_group	47	47	47	1.0000000000	1.0000000000							
+all_cohorts	all_groups	all_classes	all_routes	excluded	audit_only_group	51	7807	51	0.0065325989	1.0000000000							
+all_cohorts	all_groups	all_classes	all_routes	quarantined	multiple_pubchem_candidates	1	7807	4069	0.0001280902	0.0002457606							
+all_cohorts	all_groups	all_classes	all_routes	quarantined	pubchem_identifier_not_found	1595	7807	4069	0.2043038299	0.3919882035							
+all_cohorts	all_groups	all_classes	all_routes	quarantined	structure_disagreement	115	7807	4069	0.0147303702	0.0282624724							
+all_cohorts	all_groups	all_classes	all_routes	quarantined	unresolved_multicomponent_structure	3	7807	4069	0.0003842705	0.0007372819							
+all_cohorts	all_groups	all_classes	all_routes	quarantined	unspecified_source_stereochemistry	2355	7807	4069	0.3016523633	0.5787662816							
+all_cohorts	all_groups	all_classes	cid	quarantined	structure_disagreement	115	6119	2451	0.0187939206	0.0469196246							
+all_cohorts	all_groups	all_classes	cid	quarantined	unresolved_multicomponent_structure	3	6119	2451	0.0004902762	0.0012239902							
+all_cohorts	all_groups	all_classes	cid	quarantined	unspecified_source_stereochemistry	2333	6119	2451	0.3812714496	0.9518563851							
+all_cohorts	all_groups	all_classes	inchikey	quarantined	multiple_pubchem_candidates	1	1637	1618	0.0006108735	0.0006180470							
+all_cohorts	all_groups	all_classes	inchikey	quarantined	pubchem_identifier_not_found	1595	1637	1618	0.9743433109	0.9857849197							
+all_cohorts	all_groups	all_classes	inchikey	quarantined	unspecified_source_stereochemistry	22	1637	1618	0.0134392181	0.0135970334							
+all_cohorts	all_groups	all_classes	no_recorded_route	excluded	audit_only_group	51	51	51	1.0000000000	1.0000000000							
+audit_only	D	BBB+	all_routes	excluded	audit_only_group	4	4	4	1.0000000000	1.0000000000							
+audit_only	D	BBB+	no_recorded_route	excluded	audit_only_group	4	4	4	1.0000000000	1.0000000000							
+audit_only	D	BBB-	all_routes	excluded	audit_only_group	47	47	47	1.0000000000	1.0000000000							
+audit_only	D	BBB-	no_recorded_route	excluded	audit_only_group	47	47	47	1.0000000000	1.0000000000							
+audit_only	D	all_classes	all_routes	excluded	audit_only_group	51	51	51	1.0000000000	1.0000000000							
+audit_only	D	all_classes	no_recorded_route	excluded	audit_only_group	51	51	51	1.0000000000	1.0000000000							
+audit_only	all_groups	BBB+	all_routes	excluded	audit_only_group	4	4	4	1.0000000000	1.0000000000							
+audit_only	all_groups	BBB+	no_recorded_route	excluded	audit_only_group	4	4	4	1.0000000000	1.0000000000							
+audit_only	all_groups	BBB-	all_routes	excluded	audit_only_group	47	47	47	1.0000000000	1.0000000000							
+audit_only	all_groups	BBB-	no_recorded_route	excluded	audit_only_group	47	47	47	1.0000000000	1.0000000000							
+audit_only	all_groups	all_classes	all_routes	excluded	audit_only_group	51	51	51	1.0000000000	1.0000000000							
+audit_only	all_groups	all_classes	no_recorded_route	excluded	audit_only_group	51	51	51	1.0000000000	1.0000000000							
+primary	A	BBB+	all_routes	quarantined	pubchem_identifier_not_found	88	930	367	0.0946236559	0.2397820163							
+primary	A	BBB+	all_routes	quarantined	structure_disagreement	10	930	367	0.0107526882	0.0272479564							
+primary	A	BBB+	all_routes	quarantined	unspecified_source_stereochemistry	269	930	367	0.2892473118	0.7329700272							
+primary	A	BBB+	cid	quarantined	structure_disagreement	10	841	279	0.0118906064	0.0358422939							
+primary	A	BBB+	cid	quarantined	unspecified_source_stereochemistry	269	841	279	0.3198573127	0.9641577061							
+primary	A	BBB+	inchikey	quarantined	pubchem_identifier_not_found	88	89	88	0.9887640449	1.0000000000							
+primary	A	BBB-	all_routes	quarantined	pubchem_identifier_not_found	20	128	67	0.1562500000	0.2985074627							
+primary	A	BBB-	all_routes	quarantined	structure_disagreement	4	128	67	0.0312500000	0.0597014925							
+primary	A	BBB-	all_routes	quarantined	unspecified_source_stereochemistry	43	128	67	0.3359375000	0.6417910448							
+primary	A	BBB-	cid	quarantined	structure_disagreement	4	107	46	0.0373831776	0.0869565217							
+primary	A	BBB-	cid	quarantined	unspecified_source_stereochemistry	42	107	46	0.3925233645	0.9130434783							
+primary	A	BBB-	inchikey	quarantined	pubchem_identifier_not_found	20	21	21	0.9523809524	0.9523809524							
+primary	A	BBB-	inchikey	quarantined	unspecified_source_stereochemistry	1	21	21	0.0476190476	0.0476190476							
+primary	A	all_classes	all_routes	quarantined	pubchem_identifier_not_found	108	1058	434	0.1020793951	0.2488479263	BBB+	BBB-	3416	1263	88	20	-0.9925811374
+primary	A	all_classes	all_routes	quarantined	structure_disagreement	14	1058	434	0.0132325142	0.0322580645	BBB+	BBB-	3416	1263	10	4	0.0239662081
+primary	A	all_classes	all_routes	quarantined	unspecified_source_stereochemistry	312	1058	434	0.2948960302	0.7188940092	BBB+	BBB-	3416	1263	269	43	-4.4701150193
+primary	A	all_classes	cid	quarantined	structure_disagreement	14	948	325	0.0147679325	0.0430769231	BBB+	BBB-	3416	1263	10	4	0.0239662081
+primary	A	all_classes	cid	quarantined	unspecified_source_stereochemistry	311	948	325	0.3280590717	0.9569230769	BBB+	BBB-	3416	1263	269	42	-4.5492915830
+primary	A	all_classes	inchikey	quarantined	pubchem_identifier_not_found	108	110	109	0.9818181818	0.9908256881	BBB+	BBB-	3416	1263	88	20	-0.9925811374
+primary	A	all_classes	inchikey	quarantined	unspecified_source_stereochemistry	1	110	109	0.0090909091	0.0091743119	BBB+	BBB-	3416	1263	0	1	0.0791765637
+primary	B	BBB+	all_routes	quarantined	pubchem_identifier_not_found	350	2486	1207	0.1407884151	0.2899751450							
+primary	B	BBB+	all_routes	quarantined	structure_disagreement	11	2486	1207	0.0044247788	0.0091135046							
+primary	B	BBB+	all_routes	quarantined	unspecified_source_stereochemistry	846	2486	1207	0.3403057120	0.7009113505							
+primary	B	BBB+	cid	quarantined	structure_disagreement	11	2134	855	0.0051546392	0.0128654971							
+primary	B	BBB+	cid	quarantined	unspecified_source_stereochemistry	844	2134	855	0.3955014058	0.9871345029							
+primary	B	BBB+	inchikey	quarantined	pubchem_identifier_not_found	350	352	352	0.9943181818	0.9943181818							
+primary	B	BBB+	inchikey	quarantined	unspecified_source_stereochemistry	2	352	352	0.0056818182	0.0056818182							
+primary	B	BBB-	all_routes	quarantined	pubchem_identifier_not_found	282	1135	746	0.2484581498	0.3780160858							
+primary	B	BBB-	all_routes	quarantined	structure_disagreement	23	1135	746	0.0202643172	0.0308310992							
+primary	B	BBB-	all_routes	quarantined	unresolved_multicomponent_structure	2	1135	746	0.0017621145	0.0026809651							
+primary	B	BBB-	all_routes	quarantined	unspecified_source_stereochemistry	439	1135	746	0.3867841410	0.5884718499							
+primary	B	BBB-	cid	quarantined	structure_disagreement	23	837	453	0.0274790920	0.0507726269							
+primary	B	BBB-	cid	quarantined	unresolved_multicomponent_structure	2	837	453	0.0023894863	0.0044150110							
+primary	B	BBB-	cid	quarantined	unspecified_source_stereochemistry	428	837	453	0.5113500597	0.9448123620							
+primary	B	BBB-	inchikey	quarantined	pubchem_identifier_not_found	282	298	293	0.9463087248	0.9624573379							
+primary	B	BBB-	inchikey	quarantined	unspecified_source_stereochemistry	11	298	293	0.0369127517	0.0375426621							
+primary	B	all_classes	all_routes	quarantined	pubchem_identifier_not_found	632	3621	1953	0.1745374206	0.3236047107	BBB+	BBB-	3416	1263	350	282	12.0818893345
+primary	B	all_classes	all_routes	quarantined	structure_disagreement	34	3621	1953	0.0093896714	0.0174091142	BBB+	BBB-	3416	1263	11	23	1.4990469144
+primary	B	all_classes	all_routes	quarantined	unresolved_multicomponent_structure	2	3621	1953	0.0005523336	0.0010240655	BBB+	BBB-	3416	1263	0	2	0.1583531275
+primary	B	all_classes	all_routes	quarantined	unspecified_source_stereochemistry	1285	3621	1953	0.3548743441	0.6579621096	BBB+	BBB-	3416	1263	846	439	9.9927035181
+primary	B	all_classes	cid	quarantined	structure_disagreement	34	2971	1308	0.0114439583	0.0259938838	BBB+	BBB-	3416	1263	11	23	1.4990469144
+primary	B	all_classes	cid	quarantined	unresolved_multicomponent_structure	2	2971	1308	0.0006731740	0.0015290520	BBB+	BBB-	3416	1263	0	2	0.1583531275
+primary	B	all_classes	cid	quarantined	unspecified_source_stereochemistry	1272	2971	1308	0.4281386738	0.9724770642	BBB+	BBB-	3416	1263	844	428	9.1803093263
+primary	B	all_classes	inchikey	quarantined	pubchem_identifier_not_found	632	650	645	0.9723076923	0.9798449612	BBB+	BBB-	3416	1263	350	282	12.0818893345
+primary	B	all_classes	inchikey	quarantined	unspecified_source_stereochemistry	13	650	645	0.0200000000	0.0201550388	BBB+	BBB-	3416	1263	2	11	0.8123941917
+primary	all_groups	BBB+	all_routes	quarantined	pubchem_identifier_not_found	438	3416	1574	0.1282201405	0.2782719187							
+primary	all_groups	BBB+	all_routes	quarantined	structure_disagreement	21	3416	1574	0.0061475410	0.0133418043							
+primary	all_groups	BBB+	all_routes	quarantined	unspecified_source_stereochemistry	1115	3416	1574	0.3264051522	0.7083862770							
+primary	all_groups	BBB+	cid	quarantined	structure_disagreement	21	2975	1134	0.0070588235	0.0185185185							
+primary	all_groups	BBB+	cid	quarantined	unspecified_source_stereochemistry	1113	2975	1134	0.3741176471	0.9814814815							
+primary	all_groups	BBB+	inchikey	quarantined	pubchem_identifier_not_found	438	441	440	0.9931972789	0.9954545455							
+primary	all_groups	BBB+	inchikey	quarantined	unspecified_source_stereochemistry	2	441	440	0.0045351474	0.0045454545							
+primary	all_groups	BBB-	all_routes	quarantined	pubchem_identifier_not_found	302	1263	813	0.2391132225	0.3714637146							
+primary	all_groups	BBB-	all_routes	quarantined	structure_disagreement	27	1263	813	0.0213776722	0.0332103321							
+primary	all_groups	BBB-	all_routes	quarantined	unresolved_multicomponent_structure	2	1263	813	0.0015835313	0.0024600246							
+primary	all_groups	BBB-	all_routes	quarantined	unspecified_source_stereochemistry	482	1263	813	0.3816310372	0.5928659287							
+primary	all_groups	BBB-	cid	quarantined	structure_disagreement	27	944	499	0.0286016949	0.0541082164							
+primary	all_groups	BBB-	cid	quarantined	unresolved_multicomponent_structure	2	944	499	0.0021186441	0.0040080160							
+primary	all_groups	BBB-	cid	quarantined	unspecified_source_stereochemistry	470	944	499	0.4978813559	0.9418837675							
+primary	all_groups	BBB-	inchikey	quarantined	pubchem_identifier_not_found	302	319	314	0.9467084639	0.9617834395							
+primary	all_groups	BBB-	inchikey	quarantined	unspecified_source_stereochemistry	12	319	314	0.0376175549	0.0382165605							
+primary	all_groups	all_classes	all_routes	quarantined	pubchem_identifier_not_found	740	4679	2387	0.1581534516	0.3100125681	BBB+	BBB-	3416	1263	438	302	11.0893081971
+primary	all_groups	all_classes	all_routes	quarantined	structure_disagreement	48	4679	2387	0.0102586023	0.0201089233	BBB+	BBB-	3416	1263	21	27	1.5230131225
+primary	all_groups	all_classes	all_routes	quarantined	unresolved_multicomponent_structure	2	4679	2387	0.0004274418	0.0008378718	BBB+	BBB-	3416	1263	0	2	0.1583531275
+primary	all_groups	all_classes	all_routes	quarantined	unspecified_source_stereochemistry	1597	4679	2387	0.3413122462	0.6690406368	BBB+	BBB-	3416	1263	1115	482	5.5225884988
+primary	all_groups	all_classes	cid	quarantined	structure_disagreement	48	3919	1633	0.0122480225	0.0293937538	BBB+	BBB-	3416	1263	21	27	1.5230131225
+primary	all_groups	all_classes	cid	quarantined	unresolved_multicomponent_structure	2	3919	1633	0.0005103343	0.0012247397	BBB+	BBB-	3416	1263	0	2	0.1583531275
+primary	all_groups	all_classes	cid	quarantined	unspecified_source_stereochemistry	1583	3919	1633	0.4039295739	0.9693815064	BBB+	BBB-	3416	1263	1113	470	4.6310177433
+primary	all_groups	all_classes	inchikey	quarantined	pubchem_identifier_not_found	740	760	754	0.9736842105	0.9814323607	BBB+	BBB-	3416	1263	438	302	11.0893081971
+primary	all_groups	all_classes	inchikey	quarantined	unspecified_source_stereochemistry	14	760	754	0.0184210526	0.0185676393	BBB+	BBB-	3416	1263	2	12	0.8915707555
+transfer_only	C	BBB+	all_routes	quarantined	pubchem_identifier_not_found	507	1536	729	0.3300781250	0.6954732510							
+transfer_only	C	BBB+	all_routes	quarantined	structure_disagreement	8	1536	729	0.0052083333	0.0109739369							
+transfer_only	C	BBB+	all_routes	quarantined	unspecified_source_stereochemistry	214	1536	729	0.1393229167	0.2935528121							
+transfer_only	C	BBB+	cid	quarantined	structure_disagreement	8	1022	221	0.0078277886	0.0361990950							
+transfer_only	C	BBB+	cid	quarantined	unspecified_source_stereochemistry	213	1022	221	0.2084148728	0.9638009050							
+transfer_only	C	BBB+	inchikey	quarantined	pubchem_identifier_not_found	507	514	508	0.9863813230	0.9980314961							
+transfer_only	C	BBB+	inchikey	quarantined	unspecified_source_stereochemistry	1	514	508	0.0019455253	0.0019685039							
+transfer_only	C	BBB-	all_routes	quarantined	multiple_pubchem_candidates	1	1541	953	0.0006489293	0.0010493179							
+transfer_only	C	BBB-	all_routes	quarantined	pubchem_identifier_not_found	348	1541	953	0.2258273848	0.3651626443							
+transfer_only	C	BBB-	all_routes	quarantined	structure_disagreement	59	1541	953	0.0382868267	0.0619097587							
+transfer_only	C	BBB-	all_routes	quarantined	unresolved_multicomponent_structure	1	1541	953	0.0006489293	0.0010493179							
+transfer_only	C	BBB-	all_routes	quarantined	unspecified_source_stereochemistry	544	1541	953	0.3530175211	0.5708289612							
+transfer_only	C	BBB-	cid	quarantined	structure_disagreement	59	1178	597	0.0500848896	0.0988274707							
+transfer_only	C	BBB-	cid	quarantined	unresolved_multicomponent_structure	1	1178	597	0.0008488964	0.0016750419							
+transfer_only	C	BBB-	cid	quarantined	unspecified_source_stereochemistry	537	1178	597	0.4558573854	0.8994974874							
+transfer_only	C	BBB-	inchikey	quarantined	multiple_pubchem_candidates	1	363	356	0.0027548209	0.0028089888							
+transfer_only	C	BBB-	inchikey	quarantined	pubchem_identifier_not_found	348	363	356	0.9586776860	0.9775280899							
+transfer_only	C	BBB-	inchikey	quarantined	unspecified_source_stereochemistry	7	363	356	0.0192837466	0.0196629213							
+transfer_only	C	all_classes	all_routes	quarantined	multiple_pubchem_candidates	1	3077	1682	0.0003249919	0.0005945303							
+transfer_only	C	all_classes	all_routes	quarantined	pubchem_identifier_not_found	855	3077	1682	0.2778680533	0.5083234245							
+transfer_only	C	all_classes	all_routes	quarantined	structure_disagreement	67	3077	1682	0.0217744556	0.0398335315							
+transfer_only	C	all_classes	all_routes	quarantined	unresolved_multicomponent_structure	1	3077	1682	0.0003249919	0.0005945303							
+transfer_only	C	all_classes	all_routes	quarantined	unspecified_source_stereochemistry	758	3077	1682	0.2463438414	0.4506539834							
+transfer_only	C	all_classes	cid	quarantined	structure_disagreement	67	2200	818	0.0304545455	0.0819070905							
+transfer_only	C	all_classes	cid	quarantined	unresolved_multicomponent_structure	1	2200	818	0.0004545455	0.0012224939							
+transfer_only	C	all_classes	cid	quarantined	unspecified_source_stereochemistry	750	2200	818	0.3409090909	0.9168704156							
+transfer_only	C	all_classes	inchikey	quarantined	multiple_pubchem_candidates	1	877	864	0.0011402509	0.0011574074							
+transfer_only	C	all_classes	inchikey	quarantined	pubchem_identifier_not_found	855	877	864	0.9749144812	0.9895833333							
+transfer_only	C	all_classes	inchikey	quarantined	unspecified_source_stereochemistry	8	877	864	0.0091220068	0.0092592593							
+transfer_only	all_groups	BBB+	all_routes	quarantined	pubchem_identifier_not_found	507	1536	729	0.3300781250	0.6954732510							
+transfer_only	all_groups	BBB+	all_routes	quarantined	structure_disagreement	8	1536	729	0.0052083333	0.0109739369							
+transfer_only	all_groups	BBB+	all_routes	quarantined	unspecified_source_stereochemistry	214	1536	729	0.1393229167	0.2935528121							
+transfer_only	all_groups	BBB+	cid	quarantined	structure_disagreement	8	1022	221	0.0078277886	0.0361990950							
+transfer_only	all_groups	BBB+	cid	quarantined	unspecified_source_stereochemistry	213	1022	221	0.2084148728	0.9638009050							
+transfer_only	all_groups	BBB+	inchikey	quarantined	pubchem_identifier_not_found	507	514	508	0.9863813230	0.9980314961							
+transfer_only	all_groups	BBB+	inchikey	quarantined	unspecified_source_stereochemistry	1	514	508	0.0019455253	0.0019685039							
+transfer_only	all_groups	BBB-	all_routes	quarantined	multiple_pubchem_candidates	1	1541	953	0.0006489293	0.0010493179							
+transfer_only	all_groups	BBB-	all_routes	quarantined	pubchem_identifier_not_found	348	1541	953	0.2258273848	0.3651626443							
+transfer_only	all_groups	BBB-	all_routes	quarantined	structure_disagreement	59	1541	953	0.0382868267	0.0619097587							
+transfer_only	all_groups	BBB-	all_routes	quarantined	unresolved_multicomponent_structure	1	1541	953	0.0006489293	0.0010493179							
+transfer_only	all_groups	BBB-	all_routes	quarantined	unspecified_source_stereochemistry	544	1541	953	0.3530175211	0.5708289612							
+transfer_only	all_groups	BBB-	cid	quarantined	structure_disagreement	59	1178	597	0.0500848896	0.0988274707							
+transfer_only	all_groups	BBB-	cid	quarantined	unresolved_multicomponent_structure	1	1178	597	0.0008488964	0.0016750419							
+transfer_only	all_groups	BBB-	cid	quarantined	unspecified_source_stereochemistry	537	1178	597	0.4558573854	0.8994974874							
+transfer_only	all_groups	BBB-	inchikey	quarantined	multiple_pubchem_candidates	1	363	356	0.0027548209	0.0028089888							
+transfer_only	all_groups	BBB-	inchikey	quarantined	pubchem_identifier_not_found	348	363	356	0.9586776860	0.9775280899							
+transfer_only	all_groups	BBB-	inchikey	quarantined	unspecified_source_stereochemistry	7	363	356	0.0192837466	0.0196629213							
+transfer_only	all_groups	all_classes	all_routes	quarantined	multiple_pubchem_candidates	1	3077	1682	0.0003249919	0.0005945303							
+transfer_only	all_groups	all_classes	all_routes	quarantined	pubchem_identifier_not_found	855	3077	1682	0.2778680533	0.5083234245							
+transfer_only	all_groups	all_classes	all_routes	quarantined	structure_disagreement	67	3077	1682	0.0217744556	0.0398335315							
+transfer_only	all_groups	all_classes	all_routes	quarantined	unresolved_multicomponent_structure	1	3077	1682	0.0003249919	0.0005945303							
+transfer_only	all_groups	all_classes	all_routes	quarantined	unspecified_source_stereochemistry	758	3077	1682	0.2463438414	0.4506539834							
+transfer_only	all_groups	all_classes	cid	quarantined	structure_disagreement	67	2200	818	0.0304545455	0.0819070905							
+transfer_only	all_groups	all_classes	cid	quarantined	unresolved_multicomponent_structure	1	2200	818	0.0004545455	0.0012224939							
+transfer_only	all_groups	all_classes	cid	quarantined	unspecified_source_stereochemistry	750	2200	818	0.3409090909	0.9168704156							
+transfer_only	all_groups	all_classes	inchikey	quarantined	multiple_pubchem_candidates	1	877	864	0.0011402509	0.0011574074							
+transfer_only	all_groups	all_classes	inchikey	quarantined	pubchem_identifier_not_found	855	877	864	0.9749144812	0.9895833333							
+transfer_only	all_groups	all_classes	inchikey	quarantined	unspecified_source_stereochemistry	8	877	864	0.0091220068	0.0092592593							

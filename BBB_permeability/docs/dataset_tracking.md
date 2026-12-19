@@ -27,7 +27,8 @@ This records file identity, not scientific acceptance of the linkage policy.
 
 | Object | Name | Required | Meaning |
 |---|---|---|---|
-| `input` | `compounds`, `evidence`, `qc`, `manifest` | yes | One existing file each. |
+| `input` | `compounds`, `evidence`, `manifest` | yes | One existing file each. |
+| `input` | `qc` | yes | One or more aggregate quality-control tables. |
 | `input` | `config`, `locks`, `code` | yes | One file or list; duplicates within a kind rejected. |
 | `params` | `tracking_uri` | yes | Loopback HTTP MLflow tracking URI. |
 | `params` | `experiment` | yes | MLflow experiment name (created if absent). |
@@ -40,11 +41,12 @@ This records file identity, not scientific acceptance of the linkage policy.
 Start the [local server](tracking.md) before running the [workflow](linkage.md).
 The [tracking rule](../Snakefile) uses [separate server settings](../config/tracking.yaml)
 so a change of tracking destination does not invalidate acquisition inputs.
-Open the run and inspect **Datasets**. Find `evidence:data/evidence.tsv` and
+Open the run and inspect **Datasets**. Find `evidence:BBB_permeability/data/evidence.tsv` and
 compare its digest with the first 32 characters of `sha256sum data/evidence.tsv`
 from the project directory. Compare full hashes in `logs/dataset_tracking_receipt.json`.
-Inputs include four data/manifest/QC files, two configs, two locks and six code
-files. An unchanged workflow reuses the receipt without creating another run.
+The initial run tracked 14 inputs. Phase 2B adds four aggregate audit tables
+and two scripts. Compare the evidence digest across runs to check that only
+the diagnostics changed. An unchanged workflow reuses the receipt.
 
 ## Logged metadata and verification
 

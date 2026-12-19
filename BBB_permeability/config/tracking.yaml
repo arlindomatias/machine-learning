@@ -1,3 +1,11 @@
+audit:
+  reference_separator: "|"
 tracking:
   tracking_uri: http://127.0.0.1:5000
   experiment: bbb_dataset_lineage
+  feature_experiment: bbb_feature_representations
+  feature_components:
+    FS01: [descriptors]
+    FS04: [maccs_bits]
+    FS05: [morgan]
+    FS07: [descriptors, morgan]

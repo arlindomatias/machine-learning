@@ -1,0 +1,10 @@
+validation:
+  cohort: strict_primary
+  source_groups: [A, B]
+  labels: {"BBB-": 0, "BBB+": 1}
+  holdout_fraction: 0.20
+  holdout_fraction_tolerance: 0.02
+  holdout_seed: 42
+  cv_folds: 5
+  scaffold_seed: 43
+  random_seed: 44

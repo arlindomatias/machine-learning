@@ -1,0 +1,114 @@
+analysis	cohort_role	source_group	published_class	query_type	denominator	matched	quarantined	excluded	unknown_status	retention_rate	positive_class	negative_class	positive_denominator	negative_denominator	positive_matched	negative_matched	positive_rate	negative_rate	gap_pp	gap_contribution_pp	within_stratum_pp	composition_pp	no_common_support_pp
+retention	all_cohorts	A	BBB+	all_routes	930	563	367	0	0	0.6053763441													
+retention	all_cohorts	A	BBB+	cid	841	562	279	0	0	0.6682520809													
+retention	all_cohorts	A	BBB+	inchikey	89	1	88	0	0	0.0112359551													
+retention	all_cohorts	A	BBB-	all_routes	128	61	67	0	0	0.4765625000													
+retention	all_cohorts	A	BBB-	cid	107	61	46	0	0	0.5700934579													
+retention	all_cohorts	A	BBB-	inchikey	21	0	21	0	0	0.0000000000													
+retention	all_cohorts	A	all_classes	all_routes	1058	624	434	0	0	0.5897920605													
+retention	all_cohorts	A	all_classes	cid	948	623	325	0	0	0.6571729958													
+retention	all_cohorts	A	all_classes	inchikey	110	1	109	0	0	0.0090909091													
+retention	all_cohorts	B	BBB+	all_routes	2486	1279	1207	0	0	0.5144810941													
+retention	all_cohorts	B	BBB+	cid	2134	1279	855	0	0	0.5993439550													
+retention	all_cohorts	B	BBB+	inchikey	352	0	352	0	0	0.0000000000													
+retention	all_cohorts	B	BBB-	all_routes	1135	389	746	0	0	0.3427312775													
+retention	all_cohorts	B	BBB-	cid	837	384	453	0	0	0.4587813620													
+retention	all_cohorts	B	BBB-	inchikey	298	5	293	0	0	0.0167785235													
+retention	all_cohorts	B	all_classes	all_routes	3621	1668	1953	0	0	0.4606462303													
+retention	all_cohorts	B	all_classes	cid	2971	1663	1308	0	0	0.5597441939													
+retention	all_cohorts	B	all_classes	inchikey	650	5	645	0	0	0.0076923077													
+retention	all_cohorts	C	BBB+	all_routes	1536	807	729	0	0	0.5253906250													
+retention	all_cohorts	C	BBB+	cid	1022	801	221	0	0	0.7837573386													
+retention	all_cohorts	C	BBB+	inchikey	514	6	508	0	0	0.0116731518													
+retention	all_cohorts	C	BBB-	all_routes	1541	588	953	0	0	0.3815704088													
+retention	all_cohorts	C	BBB-	cid	1178	581	597	0	0	0.4932088285													
+retention	all_cohorts	C	BBB-	inchikey	363	7	356	0	0	0.0192837466													
+retention	all_cohorts	C	all_classes	all_routes	3077	1395	1682	0	0	0.4533636659													
+retention	all_cohorts	C	all_classes	cid	2200	1382	818	0	0	0.6281818182													
+retention	all_cohorts	C	all_classes	inchikey	877	13	864	0	0	0.0148232611													
+retention	all_cohorts	D	BBB+	all_routes	4	0	0	4	0	0.0000000000													
+retention	all_cohorts	D	BBB+	no_recorded_route	4	0	0	4	0	0.0000000000													
+retention	all_cohorts	D	BBB-	all_routes	47	0	0	47	0	0.0000000000													
+retention	all_cohorts	D	BBB-	no_recorded_route	47	0	0	47	0	0.0000000000													
+retention	all_cohorts	D	all_classes	all_routes	51	0	0	51	0	0.0000000000													
+retention	all_cohorts	D	all_classes	no_recorded_route	51	0	0	51	0	0.0000000000													
+retention	all_cohorts	all_groups	BBB+	all_routes	4956	2649	2303	4	0	0.5345036320													
+retention	all_cohorts	all_groups	BBB+	cid	3997	2642	1355	0	0	0.6609957468													
+retention	all_cohorts	all_groups	BBB+	inchikey	955	7	948	0	0	0.0073298429													
+retention	all_cohorts	all_groups	BBB+	no_recorded_route	4	0	0	4	0	0.0000000000													
+retention	all_cohorts	all_groups	BBB-	all_routes	2851	1038	1766	47	0	0.3640827780													
+retention	all_cohorts	all_groups	BBB-	cid	2122	1026	1096	0	0	0.4835061263													
+retention	all_cohorts	all_groups	BBB-	inchikey	682	12	670	0	0	0.0175953079													
+retention	all_cohorts	all_groups	BBB-	no_recorded_route	47	0	0	47	0	0.0000000000													
+retention	all_cohorts	all_groups	all_classes	all_routes	7807	3687	4069	51	0	0.4722684770													
+retention	all_cohorts	all_groups	all_classes	cid	6119	3668	2451	0	0	0.5994443537													
+retention	all_cohorts	all_groups	all_classes	inchikey	1637	19	1618	0	0	0.0116065974													
+retention	all_cohorts	all_groups	all_classes	no_recorded_route	51	0	0	51	0	0.0000000000													
+retention	audit_only	D	BBB+	all_routes	4	0	0	4	0	0.0000000000													
+retention	audit_only	D	BBB+	no_recorded_route	4	0	0	4	0	0.0000000000													
+retention	audit_only	D	BBB-	all_routes	47	0	0	47	0	0.0000000000													
+retention	audit_only	D	BBB-	no_recorded_route	47	0	0	47	0	0.0000000000													
+retention	audit_only	D	all_classes	all_routes	51	0	0	51	0	0.0000000000													
+retention	audit_only	D	all_classes	no_recorded_route	51	0	0	51	0	0.0000000000													
+retention	audit_only	all_groups	BBB+	all_routes	4	0	0	4	0	0.0000000000													
+retention	audit_only	all_groups	BBB+	no_recorded_route	4	0	0	4	0	0.0000000000													
+retention	audit_only	all_groups	BBB-	all_routes	47	0	0	47	0	0.0000000000													
+retention	audit_only	all_groups	BBB-	no_recorded_route	47	0	0	47	0	0.0000000000													
+retention	audit_only	all_groups	all_classes	all_routes	51	0	0	51	0	0.0000000000													
+retention	audit_only	all_groups	all_classes	no_recorded_route	51	0	0	51	0	0.0000000000													
+retention	primary	A	BBB+	all_routes	930	563	367	0	0	0.6053763441													
+retention	primary	A	BBB+	cid	841	562	279	0	0	0.6682520809													
+retention	primary	A	BBB+	inchikey	89	1	88	0	0	0.0112359551													
+retention	primary	A	BBB-	all_routes	128	61	67	0	0	0.4765625000													
+retention	primary	A	BBB-	cid	107	61	46	0	0	0.5700934579													
+retention	primary	A	BBB-	inchikey	21	0	21	0	0	0.0000000000													
+retention	primary	A	all_classes	all_routes	1058	624	434	0	0	0.5897920605													
+retention	primary	A	all_classes	cid	948	623	325	0	0	0.6571729958													
+retention	primary	A	all_classes	inchikey	110	1	109	0	0	0.0090909091													
+retention	primary	B	BBB+	all_routes	2486	1279	1207	0	0	0.5144810941													
+retention	primary	B	BBB+	cid	2134	1279	855	0	0	0.5993439550													
+retention	primary	B	BBB+	inchikey	352	0	352	0	0	0.0000000000													
+retention	primary	B	BBB-	all_routes	1135	389	746	0	0	0.3427312775													
+retention	primary	B	BBB-	cid	837	384	453	0	0	0.4587813620													
+retention	primary	B	BBB-	inchikey	298	5	293	0	0	0.0167785235													
+retention	primary	B	all_classes	all_routes	3621	1668	1953	0	0	0.4606462303													
+retention	primary	B	all_classes	cid	2971	1663	1308	0	0	0.5597441939													
+retention	primary	B	all_classes	inchikey	650	5	645	0	0	0.0076923077													
+retention	primary	all_groups	BBB+	all_routes	3416	1842	1574	0	0	0.5392271663													
+retention	primary	all_groups	BBB+	cid	2975	1841	1134	0	0	0.6188235294													
+retention	primary	all_groups	BBB+	inchikey	441	1	440	0	0	0.0022675737													
+retention	primary	all_groups	BBB-	all_routes	1263	450	813	0	0	0.3562945368													
+retention	primary	all_groups	BBB-	cid	944	445	499	0	0	0.4713983051													
+retention	primary	all_groups	BBB-	inchikey	319	5	314	0	0	0.0156739812													
+retention	primary	all_groups	all_classes	all_routes	4679	2292	2387	0	0	0.4898482582													
+retention	primary	all_groups	all_classes	cid	3919	2286	1633	0	0	0.5833120694													
+retention	primary	all_groups	all_classes	inchikey	760	6	754	0	0	0.0078947368													
+retention	transfer_only	C	BBB+	all_routes	1536	807	729	0	0	0.5253906250													
+retention	transfer_only	C	BBB+	cid	1022	801	221	0	0	0.7837573386													
+retention	transfer_only	C	BBB+	inchikey	514	6	508	0	0	0.0116731518													
+retention	transfer_only	C	BBB-	all_routes	1541	588	953	0	0	0.3815704088													
+retention	transfer_only	C	BBB-	cid	1178	581	597	0	0	0.4932088285													
+retention	transfer_only	C	BBB-	inchikey	363	7	356	0	0	0.0192837466													
+retention	transfer_only	C	all_classes	all_routes	3077	1395	1682	0	0	0.4533636659													
+retention	transfer_only	C	all_classes	cid	2200	1382	818	0	0	0.6281818182													
+retention	transfer_only	C	all_classes	inchikey	877	13	864	0	0	0.0148232611													
+retention	transfer_only	all_groups	BBB+	all_routes	1536	807	729	0	0	0.5253906250													
+retention	transfer_only	all_groups	BBB+	cid	1022	801	221	0	0	0.7837573386													
+retention	transfer_only	all_groups	BBB+	inchikey	514	6	508	0	0	0.0116731518													
+retention	transfer_only	all_groups	BBB-	all_routes	1541	588	953	0	0	0.3815704088													
+retention	transfer_only	all_groups	BBB-	cid	1178	581	597	0	0	0.4932088285													
+retention	transfer_only	all_groups	BBB-	inchikey	363	7	356	0	0	0.0192837466													
+retention	transfer_only	all_groups	all_classes	all_routes	3077	1395	1682	0	0	0.4533636659													
+retention	transfer_only	all_groups	all_classes	cid	2200	1382	818	0	0	0.6281818182													
+retention	transfer_only	all_groups	all_classes	inchikey	877	13	864	0	0	0.0148232611													
+gap_by_group	primary	A	class_comparison	all_routes							BBB+	BBB-	930	128	563	61	0.6053763441	0.4765625000	12.8813844086	11.6514942490	2.4062055423	9.2452887068	0.0000000000
+gap_by_group	primary	B	class_comparison	all_routes							BBB+	BBB-	2486	1135	1279	389	0.5144810941	0.3427312775	17.1749816594	6.6417686969	13.9667445052	-7.3249758083	0.0000000000
+gap_by_group	primary	all_groups	class_comparison	all_routes							BBB+	BBB-	3416	1263	1842	450	0.5392271663	0.3562945368	18.2932629459	18.2932629459	16.3729500475	1.9203128984	0.0000000000
+gap_by_route	primary	all_groups	class_comparison	cid							BBB+	BBB-	2975	944	1841	445	0.6188235294	0.4713983051	14.7425224327	18.6598717599	11.9291213778	6.7307503821	0.0000000000
+gap_by_route	primary	all_groups	class_comparison	inchikey							BBB+	BBB-	441	319	1	5	0.0022675737	0.0156739812	-1.3406407495	-0.3666088140	-0.2558422493	-0.1107665647	0.0000000000
+gap_by_route	primary	all_groups	class_comparison	all_routes							BBB+	BBB-	3416	1263	1842	450	0.5392271663	0.3562945368	18.2932629459	18.2932629459	11.6732791285	6.6199838174	0.0000000000
+gap_by_group_route	primary	A	class_comparison	cid							BBB+	BBB-	841	107	562	61	0.6682520809	0.5700934579	9.8158622912	11.6222202444	1.6240997043	9.9981205401	0.0000000000
+gap_by_group_route	primary	A	class_comparison	inchikey							BBB+	BBB-	89	21	1	0	0.0112359551	0.0000000000	1.1235955056	0.0292740047	0.0239780576	0.0052959471	0.0000000000
+gap_by_group_route	primary	B	class_comparison	cid							BBB+	BBB-	2134	837	1279	384	0.5993439550	0.4587813620	14.0562593007	7.0376515156	9.0481202256	-2.0104687100	0.0000000000
+gap_by_group_route	primary	B	class_comparison	inchikey							BBB+	BBB-	352	298	0	5	0.0000000000	0.0167785235	-1.6778523490	-0.3958828187	-0.2843881346	-0.1114946841	0.0000000000
+gap_by_group_route	primary	all_groups	class_comparison	all_routes							BBB+	BBB-	3416	1263	1842	450	0.5392271663	0.3562945368	18.2932629459	18.2932629459	10.4118098529	7.8814530930	0.0000000000

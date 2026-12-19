@@ -1,0 +1,27 @@
+baselines:
+  folds: 5
+  threshold: 0.5
+  frozen_development_sha256: 4c497cfd7210e9cc2d0bf7a73627ea883823bf4d7940309595f3818571d21b34
+  logistic:
+    C: 1.0
+    solver: lbfgs
+    tolerance: 1.0e-8
+    max_iterations: 4000
+  representations:
+    FS01:
+      columns: 12
+      descriptor_columns: 12
+      # MolWt, MolLogP, TPSA, FractionCSP3 and MolMR (zero-based offsets).
+      continuous_columns: [0, 1, 2, 9, 10]
+    FS04:
+      columns: 167
+      descriptor_columns: 0
+      continuous_columns: []
+    FS05:
+      columns: 2048
+      descriptor_columns: 0
+      continuous_columns: []
+    FS07:
+      columns: 2060
+      descriptor_columns: 12
+      continuous_columns: [0, 1, 2, 9, 10]

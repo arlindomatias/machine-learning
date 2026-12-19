@@ -1,0 +1,29 @@
+features:
+  cohort:
+    exclude_source_records:
+      - source: B3DB
+        record_id: "3926"
+    expansion_reason: unspecified_source_stereochemistry
+    reference_separator: "|"
+  grouping:
+    max_tautomers: 1000
+    max_tautomer_transforms: 1000
+  representation:
+    descriptors:
+      - MolWt
+      - MolLogP
+      - TPSA
+      - NumHDonors
+      - NumHAcceptors
+      - NumRotatableBonds
+      - FormalCharge
+      - NumAromaticRings
+      - RingCount
+      - FractionCSP3
+      - MolMR
+      - HeavyAtomCount
+    maccs_bits: 167
+    morgan:
+      radius: 2
+      n_bits: 2048
+      include_chirality: true

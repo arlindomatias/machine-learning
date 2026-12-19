@@ -1,0 +1,6 @@
+comparison:
+  experiment: bbb_classification
+  designs: [scaffold, random]
+  models: [prior, logistic, balanced]
+  calibration_bins: 10
+  frozen_development_sha256: 4c497cfd7210e9cc2d0bf7a73627ea883823bf4d7940309595f3818571d21b34

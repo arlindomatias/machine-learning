@@ -24,3 +24,44 @@ run `8ed7a28ea80a47f7b731461074023daa`):
 
 These decisions govern the source manifest, compound and evidence tables,
 linkage QC and dataset tracking. Other proposals in the draft remain open.
+
+## 2026-12-18 — Phase 3 representation and cohort sensitivity
+
+After independent phase 2B review, the user authorized proceeding with the
+three recommendations and four initial feature sets. Preserve the phase 2
+snapshot and implement these decisions as downstream views:
+
+- Use strict A+B as the primary reference. For sensitivity only, add A+B
+  records quarantined for unspecified stereochemistry when the source and
+  unique PubChem candidate agree on the isomeric graph (including missing
+  assignments) and InChI. Never fill in missing stereo. This tests coverage
+  without assuming which stereoisomer was assayed.
+- Quarantine source record 3926 in both views pending resolution of the
+  name/structure conflict. Do not edit its original label.
+- Group related forms and stereoisomers before splitting, retain individual
+  reference tokens and flag cross-cohort connectivity. Reserve matched C for
+  internal transfer only, with shared and unshared connectivity distinguished;
+  exclude D. No split, fitting or test evaluation is authorized in this phase.
+- Generate FS01 (selected physicochemical descriptors), FS04 (MACCS),
+  FS05 (radius-2 Morgan, 2,048 bits) and FS07 (FS01 plus FS05). Track the
+  representation parameters and lineage. Do not include labels, identifiers,
+  curation flags or study metadata as predictors.
+
+## 2026-12-18 — Phase 4 baseline protocol
+
+The user authorized the proposed baseline comparison. Start with strict A+B.
+Reserve approximately 20% by structural groups as an untouched final holdout.
+Within development, compare five-fold scaffold-grouped CV (primary) against
+five-fold grouped random CV (secondary). Keep related forms and identical
+vectors across all four representations together, use identical assignments
+across estimators and feature sets, and audit incomplete tautomer grouping.
+Check feasibility and leakage before fitting. Do not use C or additional
+expanded-cohort rows for baseline selection.
+
+Compare prior-only DummyClassifier and ordinary and class-balanced logistic
+regression. Fit preprocessing within each training fold. Compare out-of-fold
+probabilities primarily by Brier score (lower is better); also report ROC-AUC,
+average precision, MCC, F1, sensitivity, specificity, confusion matrices at
+0.5 and calibration curves. BBB+ is the positive class. No holdout evaluation,
+threshold optimization, final model selection, abstention policy or promotion
+is authorized at this stage.
