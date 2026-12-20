@@ -2,7 +2,7 @@
 
 **2026-12-20 · Source review, development inventory and numerical audit · No modeling criteria adopted**
 
-**Recommendation:** Prioritize one development-only evidence pilot for experimental logBB, starting with the existing B3DB lineage. The numeric file is identifiable at a fixed commit, and the project already has identity linkage for part of its categorical counterpart. The main open question is whether enough comparable primary measurements can be traced. Defer passive-permeability and transporter targets; the available metadata do not establish training support for any additional endpoint.
+**Decision:** Following the development-only R47 audit, the user deferred experimental logBB regression. The current investigation concerns [transport evidence](transport_feasibility.md). No additional model has been approved.
 
 This review uses the [source audit](source_audit.md), [protocol](protocol.md), [decisions](decisions.md), and [linkage documentation](linkage.md). The initial inventory measures existing field availability, not coverage of eligible assays. After that inventory, the user authorized retrieval and comparison of the pinned numerical file only. The sealed binary holdout was not evaluated.
 
@@ -202,13 +202,26 @@ which individual observations were repeated.
 
 **Recommendation:** defer experimental regression. No comparable set of
 structure-linked primary observations has been established. This is not
-evidence that the original measurements do not exist. A bounded next
-audit could trace the 55 exact matches citing only R47 through the
-supplement to original methods and tables. Preserve unresolved identities,
-distinguish total from unbound exposure and concentration ratios from AUC
-ratios, and record species, comparator matrix and sampling schedule before
-considering any pooling. The 55 structures are a tracing opportunity, not
-a proposed training population. Record-level extraction requires approval.
+evidence that the original measurements do not exist.
+
+### R47 follow-up
+
+The [record trace](r47_trace.md) matched 53 of the 55 R47-only development
+structures to the supplement. Two InChI-only candidates remain masked.
+The [conditions screen](../data/r47_conditions.tsv) covers the 15 cited
+papers (five full texts and ten abstracts). Ten structures have an
+identifier in a cited primary paper, one has a secondary lead via review
+98, and 42 have no confirmed individual lead. None of these links verifies
+which measurement was selected for R47. The two masked candidates are
+outside this 53-structure denominator.
+
+For example, the eight plasma-tagged entries include one mouse study with
+both calculated and measured data, four links to a baboon PET study and
+three links to a mouse study reporting brain/plasma concentrations at
+1 and 2 hours. Combining these as a single experimental target would
+require assumptions not supported by the supplement. No experimental
+training population was selected. A model of published B3DB aggregates
+would require separate approval and an explicit benchmark interpretation.
 
 ## Source-by-source assessment
 
@@ -225,13 +238,13 @@ Source details and access checks other than the B3DB verification above come fro
 | **TDC** | `PAMPA_NCATS` and its marketed-drug set describe a specific high versus low-to-moderate noncellular assay. `BBB_Martins` provides binary benchmark labels and shares lineage with B3DB. | For PAMPA, confirm membrane, pH, original cutoff, exact version and file rights, and compound/study overlap before any proxy use. Neither set validates active transport. The project has ruled out intact `BBB_Martins` as independent validation; it cannot substitute for continuous logBB or primary records. |
 | **Cornelissen et al.** | Methodological example for separate proxy endpoints and overlap-aware interpretation. | Its compiled sets reuse B3DB-related studies, ChEMBL and Metrabase. Some proxy labels do not establish explicit transport negatives; compilation reuse rights are unresolved. Cite the method only for this review. |
 
-## One staged pilot for consideration
+## Archived logBB pilot proposal (deferred)
 
 1. **Approve and bound the scope.** Start from the frozen B3DB lineage and a predeclared slice of already-linked strict development identities. Prefer one species and one defined total brain-to-plasma sampling context as the first experimental question. Set the scope before inspecting primary measurements. The authorized numerical file can provide a reference trail. Approve any bounded primary-document retrieval explicitly. Do not broaden to a second database or proxy to fill gaps.
 2. **Trace and reconcile evidence.** If authorized, record original observations and study identifiers separately from the two curated B3DB views, retain reported qualifiers and tested forms, and link duplicates or mirrors back to their source experiment. Record which references lead only to secondary compilations or to inaccessible measurements. Quarantine ambiguous links and keep incompatible measurements in separate strata. Keep the activity confined to the approved development slice, without inspecting binary holdout outcomes or moving partition boundaries.
 3. **Report support and stop for review.** In a later approved `results/label_coverage.tsv`, distinguish curated compounds, verified structures, unique observations and independent studies. Report missingness, exclusions, conflicts, censoring, comparable range and distribution, source/species/assay strata, and scaffold and prospective fold support, with denominators. Audit exact identity, related-form, scaffold and study/experiment overlap using permitted metadata, including potential leakage to the frozen binary evaluation. If traceability or support fails the approved gate, report a reason to defer. A coverage pass would permit a separate modeling decision only.
 
-## Human decisions required
+## Decisions required if logBB is reopened
 
 Before any row-level pilot, record the approver, date, rationale and scope for these choices:
 

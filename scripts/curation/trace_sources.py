@@ -20,6 +20,17 @@ def records(path):
         yield from csv.DictReader(stream, delimiter="\t", strict=True)
 
 
+def verify_counts(path, observed):
+    reported = {}
+    for row in records(path):
+        status = row["status"]
+        if not status or status in reported:
+            raise ValueError("Missing or duplicate linkage QC status")
+        reported[status] = int(row["count"])
+    if reported != dict(observed):
+        raise ValueError("Linkage QC counts differ from development links")
+
+
 def main(sm):
     cfg = sm.params.settings
     tags = {f"sha256.{key}": digest(path) for key, path in sm.input.items()}
@@ -35,9 +46,10 @@ def main(sm):
                 if r["status"] == "equal" and r["numerical_refs"] == r["categorical_refs"] == cfg["token"]}
     if len(expected) != cfg["expected"]:
         raise ValueError("Unexpected source scope")
-    counts, seen = Counter(), set()
+    counts, statuses, seen = Counter(), Counter(), set()
     for row in records(sm.input.links):
         expected.remove(row["structure_id"])
+        statuses[row["status"]] += 1
         if row["status"] != "exact":
             if any(row[k] for k in ("supplement_id", "reference", "name", "tissue")):
                 raise ValueError("Unresolved link discloses source fields")
@@ -49,6 +61,7 @@ def main(sm):
         reference = row["reference"].strip() or "unknown"
         matrix = row["tissue"].strip().casefold() or "unknown"
         counts[reference, matrix] += 1
+    verify_counts(sm.input.qc, statuses)
     if expected or not seen:
         raise ValueError("Incomplete development trace or no exact links")
     with open(sm.output.table, "w", newline="", encoding="utf-8") as stream:

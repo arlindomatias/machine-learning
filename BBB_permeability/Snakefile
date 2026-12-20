@@ -23,12 +23,19 @@ configfile: "config/evidence_inventory.yaml"
 configfile: "config/regression_audit.yaml"
 configfile: "config/reference_support.yaml"
 configfile: "config/supplement_trace.yaml"
+configfile: "config/pampa_audit.yaml"
 
 SNAPSHOT = Path(os.environ["DATA"]) / config["storage_dir"] / config["snapshot"]
 REG_AUDIT = config["regression_audit"]
 REG_ROOT = SNAPSHOT.parent / REG_AUDIT["snapshot"]
 TRACE = config["supplement_trace"]
 TRACE_ROOT = SNAPSHOT.parent / TRACE["snapshot"]
+PAMPA = config["pampa_audit"]
+PAMPA_ROOT = SNAPSHOT.parent / PAMPA["snapshot"]
+ASSAY_HASHES = dict(development=config["frozen_baselines"]["development"],
+                    index=config["frozen_baselines"]["index"],
+                    membership=config["expansion"]["membership"],
+                    compounds=REG_AUDIT["compounds"], assay=PAMPA["files"]["assay.csv"][1])
 FEATURES = SNAPSHOT / "features"
 VALIDATION = SNAPSHOT / "validation"
 FREEZE = config["binary_freeze"]
@@ -160,6 +167,9 @@ rule all:
         "results/supplement_linkage.tsv",
         "results/supplement_sources.tsv",
         "logs/trace_sources.run",
+        "results/pampa_linkage.tsv",
+        "results/pampa_coverage.tsv",
+        "logs/audit_assay.run",
 
 
 rule verify_benchmark_source:
@@ -507,6 +517,9 @@ rule track_uncertainty:
 onstart:
     # A phase 5 invocation must not silently rebuild its reference or holdout.
     planned = {job.rule.name for job in workflow.dag.needrun_jobs()}
+    assay_rules = {"fetch_assay", "link_assay", "audit_assay"}
+    if planned & assay_rules and planned - assay_rules - {"all"}:
+        raise ValueError("Restore frozen development data before the assay audit")
     numerical = {"fetch_regression", "link_regression", "compare_regression"}
     tracing = {"trace_supplement", "trace_sources"}
     if planned & tracing and planned - tracing - {"all"}:
@@ -1266,3 +1279,79 @@ rule trace_sources:
         "envs/bbb-comparison.yaml"
     script:
         "../scripts/curation/trace_sources.py"
+
+
+rule fetch_assay:
+    input:
+        settings="config/pampa_audit.yaml",
+        common=COMMON,
+        lock=LOCK,
+    output:
+        receipt="cache/assay_source.json",
+        assay="cache/assay.csv",
+    params:
+        settings=PAMPA,
+        snapshot=str(PAMPA_ROOT),
+    log:
+        "logs/fetch_assay.log",
+    conda:
+        ENV
+    script:
+        "../scripts/acquisition/fetch_assay.py"
+
+
+rule link_assay:
+    input:
+        development=lambda wc: frozen_paths([str(VALIDATION / "development.tsv")])[0],
+        index=lambda wc: frozen_paths([COHORT_FILES["index"]])[0],
+        membership=lambda wc: frozen_paths([COHORT_FILES["membership"]])[0],
+        compounds=lambda wc: frozen_paths(["data/compounds.tsv"])[0],
+        assay=rules.fetch_assay.output.assay,
+        receipt=rules.fetch_assay.output.receipt,
+        lock=LOCK,
+    output:
+        links=str(PAMPA_ROOT / "links.tsv"),
+        qc="results/pampa_linkage.tsv",
+    params:
+        hashes=ASSAY_HASHES,
+        expected_sids=PAMPA["expected_sids"],
+        expected_cids=PAMPA["expected_cids"],
+    log:
+        "logs/link_assay.log",
+    conda:
+        ENV
+    script:
+        "../scripts/cheminformatics/link_assay.py"
+
+
+rule audit_assay:
+    input:
+        development=rules.link_assay.input.development,
+        index=rules.link_assay.input.index,
+        membership=rules.link_assay.input.membership,
+        compounds=rules.link_assay.input.compounds,
+        assay=rules.fetch_assay.output.assay,
+        receipt=rules.fetch_assay.output.receipt,
+        links=rules.link_assay.output.links,
+        qc=rules.link_assay.output.qc,
+        settings="config/pampa_audit.yaml",
+        common=COMMON,
+        acquisition="../scripts/acquisition/fetch_assay.py",
+        linker="../scripts/cheminformatics/link_assay.py",
+        code="../scripts/curation/audit_assay.py",
+        lock="envs/bbb-comparison.linux-64.pin.txt",
+        rdkit_lock=LOCK,
+    output:
+        table="results/pampa_coverage.tsv",
+        run="logs/audit_assay.run",
+    params:
+        hashes=ASSAY_HASHES,
+        settings=PAMPA,
+        experiment=config["tracking"]["experiment"],
+        tracking_uri=config["tracking"]["tracking_uri"],
+    log:
+        "logs/audit_assay.log",
+    conda:
+        "envs/bbb-comparison.yaml"
+    script:
+        "../scripts/curation/audit_assay.py"

@@ -1,0 +1,13 @@
+pampa_audit:
+  snapshot: phase6-pampa-v1
+  aid: 1845228
+  revision: 2
+  version: 1
+  base: https://pubchem.ncbi.nlm.nih.gov/rest/pug/assay/aid/1845228/
+  expected_sids: 438
+  expected_cids: 437
+  boundary: 10
+  files:
+    summary.json: [summary/JSON, 8a410dd48f8fb5d9357bcfb26af040e85244cb7fa6624fc3ce1fa9f8086db455]
+    description.json: [description/JSON, ee4fa72ade6d8beb5d1711d14dbd7af0bb6668a109921f86b52f9c446775fbeb]
+    assay.csv: [CSV, e9d9b0c471d2c05be0a5df58be0028b3dc389478474aea67784c8eb38a25a16f]

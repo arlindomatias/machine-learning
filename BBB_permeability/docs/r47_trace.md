@@ -11,6 +11,54 @@ references. Eight carry a plasma label (references 101–103); 45 lack a
 matrix label. These numbers refer to the supplement, not the B3DB R codes.
 Neither matrix labels nor citations establish a comparable experiment.
 [MLflow](http://127.0.0.1:5000/#/experiments/3/runs/76de94cfb2b842ae8c379d0435f9b28b).
+Independent review reproduced both tables byte for byte. The two InChI-only
+records had different isomeric graphs. A [restricted replay](http://127.0.0.1:5000/#/experiments/3/runs/708530e55c554b66a5fc61f2b0182f49)
+added an automatic check of linkage counts against the local records and
+reproduced the same tables.
+
+## Record-level follow-up: primary paper identifiers
+
+The [source screen](../data/r47_conditions.tsv) uses the supplement's
+reference numbers. It records paper-level evidence from full texts for
+98 and 100–103 and abstracts for the other ten papers. The five full texts
+cover ten links (including a review); the ten abstracts cover 43 links.
+This split by access level is distinct from the identifier check below:
+reference 46 has a name match in an abstract, whereas 98 is a review.
+Unknowns refer to the material checked. No publication was treated as
+independent merely because its identifier differed.
+
+On 2026-12-20 we found paper-level identifier leads for the eight plasma-tagged records
+and two additional records with an empty tissue field. We compared the
+local supplement names or compound numbers against the papers below.
+The exact structural check ends at the supplement. A paper identifier
+is a lead for tracing an experiment; it does not verify stereochemistry,
+the chosen measurement or its transformation into a database value.
+No numerical outcomes were extracted.
+
+| Supplement reference | Exact links | Paper locator | What can be traced |
+|---|---:|---|---|
+| [46](https://europepmc.org/article/MED/15331914) | 1 | Abstract, named antihistamine panel | The supplement name occurs in a rat steady-state study with intravenous dosing and a brain/plasma comparison. The matrix is blank in the supplement. The abstract does not link the database entry to a specific sampling time. |
+| [100](https://pmc.ncbi.nlm.nih.gov/articles/PMC3383382/) | 1 | Sections 2.3 and 3.1–3.2, Tables 1–2 | The study drug matches the supplement name. Rat brain and plasma were assayed after intravenous and oral dosing. The supplement matrix is blank. The experiment underlying the cited record remains unresolved. |
+| [101](https://pmc.ncbi.nlm.nih.gov/articles/PMC4096303/) | 1 | Table 1, footnote a; experimental brain uptake methods | The same abbreviation occurs in a descriptor-based logBB calculation and a separate male CD1 mouse brain/plasma experiment at 5 minutes after oral dosing. The abbreviation alone cannot identify which result was used. |
+| [102](https://pmc.ncbi.nlm.nih.gov/articles/PMC4102966/) | 4 | Table 2 and accompanying PET analysis | All four compound identifiers appear in the baboon PET table. It reports distribution volume and a brain/plasma AUC ratio over a 90-minute scan. Figure 3's 60-minute plasma display is a different summary. Neither establishes a single-time concentration ratio. |
+| [103](https://pmc.ncbi.nlm.nih.gov/articles/PMC4032197/) | 3 | Table 3, footnote a | All three identifiers occur in the mouse pharmacokinetic table. Brain/plasma ratios use concentrations at 1 and 2 hours. Multiple administration routes appear, and some route-specific entries are missing. The supplement does not establish the route or aggregation rule. |
+
+Thus even within the eight plasma-tagged links, the candidate measurements
+span species, sampling windows and measurement types. Do not infer unbound
+exposure from a plasma label, assign an unreported time, or count alternative
+routes as independent corroboration of a database entry.
+
+Of the other 43 links, **one has a secondary lead**. [Review 98](https://pmc.ncbi.nlm.nih.gov/articles/PMC3503343/)
+names the compound, reports quantitative logBB and cites
+[Verhoest et al.](https://doi.org/10.1021/jm900521k). The [primary abstract](https://pubmed.ncbi.nlm.nih.gov/19630403/)
+uses a candidate code with different zero padding and does not establish
+the underlying assay or which observation was selected.
+
+For the remaining 42 links, 16 supplement names are empty (references 80
+and 92). The other 26 include series numbers and aliases. This review
+did not establish individual experimental sources for them. A missing
+name or an unsuccessful literal abstract search does not rule out an
+experiment in the full text or an earlier cited study.
 
 ## 1. Identity chain and precise locators
 

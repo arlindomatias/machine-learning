@@ -225,3 +225,34 @@ as their sole B3DB citation to the supplement and original studies. Check
 identity, species, sampling, total vs unbound exposure, comparator matrix
 and possible duplicate experiments. Preserve unresolved cases. This audit
 does not authorize changes to eligibility, regression fitting or test access.
+
+## 2026-12-20 — Defer experimental logBB and screen transport evidence
+
+After the R47 review, the user approved proceeding with the recommended
+deferral of experimental logBB regression. No comparable set of primary
+observations could be tied to the development records. A future benchmark
+of the published B3DB aggregates remains a separate, unapproved question.
+
+Proceed with published aggregate counts, methods and access conditions
+for passive permeability, uptake and efflux. This step does not select a
+mechanism taxonomy, authorize new compound-level datasets or change
+eligibility, validation, the frozen binary model or test access.
+
+## 2026-12-20 — Local NCATS PAMPA-BBB audit
+
+The user authorized acquisition and descriptive auditing of PubChem
+AID 1845228. Freeze the deposit locally, reconcile identifiers across the
+whole file and restrict individual measurement checks to unambiguous
+strict development matches. Examine duplicates, conflicts and coverage.
+Do not resolve ambiguous identities or assign classes, use other assays,
+train models, change the benchmark population or inspect the sealed test.
+
+## 2026-12-20 — Assay-wide feasibility audit authorized for later
+
+The user approved expanding the descriptive PAMPA-BBB audit to the frozen
+AID 1845228 deposit (438 SIDs, 437 CIDs) and requested a pause before
+starting it. The 28 exact development matches provide limited fold support.
+On resumption, assess overlap and protect the binary holdout before
+examining additional assay results. Preserve the original restricted audit.
+The authorization covers feasibility only. It does not approve training,
+new labeling or validation rules, binary test evaluation or redistribution.

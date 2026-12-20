@@ -24,6 +24,21 @@ measurements for experimental regression. The [R47 trace](docs/r47_trace.md)
 identifies 103 upstream citations, including seven papers also cited
 directly in this development subset.
 
+Of 55 structures citing only R47, 53 matched the supplement exactly.
+The [15-source follow-up](data/r47_conditions.tsv) found different
+species, sampling schedules and exposure measures. The specific
+experiments behind the aggregate values remain unresolved. Experimental
+logBB regression was deferred on 2026-12-20. A regression benchmark of
+the published aggregate values has not been authorized.
+
+The [transport evidence screen](docs/transport_feasibility.md) separates
+artificial-membrane permeability, transporter substrate assays and
+directional BBB transport. The public NCATS PAMPA-BBB deposit is a subset
+of the published study. The [PAMPA-BBB audit](results/pampa_coverage.tsv)
+found 28 exact matches among 1,832 development structures. Only one of
+five existing folds contains both activity categories. No project-specific
+mechanism labels or models have been created.
+
 [Frozen inventory](results/evidence_inventory.tsv) ·
 [Numerical overlap](results/regression_overlap.tsv) ·
 [Source assessment and proposed pilot](docs/phase6_feasibility.md)
