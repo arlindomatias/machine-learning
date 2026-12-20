@@ -129,3 +129,63 @@ physicochemical profiles of strict scaffold out-of-fold errors for the four
 procedures and exact linear SHAP for logistic FS07. Reconstruct each frozen
 logistic training fold only to recover its coefficients, requiring probability
 parity before reporting. Do not retune, score the holdout or infer mechanisms.
+
+## 2026-12-20 — Morgan bit interpretation
+
+Continue the approved interpretability analysis on strict development data.
+Audit folding collisions for every Morgan bit. For readability, show example
+environments for the twelve bits with the largest mean absolute logistic
+attribution. This display limit does not select features for model fitting.
+Keep attribution at bit level, as multiple identifiers may activate one bit.
+
+## 2026-12-20 — Nonlinear interpretation
+
+The user approved SHAP for Extra Trees and Random Forest on MACCS, permutation
+importance for the Morgan SVM, and comparison across procedures. Recover the
+original per-fold settings from MLflow, without a new search. Require probability
+parity on the frozen development rows before explanation. Tree SHAP explains
+the forest probability before any sigmoid calibration. SVM importance uses
+the change in calibrated Brier loss after shuffling one bit within each outer
+validation fold. Compare ranks within a shared representation, not magnitudes
+across scales. Do not select a threshold, change features or access the test.
+
+## 2026-12-20 — Development candidate comparison
+
+Consolidate the four reviewed strict procedures for a human decision.
+Use the existing frozen scaffold predictions and paired component bootstrap
+to show the direct Brier contrasts, including SVM versus Extra Trees.
+The 0.5 cutoff is descriptive. No new fitting, operational abstention rule,
+final model selection or test access is implied.
+
+## 2026-12-20 — Primary binary model
+
+The user chose to retain SVM / FS05 as the primary BBB classifier after
+reviewing the four strict development procedures. This identifies the RBF
+SVM with chiral radius-2, 2,048-bit Morgan fingerprints. The selection is
+consistent with the primary Brier criterion (0.10920). Its paired difference
+from Extra Trees was −0.00019 (exploratory 95% interval −0.00670 to +0.00635);
+selection does not establish superiority. The other models are comparators.
+
+Evidence: [development metrics](../results/model_comparison.tsv) and
+[paired contrasts](../results/model_contrasts.tsv), independently reviewed.
+This decision sets the primary model family and representation for subsequent
+work. The five outer-fold models are not a final fitted artifact. Final
+training and calibration settings, the operational threshold and abstention
+policy require separate confirmation. No holdout access or registry promotion
+is authorized by this decision.
+
+## 2026-12-20 — Frozen binary training and operating policy
+
+The user approved final development training of the strict SVM / FS05,
+grouped hyperparameter optimization on all 1,832 development structures,
+sigmoid calibration, a 0.5 decision threshold, no automatic abstention and
+reporting confidence and chemical similarity alongside predictions. The
+user also approved proceeding to phase 6 after the freeze is verified.
+
+Use the existing three-draw C/gamma search, seed 5942 and three grouped
+folds, with three grouped calibration folds inside training. Fit the selected
+procedure on all strict development rows. The search score is not a new
+generalization estimate. Predict BBB+ at p ≥ 0.5 and BBB− otherwise for valid
+inputs. Report max(p, 1−p) and maximum training-set FS05 Tanimoto. Invalid
+inputs are errors, not negative predictions. No promotion or test evaluation
+is authorized. Preserve the 459 holdout structures for phase 7.

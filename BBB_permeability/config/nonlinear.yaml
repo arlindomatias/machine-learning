@@ -1,0 +1,10 @@
+nonlinear:
+  candidates:
+    extra: FS04
+    rf: FS04
+    svm: FS05
+  tolerance: 1.0e-8
+  repeats: 30
+  permutation_seed: 20261220
+  top_features: 10
+  morgan_sha256: 644fad09b38bf547d47abcf2a9baea1c55441f46a0174cd1cfa0b3cbad4679c4

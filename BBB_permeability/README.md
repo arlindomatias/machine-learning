@@ -6,6 +6,64 @@ recorded structure, not on the experimental label. A benchmark probability
 does not directly measure human brain exposure. Transport mechanisms are
 separate future targets, conditional on adequate experimental evidence.
 
+## Primary binary model: SVM / FS05
+
+On 2026-12-20 the user [selected the RBF SVM](docs/decisions.md#2026-12-20--primary-binary-model)
+with chiral radius-2 Morgan fingerprints (2,048 bits) as the primary binary
+model. It had the lowest observed development Brier score. The other three
+procedures remain comparators. The [approved policy](config/binary_freeze.yaml)
+uses grouped tuning, sigmoid calibration, BBB+ at p ≥ 0.5 and no automatic
+abstention. Report confidence and nearest training similarity with each
+valid prediction. The 459-structure holdout remains sealed.
+
+### Frozen estimator: `strict-svm-fs05-v1`
+
+Fitting on the 1,832 strict development structures (987 structural groups)
+selected C = 1 and gamma = 0.01. Three parameter pairs were compared using
+mean Brier loss over three grouped validation folds. Each candidate used
+three grouped calibration folds within training. The selected RBF estimator
+was refitted on all development rows, with a sigmoid learned from grouped
+out-of-fold decision scores. The stored estimator reproduced every development
+probability exactly after serialization. This checks storage, not performance.
+
+The [manifest](results/binary_freeze.tsv) records the policy, training and
+estimator digests. The trusted local file is located at
+`$DATA/BBB_permeability/phase2-2026-12-18-v1/models/strict-svm-fs05-v1/estimator.joblib`.
+Restore `estimator.joblib` from the [training run](http://127.0.0.1:5000/#/experiments/5/runs/7853e08e5aa94d819c40f46e3a4d4420)
+if missing, and verify its SHA-256 against the manifest before loading in
+`bbb-comparison`. The one-time `freeze_binary` rule is outside `rule all`.
+The estimator accepts FS05 vectors. Structure processing, confidence and
+nearest-training similarity belong to the phase 7 inference wrapper.
+
+These are out-of-fold results for the same 1,832 strict development
+structures (1,473 BBB+ and 359 BBB−), with no abstention. Brier is the
+primary probability metric. The descriptive comparison used the same 0.5
+threshold subsequently approved for operation.
+
+| Procedure | Brier ↓ | Log loss ↓ | ROC-AUC ↑ | Sensitivity | Specificity | Main trade-off |
+|---|---:|---:|---:|---:|---:|---|
+| SVM / FS05 | 0.10920 | 0.3566 | 0.8287 | 97.9% | 33.1% | Lowest observed Brier; Morgan collisions limit interpretation |
+| Extra Trees / FS04 | 0.10939 | 0.3508 | 0.8476 | 98.2% | 29.8% | Lowest log loss and fewest false negatives; most false positives |
+| Random Forest / FS04 | 0.11084 | 0.3680 | 0.8431 | 97.0% | 34.3% | Lowest ten-bin ECE; one incorrect prediction at probability 1 |
+| Logistic / FS07 | 0.12131 | 0.4338 | 0.8287 | 94.7% | 41.2% | Fewest false positives; highest Brier and most false negatives |
+
+SVM produced 240 false positives and 31 false negatives, versus 252 and
+27 for Extra Trees. The Brier difference (SVM minus Extra Trees) was
+−0.00019, with a paired 95% interval of −0.00670 to +0.00635. All three
+intervals comparing nonlinear procedures included zero; all three comparing
+a nonlinear procedure with logistic regression were below zero. These
+exploratory intervals use 5,000 paired resamples of 987 structural components
+within folds. They condition on the frozen predictions, omit refitting and
+selection uncertainty, and are not adjusted for multiple comparisons.
+An interval spanning zero does not establish equivalence.
+
+[Complete metrics](results/model_comparison.tsv) ·
+[All six paired contrasts](results/model_contrasts.tsv) ·
+[Local MLflow run](http://127.0.0.1:5000/#/experiments/5/runs/0f9b7d20aa674a5d8c48b4a0e1fde269)
+
+To regenerate only these tables from the reviewed inputs, run
+`snakemake logs/shortlist.run --use-conda --cores 1 --allowed-rules shortlist`.
+
 ## First results: selection during identity matching
 
 The pinned [B3DB](https://github.com/theochem/B3DB) classification file
@@ -117,7 +175,7 @@ Each new algorithm is shown with its lowest observed pooled Brier score.
 At threshold 0.5, none of the 16 candidates matched the reference specificity.
 The 0.0002 difference between the first two Brier scores is descriptive;
 the intervals compare each candidate with the reference, not with one another.
-No final model was selected or evaluated on the holdout.
+The nested comparison preceded the primary model decision and did not evaluate the holdout.
 
 ![Paired Brier differences and operating characteristics](plots/nested_comparison.png)
 
@@ -247,9 +305,48 @@ Heavy atom count, hydrogen bond donor count and calculated logP had the
 largest mean absolute contributions. These describe this fitted model;
 correlated descriptors can share or offset contributions. A hashed Morgan
 bit can represent multiple environments and does not identify a unique
-substructure. Independent interpretation review is pending.
+substructure. [Methods and independent checks](docs/interpretation.md)
+describe the scope of the review.
 
 [Local MLflow run](http://127.0.0.1:5000/#/experiments/5/runs/4449750cc58c4b52845817eeba72e7a9)
+
+### Can the most influential Morgan bits be mapped to unique fragments?
+
+All twelve leading Morgan bits combined multiple sparse identifiers in the
+strict development set. For the highest-ranked bit, `Morgan_0807`, 367 of
+1,106 carriers had multiple identifiers for that bit within one molecule.
+The logistic contribution cannot be assigned to a single fragment.
+
+![Morgan bit importance, prevalence and folding collisions](plots/morgan_collisions.png)
+
+[All bits](results/morgan_bits.tsv) · [Example environments](results/morgan_environments.tsv) ·
+[Interpretation limits](docs/interpretation.md#morgan-folding-collisions) ·
+[Local MLflow run](http://127.0.0.1:5000/#/experiments/5/runs/c33503210acf464ab291cb0ca97a2b0d)
+
+### Which features recur across nonlinear procedures?
+
+All 15 reconstructed outer-fold estimators reproduced the original validation
+probabilities exactly. Extra Trees and Random Forest shared eight of their ten
+highest-ranked MACCS keys. Both ranked key 146 (at least three oxygen atoms;
+790 structures) first and key 139 (nonaromatic oxygen bearing hydrogen;
+638 structures) second. These overlapping keys describe model inputs; the
+ranking does not establish whether either property promotes BBB entry.
+
+SVM and logistic regression shared two of their ten leading Morgan bits,
+807 and 1480. The largest average SVM Brier increase after permutation was
+0.000715 for bit 1476. Its increase ranged from 0.000105 to 0.002602 across
+folds. Eight sparse identifiers activated this bit, so a single chemical
+interpretation would be misleading.
+
+The figure compares ranks, not effect sizes. Tree SHAP uses uncalibrated
+forest probabilities, linear SHAP uses log odds and SVM permutation measures
+the change in calibrated Brier loss.
+
+![Ranks within MACCS and Morgan](plots/importance_ranks.png)
+
+[Forest SHAP](results/tree_shap.tsv) · [SVM permutation](results/svm_permutation.tsv) ·
+[Replay checks](results/nonlinear_replay.tsv) · [Methods](docs/interpretation.md#nonlinear-procedures) ·
+[Local MLflow run](http://127.0.0.1:5000/#/experiments/5/runs/b8af49f01278453993b770fdfc0d4601)
 
 ## Reproduction
 

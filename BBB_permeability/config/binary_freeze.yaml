@@ -1,0 +1,23 @@
+binary_freeze:
+  version: strict-svm-fs05-v1
+  cohort: strict_development
+  model: svm
+  kernel: rbf
+  representation: FS05
+  calibration: sigmoid
+  threshold: 0.5
+  positive_on_tie: true
+  automatic_abstention: false
+  confidence: max(p,1-p)
+  similarity: max_training_tanimoto_FS05
+  expected_rows: 1832
+  expected_groups: 987
+  shortlist_run: 0f9b7d20aa674a5d8c48b4a0e1fde269
+  digests:
+    comparison: 96451987d99bef16bb8cf9b172cc3ebb2fcb6af4089e89234e50fbdd8b64946f
+    frozen: 07272c6992642836528a0d59459bbab42f35c6fffb705515c9814258ffa53d83
+    search: 0b62cd32f8042be895533c3cdceae76504c0016459559304ea3787308d0b6850
+    features: 6e6e9d7b6bd8589ab13fae7fa4eb1d37f0bc5656f4ea0027b8674d5c5b41a1cc
+    lock: 2bd0fb0ab5aecca8e07641986b051894f0c0d3bec715570189805a151c373d61
+    models: b18ad006c463a2f8b489a27d6f035c261ec135b9b4ac2ad6cf87b83b862f8e41
+    reader: 1c466412f6a90fe6d01c79c303d06919d398b7329e979c3bb86dbbe88d257b4c
