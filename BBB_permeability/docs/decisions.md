@@ -189,3 +189,39 @@ generalization estimate. Predict BBB+ at p ≥ 0.5 and BBB− otherwise for vali
 inputs. Report max(p, 1−p) and maximum training-set FS05 Tanimoto. Invalid
 inputs are errors, not negative predictions. No promotion or test evaluation
 is authorized. Preserve the 459 holdout structures for phase 7.
+
+## 2026-12-20 — Phase 6 evidence feasibility
+
+Following independent acceptance of the binary freeze, the user resumed
+phase 6. Begin with a descriptive inventory of the frozen strict development
+records. Count aggregate logBB fields separately from individual measurements.
+Characterize structural support and reference coverage, not assay eligibility.
+The existing binary folds are diagnostic strata, not a regression validation
+decision. No new source, mechanism label, eligibility threshold or fit is
+approved by this inventory.
+
+## 2026-12-20 — B3DB numerical file audit
+
+The user authorized acquiring `B3DB/B3DB_regression.tsv` at the existing
+B3DB pin, reconciling identities with the strict development set and
+auditing overlap, reported logBB values, references and inconsistencies.
+Keep the numerical snapshot separate from the frozen phase 2 inputs.
+Inspect outcomes only for unambiguous development matches. Do not infer
+assay comparability, change the binary model, open the holdout or fit a
+regression. Primary document acquisition and new endpoints remain pending.
+
+## 2026-12-20 — Literature tracing
+
+The user authorized continuing with the bibliographic investigation of
+the 34 reference codes and the original experimental conditions. Trace
+species, brain and comparator matrices, timing, aggregation and repeated
+sources where documented. This is a feasibility audit only. Citation
+frequency does not establish eligibility or experimental independence.
+
+## 2026-12-20 — R47 record-level tracing
+
+The user authorized tracing the 55 exact development structures with R47
+as their sole B3DB citation to the supplement and original studies. Check
+identity, species, sampling, total vs unbound exposure, comparator matrix
+and possible duplicate experiments. Preserve unresolved cases. This audit
+does not authorize changes to eligibility, regression fitting or test access.

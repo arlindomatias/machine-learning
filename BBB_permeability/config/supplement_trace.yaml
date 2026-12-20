@@ -1,0 +1,13 @@
+supplement_trace:
+  snapshot: phase6-r47-v1
+  token: R47
+  expected: 55
+  source_url: https://www.mdpi.com/1420-3049/25/24/5901/s1
+  doi: 10.3390/molecules25245901
+  accessed: "2026-12-20"
+  archive: 89d78bd4fe03f57e29b1a6eda31de44c6c1e1c4c46e00c1be337064dcb18e794
+  member: LogBBdataset529.txt
+  member_sha256: c3630ffbc9c093937503501243360f65bd42eab16fc9654efa75a124b1de4ffb
+  index: e89a22a4b8e65e0aa95fdf627981cad49102d2d4ae9be5d2311317c8c3a1ba05
+  audit: 55a21ac801acecd4939b5940dbec2cc70ce42479fb0786ba58c2dac7a5a034ad
+  support_run: fada6392c80345ca96f5b7c88b3451b0

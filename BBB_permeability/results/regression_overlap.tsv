@@ -1,0 +1,7 @@
+fold	structures	categorical_numeric	unique_exact	no_exact_link	numeric_without_exact_link	unresolved_with_inchi_cid_conflict	unresolved_with_ambiguous_cid	unresolved_without_candidate	multiple_exact_records	multiple_distinct_values	equal	different	numerical_only	missing_numerical_value	max_abs_difference	same_reference_set	numerical_group_A	numerical_group_B	numerical_group_C	numerical_group_D
+all	1832	484	471	1361	13	12	1	0	0	0	471	0	0	0	0.0	471	111	282	1	77
+0	367	102	101	266	1	1	0	0	0	0	101	0	0	0	0.00	101	23	62	0	16
+1	367	107	106	261	1	1	0	0	0	0	106	0	0	0	0.00	106	26	63	0	17
+2	367	101	98	269	3	2	1	0	0	0	98	0	0	0	0.00	98	18	64	0	16
+3	365	98	91	274	7	7	0	0	0	0	91	0	0	0	0.0	91	28	48	0	15
+4	366	76	75	291	1	1	0	0	0	0	75	0	0	0	0.0	75	16	45	1	13

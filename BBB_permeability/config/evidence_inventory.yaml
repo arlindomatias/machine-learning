@@ -1,0 +1,9 @@
+evidence_inventory:
+  dataset_run: 1682decc29aa4b91a43ecc95cd0e91d8
+  feature_run: 6a0e6cf6d7334bdcb1dc884f2bbba4a4
+  evidence: 4733258288e27a3c04ea6c14e719b91b311b91388c76b9028dac8dacf223f535
+  references: f9f5762b3d5ea101152010cf4156286e99c10d21cea68a7783980bef2b7179b2
+  endpoint: bbb_benchmark_class
+  evidence_type: curated_benchmark_label
+  measurement_status: not_applicable_to_aggregate_label
+  assay_metadata_status: not_reported_for_individual_observations

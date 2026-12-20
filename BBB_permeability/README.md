@@ -6,6 +6,28 @@ recorded structure, not on the experimental label. A benchmark probability
 does not directly measure human brain exposure. Transport mechanisms are
 separate future targets, conditional on adequate experimental evidence.
 
+## Phase 6: evidence feasibility
+
+Of 1,832 strict development structures, 484 have a numeric aggregate logBB
+in the frozen classification file. They span 318 structural components.
+Individual assay conditions and independent study counts remain unresolved.
+These values are not 484 verified experimental observations, and the
+classification table does not support mechanism labels.
+
+Of the 484 structures, 471 matched the pinned numerical file exactly by
+identity, with identical logBB values and reference sets. Thirteen identities
+remain unresolved. The two files do not provide independent measurements.
+
+The [literature screen](data/reference_screen.tsv) covers all 34 reference
+codes. It found no verified set of comparable, structure-linked primary
+measurements for experimental regression. The [R47 trace](docs/r47_trace.md)
+identifies 103 upstream citations, including seven papers also cited
+directly in this development subset.
+
+[Frozen inventory](results/evidence_inventory.tsv) ·
+[Numerical overlap](results/regression_overlap.tsv) ·
+[Source assessment and proposed pilot](docs/phase6_feasibility.md)
+
 ## Primary binary model: SVM / FS05
 
 On 2026-12-20 the user [selected the RBF SVM](docs/decisions.md#2026-12-20--primary-binary-model)

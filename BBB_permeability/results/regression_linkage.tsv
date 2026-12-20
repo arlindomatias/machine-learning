@@ -1,0 +1,8 @@
+status	count
+ambiguous_connectivity	32
+ambiguous_reported_cid	1
+connectivity_only	96
+discordant_reported_inchi	16
+discordant_reported_inchi_and_cid	12
+exact	471
+no_development_match	430

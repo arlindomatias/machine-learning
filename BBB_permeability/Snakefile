@@ -19,8 +19,16 @@ configfile: "config/morgan_audit.yaml"
 configfile: "config/nonlinear.yaml"
 configfile: "config/shortlist.yaml"
 configfile: "config/binary_freeze.yaml"
+configfile: "config/evidence_inventory.yaml"
+configfile: "config/regression_audit.yaml"
+configfile: "config/reference_support.yaml"
+configfile: "config/supplement_trace.yaml"
 
 SNAPSHOT = Path(os.environ["DATA"]) / config["storage_dir"] / config["snapshot"]
+REG_AUDIT = config["regression_audit"]
+REG_ROOT = SNAPSHOT.parent / REG_AUDIT["snapshot"]
+TRACE = config["supplement_trace"]
+TRACE_ROOT = SNAPSHOT.parent / TRACE["snapshot"]
 FEATURES = SNAPSHOT / "features"
 VALIDATION = SNAPSHOT / "validation"
 FREEZE = config["binary_freeze"]
@@ -141,6 +149,17 @@ rule all:
         "results/model_comparison.tsv",
         "results/model_contrasts.tsv",
         "logs/shortlist.run",
+        "results/evidence_inventory.tsv",
+        "logs/evidence_inventory.run",
+        "results/regression_linkage.tsv",
+        "results/regression_overlap.tsv",
+        "results/regression_references.tsv",
+        "logs/regression_audit.run",
+        "results/reference_support.tsv",
+        "logs/reference_support.run",
+        "results/supplement_linkage.tsv",
+        "results/supplement_sources.tsv",
+        "logs/trace_sources.run",
 
 
 rule verify_benchmark_source:
@@ -488,6 +507,16 @@ rule track_uncertainty:
 onstart:
     # A phase 5 invocation must not silently rebuild its reference or holdout.
     planned = {job.rule.name for job in workflow.dag.needrun_jobs()}
+    numerical = {"fetch_regression", "link_regression", "compare_regression"}
+    tracing = {"trace_supplement", "trace_sources"}
+    if planned & tracing and planned - tracing - {"all"}:
+        raise ValueError("Restore reviewed development inputs before supplement tracing")
+    if "reference_support" in planned and planned - {"reference_support", "all"}:
+        raise ValueError("Restore the approved numerical audit before tracing references")
+    if planned & numerical and planned - numerical - {"all"}:
+        raise ValueError("Restore frozen inputs before the numerical audit")
+    if "evidence_inventory" in planned and planned - {"evidence_inventory", "all"}:
+        raise ValueError("Restore frozen development data before the phase 6 inventory")
     if "freeze_binary" in planned:
         if planned != {"freeze_binary"} or BINARY_MODEL.exists() or Path("results/binary_freeze.tsv").exists():
             raise ValueError("Freeze requires a standalone first run; restore existing artifacts instead of refitting")
@@ -1055,3 +1084,185 @@ rule freeze_binary:
         "envs/bbb-comparison.yaml"
     script:
         "../scripts/modeling/freeze_binary.py"
+
+
+rule evidence_inventory:
+    input:
+        development=lambda wc: frozen_paths([str(VALIDATION / "development.tsv")])[0],
+        index=lambda wc: frozen_paths([COHORT_FILES["index"]])[0],
+        membership=lambda wc: frozen_paths([COHORT_FILES["membership"]])[0],
+        references=lambda wc: frozen_paths([COHORT_FILES["references"]])[0],
+        evidence=lambda wc: frozen_paths(["data/evidence.tsv"])[0],
+        matrices=lambda wc: frozen_paths(list(MATRIX_FILES.values())),
+        settings="config/evidence_inventory.yaml",
+        code="../scripts/curation/evidence_inventory.py",
+        grouping="../scripts/modeling/paired_brier.py",
+        lock="envs/bbb-comparison.linux-64.pin.txt",
+    output:
+        table="results/evidence_inventory.tsv",
+        receipt="logs/evidence_inventory.run",
+    params:
+        settings=config["evidence_inventory"],
+        frozen=config["frozen_baselines"],
+        membership_hash=config["expansion"]["membership"],
+        missing=config["source"]["missing_values"],
+        matrix_names=list(MATRIX_FILES),
+        separator=config["features"]["cohort"]["reference_separator"],
+        tracking_uri=config["tracking"]["tracking_uri"],
+        experiment=config["tracking"]["experiment"],
+    log:
+        "logs/evidence_inventory.log",
+    conda:
+        "envs/bbb-comparison.yaml"
+    script:
+        "../scripts/curation/evidence_inventory.py"
+
+
+rule fetch_regression:
+    input:
+        settings="config/regression_audit.yaml",
+        common=COMMON,
+    output:
+        receipt="cache/regression_source.json",
+        regression="cache/B3DB_regression.tsv",
+    params:
+        snapshot=str(REG_ROOT),
+        settings=REG_AUDIT,
+        source=config["source"],
+    log:
+        "logs/fetch_regression.log",
+    conda:
+        ENV
+    script:
+        "../scripts/acquisition/fetch_regression.py"
+
+
+rule link_regression:
+    input:
+        development=lambda wc: frozen_paths([str(VALIDATION / "development.tsv")])[0],
+        index=lambda wc: frozen_paths([COHORT_FILES["index"]])[0],
+        membership=lambda wc: frozen_paths([COHORT_FILES["membership"]])[0],
+        compounds=lambda wc: frozen_paths(["data/compounds.tsv"])[0],
+        regression=rules.fetch_regression.output.regression,
+        receipt=rules.fetch_regression.output.receipt,
+        lock=LOCK,
+    output:
+        links=str(REG_ROOT / "development_links.tsv"),
+        qc="results/regression_linkage.tsv",
+    params:
+        hashes=dict(development=config["frozen_baselines"]["development"],
+                    index=config["frozen_baselines"]["index"],
+                    membership=config["expansion"]["membership"], compounds=REG_AUDIT["compounds"]),
+    log:
+        "logs/link_regression.log",
+    conda:
+        ENV
+    script:
+        "../scripts/cheminformatics/link_regression.py"
+
+
+rule compare_regression:
+    input:
+        development=lambda wc: frozen_paths([str(VALIDATION / "development.tsv")])[0],
+        membership=lambda wc: frozen_paths([COHORT_FILES["membership"]])[0],
+        evidence=lambda wc: frozen_paths(["data/evidence.tsv"])[0],
+        inventory="results/evidence_inventory.tsv",
+        regression=rules.fetch_regression.output.regression,
+        receipt=rules.fetch_regression.output.receipt,
+        links=rules.link_regression.output.links,
+        qc=rules.link_regression.output.qc,
+        settings="config/regression_audit.yaml",
+        common=COMMON,
+        fetch="../scripts/acquisition/fetch_regression.py",
+        linker="../scripts/cheminformatics/link_regression.py",
+        code="../scripts/curation/compare_regression.py",
+        rdkit_lock=LOCK,
+        lock="envs/bbb-comparison.linux-64.pin.txt",
+    output:
+        table="results/regression_overlap.tsv",
+        references="results/regression_references.tsv",
+        audit=str(REG_ROOT / "development_comparison.tsv"),
+        run="logs/regression_audit.run",
+    params:
+        settings=REG_AUDIT,
+        hashes=dict(development=config["frozen_baselines"]["development"],
+                    membership=config["expansion"]["membership"],
+                    evidence=config["evidence_inventory"]["evidence"],
+                    inventory=REG_AUDIT["inventory"], regression=REG_AUDIT["sha256"]),
+        separator=config["features"]["cohort"]["reference_separator"],
+        missing=config["source"]["missing_values"],
+        tracking_uri=config["tracking"]["tracking_uri"],
+        experiment=config["tracking"]["experiment"],
+    log:
+        "logs/compare_regression.log",
+    conda:
+        "envs/bbb-comparison.yaml"
+    script:
+        "../scripts/curation/compare_regression.py"
+
+
+rule reference_support:
+    input:
+        audit=rules.compare_regression.output.audit,
+        references=rules.compare_regression.output.references,
+        settings="config/reference_support.yaml",
+        code="../scripts/curation/reference_support.py",
+        lock="envs/bbb-comparison.linux-64.pin.txt",
+    output:
+        table="results/reference_support.tsv",
+        receipt="logs/reference_support.run",
+    params:
+        settings=config["reference_support"],
+        tracking_uri=config["tracking"]["tracking_uri"],
+        experiment=config["tracking"]["experiment"],
+    log:
+        "logs/reference_support.log",
+    conda:
+        "envs/bbb-comparison.yaml"
+    script:
+        "../scripts/curation/reference_support.py"
+
+
+rule trace_supplement:
+    input:
+        audit=rules.compare_regression.output.audit,
+        index=lambda wc: frozen_paths([COHORT_FILES["index"]])[0],
+        archive=str(TRACE_ROOT / "raw" / "supplement.zip"),
+        settings="config/supplement_trace.yaml",
+        lock=LOCK,
+    output:
+        links=str(TRACE_ROOT / "development_links.tsv"),
+        qc="results/supplement_linkage.tsv",
+    params:
+        settings=TRACE,
+    log:
+        "logs/trace_supplement.log",
+    conda:
+        ENV
+    script:
+        "../scripts/cheminformatics/trace_supplement.py"
+
+
+rule trace_sources:
+    input:
+        links=rules.trace_supplement.output.links,
+        qc=rules.trace_supplement.output.qc,
+        audit=rules.compare_regression.output.audit,
+        settings="config/supplement_trace.yaml",
+        linker="../scripts/cheminformatics/trace_supplement.py",
+        code="../scripts/curation/trace_sources.py",
+        rdkit_lock=LOCK,
+        lock="envs/bbb-comparison.linux-64.pin.txt",
+    output:
+        table="results/supplement_sources.tsv",
+        run="logs/trace_sources.run",
+    params:
+        settings=TRACE,
+        experiment=config["tracking"]["experiment"],
+        tracking_uri=config["tracking"]["tracking_uri"],
+    log:
+        "logs/trace_sources.log",
+    conda:
+        "envs/bbb-comparison.yaml"
+    script:
+        "../scripts/curation/trace_sources.py"

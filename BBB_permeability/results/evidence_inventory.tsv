@@ -1,0 +1,7 @@
+scope	n_structures	numeric_logbb	missing_logbb	numeric_fraction	numeric_group_A	numeric_group_B	minimum	q25	median	q75	maximum	numeric_components	largest_numeric_component	numeric_nonempty_scaffolds	numeric_without_scaffold	numeric_reference_tokens	numeric_without_reference	numeric_multiple_references	rows_without_individual_assay_metadata
+all	1832	484	1348	0.26419213973799127	484	0	-2.4	-0.37	0.0	0.48	1.64	318	12	262	75	34	0	370	1832
+fold_0	367	102	265	0.2779291553133515	102	0	-1.89	-0.445	0.0	0.5	1.44	62	12	47	18	33	0	79	367
+fold_1	367	107	260	0.29155313351498635	107	0	-2.03	-0.42	0.0	0.395	1.64	67	12	58	11	32	0	81	367
+fold_2	367	101	266	0.27520435967302453	101	0	-1.81	-0.25	0.13	0.59	1.44	71	7	55	24	32	0	82	367
+fold_3	365	98	267	0.2684931506849315	98	0	-1.5	-0.3	0.05500000000000001	0.5925	1.48	61	6	55	10	33	0	68	365
+fold_4	366	76	290	0.20765027322404372	76	0	-2.4	-0.47	-0.1	0.28	1.18	57	6	47	12	33	0	60	366

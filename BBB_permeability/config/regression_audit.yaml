@@ -1,0 +1,10 @@
+regression_audit:
+  snapshot: phase6-b3db-numerical-v1
+  path: B3DB/B3DB_regression.tsv
+  git_blob_sha1: 5867a69a18a36cdccef7a3bfb03d13c70165889c
+  bytes: 378224
+  sha256: 1be4e33ab1fa1d99897541b6e0a9a00cd6061cf970a36dc838e640407735eba1
+  inventory_run: 2781046f00b74692af5549e1456bab49
+  expected_header: [NO., compound_name, IUPAC_name, SMILES, CID, logBB, Inchi, reference, group, comments]
+  compounds: bd3cd7eb49e47e4c7fa34c0033b16163acdf649ab65155357a92f5c89b061fe7
+  inventory: 5786e4d88ef92fdb8cd7e11235f529c15d0b226e9292d2c4d0bacf6beb4f4683
