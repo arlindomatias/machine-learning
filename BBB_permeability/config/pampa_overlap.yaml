@@ -1,0 +1,41 @@
+pampa_overlap:
+  snapshot: phase6-pampa-overlap-v1
+  assay_snapshot: phase6-pampa-v1
+  binary_snapshot: phase2-2026-12-18-v1
+  expected_sids: 438
+  expected_cids: 437
+  expected_cached_cids: 68
+  expected_new_cids: 369
+  expected_development: 1832
+  expected_holdout: 459
+  expected_legacy_exact: 28
+  rdkit_version: "2026.09.3"
+  numpy_version: "2.5.5"
+  tautomer:
+    max_tautomers: 4096
+    max_tautomer_transforms: 4096
+  request:
+    base: https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound
+    batch_size: 50
+    attempts: 3
+    delay_seconds: 0.5
+    timeout_seconds: 30
+    max_retry_seconds: 30
+    max_response_bytes: 1000000
+  hashes:
+    assay: e9d9b0c471d2c05be0a5df58be0028b3dc389478474aea67784c8eb38a25a16f
+    legacy_links: d9c4fc95397c967b4d408d37fd48dccfa1cb3fcbee067c6e58e74047eaa511fc
+    legacy_linkage: 00f5e45c667c5f2d834193e69d4732d0b4ec152dd3d0818030e5766a4bf6cf87
+    legacy_coverage: 8425a75b86bc4cae95c14bb48f134cbcc90b7e9854c262993e86b3bebb6a5290
+    phase2_manifest: aeb77073ee6421410b5357c3e87a22e646a7bfb0c875b3b97142f6deaf811db7
+    development: 4c497cfd7210e9cc2d0bf7a73627ea883823bf4d7940309595f3818571d21b34
+    holdout: 5d8e6f0bbef00a0a722ed5bba4343037931d88f82628694e6341d56414b500f3
+    index: e89a22a4b8e65e0aa95fdf627981cad49102d2d4ae9be5d2311317c8c3a1ba05
+    membership: fedf712467292614ff197e5e6fcd30500ad47e5babad5fdf89f8fe108c90aedd
+    compounds: bd3cd7eb49e47e4c7fa34c0033b16163acdf649ab65155357a92f5c89b061fe7
+    features_settings: 6e6e9d7b6bd8589ab13fae7fa4eb1d37f0bc5656f4ea0027b8674d5c5b41a1cc
+    linkage_lock: 309a973c3b2dad92aa5d25d2a84b6b21851fd36da379567335ca7f181282b8b1
+    FS01: 43db66453e1a1cc0e2de46390b0beac73464a22b820653cca2db8067dd84038d
+    FS04: 398fe661f15e7038dc66de556a49b7c6f3cbab685e792210f6d15ec9721f9c85
+    FS05: bcd6ac8601592f426886fb20399e9fc7d2e069323f60facf84e09e8f4d2fc429
+    FS07: c022161363039e299e720d9084029ee8fa1526dac037b974d301de05f318fce0

@@ -1,0 +1,9 @@
+name: bbb-report
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12.16
+  - pandas=2.3.3
+  - markdown=3.8.2
+  - pyyaml=6.0.3

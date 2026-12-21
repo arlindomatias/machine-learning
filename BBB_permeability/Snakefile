@@ -24,6 +24,7 @@ configfile: "config/regression_audit.yaml"
 configfile: "config/reference_support.yaml"
 configfile: "config/supplement_trace.yaml"
 configfile: "config/pampa_audit.yaml"
+configfile: "config/pampa_overlap.yaml"
 
 SNAPSHOT = Path(os.environ["DATA"]) / config["storage_dir"] / config["snapshot"]
 REG_AUDIT = config["regression_audit"]
@@ -32,6 +33,8 @@ TRACE = config["supplement_trace"]
 TRACE_ROOT = SNAPSHOT.parent / TRACE["snapshot"]
 PAMPA = config["pampa_audit"]
 PAMPA_ROOT = SNAPSHOT.parent / PAMPA["snapshot"]
+OVERLAP = config["pampa_overlap"]
+OVERLAP_ROOT = SNAPSHOT.parent / OVERLAP["snapshot"]
 ASSAY_HASHES = dict(development=config["frozen_baselines"]["development"],
                     index=config["frozen_baselines"]["index"],
                     membership=config["expansion"]["membership"],
@@ -517,6 +520,11 @@ rule track_uncertainty:
 onstart:
     # A phase 5 invocation must not silently rebuild its reference or holdout.
     planned = {job.rule.name for job in workflow.dag.needrun_jobs()}
+    if "report" in planned and planned - {"report", "all"}:
+        raise ValueError("Report requires existing reviewed artifacts; restore inputs before rendering")
+    overlap_rules = {"fetch_pampa_overlap_identities", "pampa_overlap_gate"}
+    if planned & overlap_rules and planned - overlap_rules:
+        raise ValueError("PAMPA overlap requires a standalone identity-only plan; restore frozen inputs")
     assay_rules = {"fetch_assay", "link_assay", "audit_assay"}
     if planned & assay_rules and planned - assay_rules - {"all"}:
         raise ValueError("Restore frozen development data before the assay audit")
@@ -1355,3 +1363,66 @@ rule audit_assay:
         "envs/bbb-comparison.yaml"
     script:
         "../scripts/curation/audit_assay.py"
+
+
+rule fetch_pampa_overlap_identities:
+    input:
+        assay=lambda wc: frozen_paths([str(PAMPA_ROOT / "raw/assay.csv")])[0],
+        phase2_manifest=lambda wc: frozen_paths([str(SNAPSHOT / "frozen_source_manifest.tsv")])[0],
+        settings="config/pampa_overlap.yaml",
+        common=COMMON,
+        identity="../scripts/acquisition/pubchem_identity.py",
+        lock=LOCK,
+    output:
+        receipt=str(OVERLAP_ROOT / "identity_receipt.json"),
+    params:
+        settings=OVERLAP,
+        snapshot=str(OVERLAP_ROOT),
+    log:
+        "logs/fetch_pampa_overlap_identities.log",
+    conda:
+        ENV
+    script:
+        "../scripts/acquisition/fetch_overlap_identities.py"
+
+
+rule pampa_overlap_gate:
+    input:
+        assay=rules.fetch_pampa_overlap_identities.input.assay,
+        receipt=rules.fetch_pampa_overlap_identities.output.receipt,
+        legacy_links=lambda wc: frozen_paths([str(PAMPA_ROOT / "links.tsv")])[0],
+        legacy_linkage=lambda wc: frozen_paths(["results/pampa_linkage.tsv"])[0],
+        legacy_coverage=lambda wc: frozen_paths(["results/pampa_coverage.tsv"])[0],
+        development=lambda wc: frozen_paths([str(VALIDATION / "development.tsv")])[0],
+        holdout=lambda wc: frozen_paths([str(VALIDATION / "holdout_ids.tsv")])[0],
+        index=lambda wc: frozen_paths([COHORT_FILES["index"]])[0],
+        membership=lambda wc: frozen_paths([COHORT_FILES["membership"]])[0],
+        compounds=lambda wc: frozen_paths(["data/compounds.tsv"])[0],
+        FS01=lambda wc: frozen_paths([MATRIX_FILES["FS01"]])[0],
+        FS04=lambda wc: frozen_paths([MATRIX_FILES["FS04"]])[0],
+        FS05=lambda wc: frozen_paths([MATRIX_FILES["FS05"]])[0],
+        FS07=lambda wc: frozen_paths([MATRIX_FILES["FS07"]])[0],
+        features_settings="config/features.yaml",
+        linkage_lock=LOCK,
+        settings="config/pampa_overlap.yaml",
+        common=COMMON,
+        identity="../scripts/acquisition/pubchem_identity.py",
+        acquisition="../scripts/acquisition/fetch_overlap_identities.py",
+        grouping="../scripts/cheminformatics/build_feature_cohorts.py",
+        matrices="../scripts/cheminformatics/compute_feature_matrices.py",
+        components="../scripts/curation/audit_expansion.py",
+    output:
+        gate=str(OVERLAP_ROOT / "overlap_gate.tsv"),
+        candidates=str(OVERLAP_ROOT / "pending_review_candidates.tsv"),
+        qc=str(OVERLAP_ROOT / "overlap_qc.tsv"),
+        manifest=str(OVERLAP_ROOT / "gate_manifest.json"),
+    params:
+        settings=OVERLAP,
+        features=config["features"],
+        snapshot=str(OVERLAP_ROOT),
+    log:
+        "logs/pampa_overlap_gate.log",
+    conda:
+        ENV
+    script:
+        "../scripts/cheminformatics/pampa_overlap_gate.py"

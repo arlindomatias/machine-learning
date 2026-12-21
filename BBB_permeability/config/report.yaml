@@ -1,0 +1,85 @@
+# All paths are relative to BBB_permeability/.
+date: '2026-12-21'
+inputs:
+  renderer:
+    - config/report.yaml
+    - ../scripts/reporting/bbb_report.py
+    - ../scripts/html_report.py
+  tables:
+    - results/retention.tsv
+    - results/structure_qc.tsv
+    - results/feature_qc.tsv
+    - results/split_qc.tsv
+    - results/baseline_metrics.tsv
+    - results/paired_brier.tsv
+    - results/nested_comparison.tsv
+    - results/model_comparison.tsv
+    - results/model_contrasts.tsv
+    - results/calibration.tsv
+    - results/reliability_bins.tsv
+    - results/expansion_qc.tsv
+    - results/expansion_comparison.tsv
+    - results/applicability.tsv
+    - results/similarity_bands.tsv
+    - results/abstention.tsv
+    - results/nonlinear_replay.tsv
+    - results/morgan_bits.tsv
+    - results/binary_freeze.tsv
+    - results/evidence_inventory.tsv
+    - results/regression_overlap.tsv
+    - results/supplement_linkage.tsv
+    - results/pampa_coverage.tsv
+  figures:
+    - plots/baseline_scaffold.png
+    - plots/baseline_random.png
+    - plots/nested_comparison.png
+    - plots/reliability.png
+    - plots/applicability.png
+    - plots/morgan_collisions.png
+    - plots/importance_ranks.png
+  figure_code:
+    - ../scripts/modeling/compare_baselines.py
+    - ../scripts/modeling/compare_nested.py
+    - ../scripts/modeling/calibration_report.py
+    - ../scripts/modeling/applicability_report.py
+    - ../scripts/modeling/track_morgan_audit.py
+    - ../scripts/modeling/nonlinear_summary.py
+  documentation:
+    - README.md
+    - docs/source_audit.md
+    - docs/decisions.md
+    - docs/selection_audit.md
+    - docs/features.md
+    - docs/validation.md
+    - docs/nested_validation.md
+    - docs/calibration.md
+    - docs/expansion.md
+    - docs/applicability.md
+    - docs/interpretation.md
+    - docs/phase6_feasibility.md
+    - docs/r47_trace.md
+    - docs/transport_feasibility.md
+    - docs/pampa_overlap_gate.md
+    - docs/abcb1_feasibility.md
+    - docs/abcb1_provenance_search.md
+    - docs/abcb1_manual_methods.md
+  configuration:
+    - config/features.yaml
+    - config/validation.yaml
+    - config/baselines.yaml
+    - config/nested.yaml
+    - config/calibration.yaml
+    - config/expansion.yaml
+    - config/applicability.yaml
+    - config/abstention.yaml
+    - config/asymmetric.yaml
+    - config/binary_freeze.yaml
+  environments:
+    - envs/bbb-linkage.yaml
+    - envs/bbb-linkage.linux-64.pin.txt
+    - envs/bbb-comparison.yaml
+    - envs/bbb-comparison.linux-64.pin.txt
+    - envs/tracking.yaml
+    - envs/tracking.linux-64.pin.txt
+    - envs/report.yaml
+    - envs/report.linux-64.pin.txt

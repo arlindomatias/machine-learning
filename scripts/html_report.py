@@ -322,13 +322,14 @@ class Report:
         self.body.append(block)
 
     # ---- appendix ----------------------------------------------------------
-    def appendix(self, outputs, env_files=(), config_files=(), session_file=None):
+    def appendix(self, outputs, env_files=(), config_files=(), session_file=None, snapshots=None):
         """Standard appendix shared by every project report.
 
         outputs: list of (file, description) rows.
-        env_files: conda environment YAML files (envs/*.yaml); a matching *.linux-64.pin.txt is noted.
+        env_files: conda environment YAML files (e.g. envs/*.yaml); a matching *.linux-64.pin.txt is noted.
         config_files: files with the run parameters (config.yaml, or the Snakefile when there is none).
-        session_file: text file with the R sessionInfo() of the analysis environment.
+        session_file: text file (or list of files) with the R sessionInfo() of the analysis environments.
+        snapshots: optional DataFrame (resource, version / date, notes) of the annotation sources.
         """
         self.h2("Appendix")
         self.h3("Outputs")
@@ -341,15 +342,22 @@ class Report:
             with open(f, encoding="utf-8") as fh:
                 text = fh.read()
             section = text.split("dependencies:", 1)[-1]
-            deps = [l.strip()[2:] for l in section.splitlines() if l.strip().startswith("- ")]
+            deps = [l.strip()[2:].split("#")[0].strip() for l in section.splitlines() if l.strip().startswith("- ")]
             name = os.path.basename(f).rsplit(".", 1)[0]
             pin = os.path.join(os.path.dirname(f), f"{name}.linux-64.pin.txt")
             envs.append({"environment": name,
                          "packages": ", ".join(deps),
-                         "exact versions": f"envs/{os.path.basename(pin)}" if os.path.exists(pin) else "versions in the YAML"})
+                         "exact versions": f"{os.path.normpath(pin)}" if os.path.exists(pin) else "versions in the YAML"})
         if envs:
             import pandas as pd
-            self.table(pd.DataFrame(envs), "Conda environments (`envs/`). Snakemake builds one per rule with `--use-conda`.")
+            env_dirs = ", ".join(sorted({f"`{os.path.dirname(os.path.normpath(f)) or '.'}/`" for f in env_files}))
+            self.table(pd.DataFrame(envs), f"Conda environments ({env_dirs}). Snakemake builds one per rule with `--use-conda`.")
+
+        if snapshots is not None and len(snapshots):
+            self.h3("Annotation snapshots")
+            self.table(snapshots, "Annotation resources and the date they were downloaded. Web services such as "
+                       "KEGG and STRING are live resources: a new download on another day can give slightly different enrichment "
+                       "results.")
 
         self.h3("Configuration")
         for f in config_files:
@@ -358,10 +366,14 @@ class Report:
                 self.code(fh.read(), lang, collapsed=True, summary=f"Show {os.path.basename(f)}")
 
         self.h3("Session info")
-        if session_file and os.path.exists(session_file):
-            with open(session_file, encoding="utf-8") as fh:
-                self.code(fh.read(), collapsed=True, summary="Show R sessionInfo()")
-        else:
+        files = [session_file] if isinstance(session_file, str) else list(session_file or [])
+        files = [f for f in files if f and os.path.exists(f)]
+        for f in files:
+            label = "" if len(files) == 1 else f" ({os.path.basename(f)})"
+            with open(f, encoding="utf-8") as fh:
+                text = fh.read().replace(os.path.expanduser("~"), "~")   # no personal paths in published reports
+                self.code(text, collapsed=True, summary=f"Show R sessionInfo(){label}")
+        if not files:
             self.md("No session information was recorded.")
 
     # ---- output ------------------------------------------------------------

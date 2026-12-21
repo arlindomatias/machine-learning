@@ -256,3 +256,131 @@ On resumption, assess overlap and protect the binary holdout before
 examining additional assay results. Preserve the original restricted audit.
 The authorization covers feasibility only. It does not approve training,
 new labeling or validation rules, binary test evaluation or redistribution.
+
+## 2026-12-21 — Identity confirmation and holdout protection
+
+The user approved the proposed identity-only next step following the preliminary
+overlap diagnosis: confirm the 369 CIDs absent from the frozen PubChem cache,
+perform bounded symmetric tautomer processing, block components connected to
+the binary holdout and unresolved cases, and obtain independent review before
+accessing additional assay outcomes.
+
+Use a separate acquisition snapshot and preserve the accepted 28-match audit.
+Record acquisition provenance, checksums, processing bounds and unresolved
+identities. Structural overlap is a conservative access-protection criterion,
+not confirmation that two assay observations are identical. Preserve deposited
+structures and the frozen binary split and model. If incomplete processing on
+the holdout side prevents establishing isolation, keep outcome access closed.
+This approval does not authorize model fitting, new endpoint labels, binary
+test evaluation or redistribution of compound-level records.
+
+## 2026-12-21 — Defer expanded PAMPA outcome audit
+
+After independent acceptance of the identity-only gate and its workflow
+isolation correction, the user approved deferring the expanded PAMPA-BBB
+outcome audit and retaining the accepted 28-development-match audit.
+
+All 438 deposited SIDs were identity-confirmed, but unresolved reference
+tautomer enumeration prevents clearance under the approved protection policy.
+The candidate file remains empty and outcome access remains disabled. Preserve
+the identity snapshot and review evidence for possible future reassessment.
+This decision does not authorize relaxing the protection policy, additional
+outcome access, model fitting, binary holdout evaluation or registry promotion.
+
+## 2026-12-21 — Bounded ABCB1 source review
+
+The user approved continuing with an ABCB1/P-glycoprotein review starting from
+Metrabase, limited to access, licensing, provenance and assay types. The output
+is a proposed pilot for subsequent approval, not an adopted endpoint or cohort.
+Check published documentation and aggregate source metadata only. Individual
+compound outcomes, new record-level acquisition, training and holdout evaluation
+remain outside this scope. Preserve the deferred PAMPA and logBB decisions.
+
+### Documentary review acceptance
+
+The orchestrator accepted the reviewed documentation on 2026-12-21.
+Final wording distinguishes published descriptions from uninspected ABCB1 records.
+Missing BBB fields refer specifically to the supplement schema.
+See `abcb1_feasibility.md` for evidence and unresolved limitations.
+Deferral or bounded primary-provenance recovery awaits the user's decision.
+Counting `action_type` values requires separately authorized outcome access.
+
+### Bounded provenance search authorization
+
+The user authorized the limited search on 2026-12-21.
+Exact approval: "autorizar busca limitada".
+Search existing Metrabase documentation, archives and institutional repository listings.
+Trace the cited upstream sources through publication metadata.
+Inspect methods describing assays, species, controls and transport direction.
+Record access routes, source versions, rights and remaining provenance gaps.
+Limit discovery to ten sources and two archive services.
+Stop when these limits exhaust the available documentary evidence.
+Do not acquire database dumps or compound-level records.
+Do not inspect assay outcomes or supplement data rows.
+Do not contact authors or change endpoint eligibility rules.
+Deliver a bounded recovery recommendation for independent review.
+Additional acquisition requires a separate user decision.
+
+### Bounded search acceptance
+
+Independent review confirmed the principal documentary findings on 2026-12-21.
+The orchestrator accepted the corrected report.
+Archived listings advertise v1.1 and retain v1.0 links.
+The manual is indexed; its contents remain unverified.
+Arquivo.pt results were not independently reproduced.
+Review extraction incidentally displayed results and example passages.
+Those passages did not support the conclusions.
+See `abcb1_provenance_search.md` for the verification limits.
+The manual and two-paper methods pass remains a proposal.
+This acceptance does not authorize that additional work.
+
+### Manual and methods pass authorization
+
+The user approved the proposed pass on 2026-12-21.
+Exact approval: "sim".
+Inspect the archived manual's contents, schema and field definitions.
+Check edition and rights; record unresolved terms explicitly.
+Inspect methods from Szakács and Chen only.
+Their identifiers are recorded in `abcb1_provenance_search.md`.
+Extract species, assay host, controls, concentration design and direction.
+Require documented linkage before attributing protocols to Metrabase.
+Filter document sections before displaying extracted text.
+Stop at compound examples, outcome tables or inaccessible methods.
+Temporary documentary retrieval is allowed for this inspection.
+Do not acquire datasets, database dumps or supplement records.
+Do not infer endpoint eligibility from these documentary findings.
+Further recovery and record access require separate approval.
+
+### Manual and methods pass acceptance
+
+The orchestrator accepted this pass after independent review.
+The manual edition and v1.0 schema were independently confirmed.
+Manual hashes, field definitions and rights statements also matched.
+`published_label` was unpopulated for externally linked database records.
+The primary methods and import crosswalk remain unverified.
+Historical blocked-response hashes were not independently reproduced.
+The authorized three-work documentary pass is now closed.
+See `abcb1_manual_methods.md` for evidence and verification limits.
+Deferring ABCB1 as a target still requires user approval.
+
+### ABCB1 modelling deferral
+
+The user approved deferring ABCB1 modelling on 2026-12-21.
+Exact approval: "sim", answering the target-deferral request.
+Primary methods and citation-to-import links remain unverified.
+Schema documentation alone cannot establish usable experimental evidence.
+Preserve the accepted source, provenance and manual reviews.
+Reopening requires new evidence and a separate scope decision.
+No ABCB1 labels or model are adopted.
+This decision does not close phase 6.
+Phase 7 evaluation remains unauthorized.
+
+### Project progress report
+
+The user requested an HTML report on 2026-12-21.
+Use the supplied `omics-analyses/scripts/html_report.py` implementation.
+Consolidate existing accepted results, figures, decisions and limitations.
+Include software information and reproducible report-generation instructions.
+This is a progress report from existing artifacts.
+It does not authorize model fitting or holdout evaluation.
+It does not establish phase 8 completion.

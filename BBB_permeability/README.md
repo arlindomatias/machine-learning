@@ -39,6 +39,19 @@ found 28 exact matches among 1,832 development structures. Only one of
 five existing folds contains both activity categories. No project-specific
 mechanism labels or models have been created.
 
+The independently reviewed [identity-only overlap gate](docs/pampa_overlap_gate.md)
+confirmed all 438 assay SIDs against 437 PubChem CIDs. Fifteen SIDs connect to
+the sealed binary holdout. Incomplete tautomer enumeration in nine development
+and four holdout structures keeps the expanded outcome audit blocked under the
+approved conservative policy. No additional assay outcomes were inspected.
+The user approved deferring the expanded PAMPA outcome audit on 2026-12-21;
+the accepted 28-development-match audit remains the descriptive evidence.
+
+ABCB1 modelling was deferred with user approval on 2026-12-21.
+The [manual review](docs/abcb1_manual_methods.md) confirmed the Metrabase v1.0 schema.
+Primary methods and citation-to-import links remain unverified.
+The [provenance search](docs/abcb1_provenance_search.md) preserves the documentary evidence.
+
 [Frozen inventory](results/evidence_inventory.tsv) ·
 [Numerical overlap](results/regression_overlap.tsv) ·
 [Source assessment and proposed pilot](docs/phase6_feasibility.md)
