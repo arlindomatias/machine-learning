@@ -7,12 +7,15 @@ dataset: TCGA-BRCA
 title: "Breast invasive carcinoma: tumor vs. normal tissue"
 
 # Markdown for the report's data section.
-description: >
-  TCGA BRCA level-3 data from the Broad GDAC Firehose: RSEM-normalized RNA-seq gene expression and
-  somatic copy-number segments from Affymetrix SNP 6.0 arrays. The class comes from the sample-type code
-  of the TCGA barcode: codes below 10 are **Tumor** (01 primary, 06 metastatic), codes 10 and above are
-  **Normal** (11 solid tissue normal). A group is a TCGA participant (patient), so a patient's tumor and
-  normal samples always stay together.
+description: |
+  The data are TCGA BRCA level-3 files from the Broad GDAC Firehose.
+
+  * Expression: RSEM-normalized RNA-seq gene values.
+  * Copy number: somatic segments from Affymetrix SNP 6.0 arrays.
+  * The class comes from the sample-type code of the TCGA barcode.
+  * **Tumor**: codes below 10. 01 is primary and 06 is metastatic.
+  * **Normal**: codes 10 and above. 11 is solid tissue normal.
+  * A group is a TCGA participant. The tumor and normal samples of a patient stay together.
 
 # Names used in the report and plots: the grouping unit (samples.csv `group`) and a feature.
 group_name: patient

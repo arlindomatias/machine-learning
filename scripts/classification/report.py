@@ -97,6 +97,16 @@ if enabled("enrichment"):
     kpis.append((f"{len(reactome):,}", f"Reactome pathways (padj < {MODULES['enrichment']['padj_cutoff']})"))
 r.kpis(kpis)
 
+# ---- Summary --------------------------------------------------------------------------
+n_wrong_all = int((errors["n_models_wrong"] == len(models)).sum()) if len(errors) else 0
+r.h2("Summary")
+r.md(f"""
+* **{best['model']}** has the best test-set balanced accuracy: {best['balanced_accuracy']:.3f}. Its AUC is {best['auc']:.3f}.
+* {int((pairwise["mcnemar_p_holm"] < 0.05).sum())} of {len(pairwise)} model pairs differ by McNemar after Holm adjustment.
+  {int((pairwise["delong_p_holm"] < 0.05).sum())} differ by DeLong.
+* {n_wrong_all} of the {len(errors)} misclassified test samples are missed by every model.
+""")
+
 # ---- Data -----------------------------------------------------------------------------
 r.h2("Data and design")
 icfg = cfg["input"]
@@ -104,22 +114,28 @@ big, small = (POS, NEG) if n_class.get(POS, 0) >= n_class.get(NEG, 0) else (NEG,
 ratio = n_class.get(big, 0) / max(n_class.get(small, 1), 1)
 r.md(cfg.get("description", ""))
 r.md(f"""
-**Input**: format `{icfg['format']}`, transform `{icfg.get('transform', 'none')}`; {len(samples):,} samples ×
-{len(features):,} {FEAT}s after the prepare step, in {samples['group'].nunique():,} {GROUP}s.
-The classes are {"imbalanced" if ratio >= 1.5 else "roughly balanced"} (about {ratio:.1f} {big} per {small}),
-so models are compared on sensitivity, specificity, balanced accuracy, MCC and AUC, not accuracy alone.
+| Input | Value |
+|---|---|
+| Format | `{icfg['format']}` |
+| Transform | `{icfg.get('transform', 'none')}` |
+| Samples | {len(samples):,} |
+| {FEAT.capitalize()}s after the prepare step | {len(features):,} |
+| {GROUP.capitalize()}s | {samples['group'].nunique():,} |
+
+The classes are {"imbalanced" if ratio >= 1.5 else "roughly balanced"}, with about {ratio:.1f} {big} per {small}.
+Accuracy alone would mislead. Models are compared on sensitivity, specificity, balanced accuracy, MCC and AUC.
 """)
 by = [c for c in cfg.get("report", {}).get("sample_columns", []) if c in samples.columns] + ["class"]
 r.table(samples.groupby(by).size().reset_index(name="samples"), f"Samples by {', '.join(by)}.")
 steps = [
-    f"**prepare**: reads the raw input with `inputs/{icfg['format']}.R` and writes the expression matrix, sample table and {FEAT} table.",
-    f"**split**: {GROUP}-level, stratified train/test split; {FEAT}s ranked by BSS/WSS on the training set only.",
-    "**feature_selection**: descriptive BSS/WSS ranking on the full cohort and heatmap.",
-    f"**classify / classify_with_genes**: one job per model in `config.yaml`, with the method's code in `models/<method>.R`; outputs are named after the model id. Methods with per-{FEAT} weights also write a {FEAT} table.",
-    f"**compare_models**: metrics with {GROUP} bootstrap intervals, pairwise McNemar and DeLong tests, ROC and calibration curves, and misclassified samples.",
+    f"**prepare**: reads the raw input with `inputs/{icfg['format']}.R`. It writes the expression matrix, sample table and {FEAT} table.",
+    f"**split**: {GROUP}-level, stratified train/test split. {FEAT.capitalize()}s are ranked by BSS/WSS on the training set only.",
+    "**feature_selection**: descriptive BSS/WSS ranking on the full cohort, and heatmap.",
+    f"**classify / classify_with_genes**: one job per model in `config.yaml`. The code of each method is in `models/<method>.R`. Outputs are named after the model id. Methods with per-{FEAT} weights also write a {FEAT} table.",
+    f"**compare_models**: metrics with {GROUP} bootstrap intervals, and pairwise McNemar and DeLong tests. It also plots ROC and calibration curves and lists misclassified samples.",
 ]
 if enabled("clustering"):
-    steps.append(f"**clustering**: one job per method ({', '.join(MODULES['clustering']['methods'])}) on the top full-cohort {FEAT}s.")
+    steps.append(f"**clustering**: one job per method, on the top full-cohort {FEAT}s. Methods: {', '.join(MODULES['clustering']['methods'])}.")
 if enabled("enrichment"):
     steps.append(f"**enrichment**: Reactome over-representation of the top {FEAT}s.")
 if enabled("copy_number"):
@@ -130,16 +146,18 @@ r.md("**Pipeline**\n\n" + "\n".join(f"{i}. {t}" for i, t in enumerate(steps, 1))
 r.h2("Feature selection")
 up = int((top["log2_fold_change"] > 0).sum()) if len(top) else 0
 r.md(f"""
-{FEAT.capitalize()}s are ranked by the ratio of between-group to within-group sum of squares (BSS/WSS; Dudoit et al.,
-2002). Of the top {n_top} {FEAT}s on the full cohort, **{up}** are higher and **{n_top - up}** lower in
-{POS} samples. This ranking is descriptive (heatmap, clustering, enrichment); the classifiers use a
-ranking computed on the training set only.
+**{up}** of the top {n_top} {FEAT}s are higher in {POS} samples. **{n_top - up}** are lower.
+
+* The ranking uses BSS/WSS, the ratio of between-group to within-group sum of squares.
+  The method is from Dudoit et al., 2002.
+* This full-cohort ranking is descriptive. It feeds the heatmap, clustering and enrichment.
+* The classifiers use a ranking computed on the training set only.
 """)
 r.figure(f"{P}/feature_selection/heatmap_top_genes.png",
-         f"Top {n_top} {FEAT}s, every {small} sample plus an equal number of random {big} samples "
-         "(row z-scores clipped to ±3).")
+         f"Top {n_top} {FEAT}s. Columns: every {small} sample plus an equal number of random {big} samples. "
+         "Values: row z-scores clipped to ±3.")
 cols = ["rank", "symbol", "bss_wss", "log2_fold_change"]
-r.table(top[cols], f"Top {n_top} {FEAT}s on the full cohort (positive log2FC = higher in {POS}).",
+r.table(top[cols], f"Top {n_top} {FEAT}s on the full cohort. Positive log2FC = higher in {POS}.",
         max_rows=25, collapsed=True)
 
 # ---- Classification -----------------------------------------------------------------------
@@ -149,15 +167,17 @@ if "set" in samples.columns:
     split_text = "The train/test split was predefined in the sample table."
 else:
     split_text = (f"{GROUP.capitalize()}s were split {1 - cfg['split']['test_fraction']:.0%}/"
-                  f"{cfg['split']['test_fraction']:.0%} into training and test sets, stratified by whether they "
-                  f"contain a {NEG} sample.")
+                  f"{cfg['split']['test_fraction']:.0%} into training and test sets, "
+                  f"stratified by the presence of a {NEG} sample.")
 r.md(f"""
-{split_text} All samples of a {GROUP} fall on the same side. {FEAT.capitalize()} selection and standardization
-were fit on the training set.
+{split_text}
+
+* All samples of a {GROUP} fall on the same side.
+* {FEAT.capitalize()} selection and standardization were fit on the training set.
 """)
 r.table(sets, "Samples per set.")
 r.table(pd.DataFrame([{"model": m, "description": describe_model(c)} for m, c in models.items()]),
-        "Models (`models:` in config.yaml).")
+        "Models. Source: `models:` in config.yaml.")
 ev = cfg["evaluation"]
 level = f"{ev['ci_level']:.0%}"
 
@@ -171,19 +191,25 @@ r.h3("Performance")
 r.md(f"""
 All metrics are on the test set, with **{POS}** as the positive class.
 
-- **Sensitivity / specificity**: share of {POS} / {NEG} samples called correctly. **Balanced accuracy** is their mean.
-- **PPV / NPV**: share of {POS} / {NEG} calls that are correct. With few {NEG} samples, NPV is the more fragile of the two.
-- **MCC** (Matthews correlation): uses all four cells of the confusion matrix. It is 1 for a perfect classifier and 0 at chance, and it is not inflated by the class imbalance.
-- **ROC AUC**: ranking quality of the scores. **PR AUC ({NEG})** is the area under the precision-recall curve with {NEG}, the rare class, as the class of interest (chance level = its share of the test set, {(split.query("set == 'test'")["class"] == NEG).mean():.3f}).
-- **Brier score / log loss**: quality of the probabilities themselves (lower is better). Log loss clips probabilities to [{ev['log_loss_eps']}, {1 - ev['log_loss_eps']}].
+| Metric | Meaning |
+|---|---|
+| Sensitivity | Share of {POS} samples called correctly |
+| Specificity | Share of {NEG} samples called correctly |
+| Balanced accuracy | Mean of sensitivity and specificity |
+| PPV | Share of {POS} calls that are correct |
+| NPV | Share of {NEG} calls that are correct. It is the more fragile one when {NEG} samples are few |
+| MCC | Matthews correlation, from all four cells of the confusion matrix. 1 is perfect, 0 is chance. Class imbalance does not inflate it |
+| ROC AUC | Ranking quality of the scores |
+| PR AUC, {NEG} | Area under the precision-recall curve for {NEG}, the rare class. Chance is its share of the test set, {(split.query("set == 'test'")["class"] == NEG).mean():.3f} |
+| Brier score, log loss | Quality of the probabilities. Lower is better. Log loss clips them to [{ev['log_loss_eps']}, {1 - ev['log_loss_eps']}] |
 
-Intervals are {level} percentile intervals from {ev['bootstrap']:,} bootstrap resamples of test-set **{GROUP}s** (all samples of a
-{GROUP} stay together). Every model is evaluated on the same resamples. Sensitivity and specificity also have
-Wilson intervals in `model_comparison.tsv`.
+* Intervals are {level} percentile intervals from {ev['bootstrap']:,} bootstrap resamples of test-set **{GROUP}s**.
+* All samples of a {GROUP} stay together. Every model is evaluated on the same resamples.
+* Sensitivity and specificity also have Wilson intervals in `model_comparison.tsv`.
 """)
 cols = ["model", "n_features", "sensitivity", "specificity", "balanced_accuracy", "ppv", "npv", "mcc",
         "auc", "pr_auc_negative", "brier", "log_loss"]
-r.table(comparison[cols], f"Test-set performance ({POS} is the positive class).", digits=4)
+r.table(comparison[cols], f"Test-set performance. {POS} is the positive class.", digits=4)
 ci_metrics = {"balanced_accuracy": "balanced accuracy", "mcc": "MCC", "auc": "ROC AUC",
               "npv": "NPV", "brier": "Brier score"}
 r.table(pd.DataFrame([{"model": m, **{label: with_ci(m, k) for k, label in ci_metrics.items()}} for m in models]),
@@ -191,29 +217,33 @@ r.table(pd.DataFrame([{"model": m, **{label: with_ci(m, k) for k, label in ci_me
 r.figure(f"{P}/classification/model_comparison.png",
          f"Test-set metrics per model with {level} {GROUP} bootstrap intervals.")
 r.figure(f"{P}/classification/roc_curves.png",
-         "ROC curves on the test set (kNN scores are neighbour vote shares; k = 1 gives a single point).")
+         "ROC curves on the test set. kNN scores are neighbour vote shares, so k = 1 gives a single point.")
 
 r.h3("Pairwise comparisons")
 n_pairs = len(pairwise)
 sig_m = int((pairwise["mcnemar_p_holm"] < 0.05).sum())
 sig_d = int((pairwise["delong_p_holm"] < 0.05).sum())
 r.md(f"""
-Every pair of models is compared on the same test samples. The **exact McNemar test** asks whether one model's errors are
-systematically different from the other's, using only the samples where exactly one of the two is right. The
-**DeLong test** compares the two AUCs, accounting for their correlation. P-values are Holm-adjusted across the
-{n_pairs} pairs. **{sig_m}** pair(s) differ by McNemar and **{sig_d}** by DeLong after adjustment.
+After adjustment, **{sig_m}** of {n_pairs} pairs differ by McNemar and **{sig_d}** by DeLong.
+
+* **Exact McNemar test**: do the errors of two models differ systematically?
+  It uses only the samples where exactly one of the two is right.
+* **DeLong test**: do the two AUCs differ? It accounts for their correlation.
+* Every pair is compared on the same test samples. P-values are Holm-adjusted across the {n_pairs} pairs.
 """)
 top = pairwise.sort_values("mcnemar_p").head(15)[
     ["model_a", "model_b", "errors_a", "errors_b", "only_a_correct", "only_b_correct", "mcnemar_p",
      "mcnemar_p_holm", "auc_a", "auc_b", "delong_p", "delong_p_holm"]]
-r.table(top, "The 15 pairs with the smallest McNemar p-values (all pairs in `pairwise_tests.tsv`).",
+r.table(top, "The 15 pairs with the smallest McNemar p-values. All pairs are in `pairwise_tests.tsv`.",
         digits=4, collapsed=True)
 
 r.h3("Calibration")
 r.md(f"""
-For each bin of predicted P({POS}) ({ev['calibration_bins']} equal-width bins), the observed share of {POS} samples.
-A well-calibrated model lies on the diagonal. Most predictions fall in the two extreme bins, so the middle bins
-hold only a few samples (point size). kNN with k = 1 gives only 0 or 1.
+The plot shows the observed share of {POS} samples per bin of predicted P({POS}).
+There are {ev['calibration_bins']} equal-width bins. A well-calibrated model lies on the diagonal.
+
+* Most predictions fall in the two extreme bins. The middle bins hold few samples, as point size shows.
+* kNN with k = 1 gives only 0 or 1.
 """)
 r.figure(f"{P}/classification/calibration.png", "Calibration of the predicted probabilities on the test set.")
 
@@ -221,14 +251,16 @@ r.h3("Misclassified samples")
 if len(errors):
     always = errors[errors["n_models_wrong"] == len(models)]
     r.md(f"""
-**{len(errors)}** test sample(s) are misclassified by at least one model and **{len(always)}** by every model.
-Samples that every model gets wrong may have a questionable label or composition (for example a tumor sample
-with a high share of normal tissue) rather than reveal a weakness of any one model.
+* **{len(errors)}** test samples are misclassified by at least one model.
+* **{len(always)}** are misclassified by every model.
+
+**Inference:** samples missed by every model may have a questionable label or composition.
+One example is a tumor sample with much normal tissue. They need not show a weakness of any one model.
 """)
     r.table(errors[["sample_id", "actual", "n_models_wrong", "models_wrong", "mean_prob_positive"]],
             "Test samples misclassified by at least one model.", digits=3)
     r.figure(f"{P}/classification/misclassified_samples.png",
-             "Predictions of every model for the misclassified samples (red = wrong).")
+             "Predictions of every model for the misclassified samples. Red = wrong.")
 else:
     r.md("No test sample is misclassified by any model.")
 
@@ -239,15 +271,17 @@ for m, mcfg in models.items():
     fp = int(cm.query("actual == @NEG and predicted == @POS")["N"].sum())
     fn = int(cm.query("actual == @POS and predicted == @NEG")["N"].sum())
     r.md(f"""
-{describe_model(mcfg)}. Balanced accuracy **{with_ci(m, 'balanced_accuracy')}**, MCC **{with_ci(m, 'mcc')}**,
-AUC **{row['auc']:.3f}**, Brier score **{row['brier']:.4f}**;
-{fn} {POS} sample(s) called {NEG} and {fp} {NEG} sample(s) called {POS}.
+* Model: {describe_model(mcfg)}.
+* Balanced accuracy: **{with_ci(m, 'balanced_accuracy')}**.
+* MCC: **{with_ci(m, 'mcc')}**.
+* AUC: **{row['auc']:.3f}**. Brier score: **{row['brier']:.4f}**.
+* Errors: {fn} {POS} called {NEG}, and {fp} {NEG} called {POS}.
 """)
     r.figure(f"{P}/classification/{m}_confusion_matrix.png", f"Confusion matrix of `{m}` on the test set.",
              width="420px", code=[f"method_{mcfg['method']}", "confusion_matrix"])
     if m in gene_tables:
         gt = read_tsv(gene_tables[m])
-        r.md(f"**{len(gt)}** {FEAT}(s) with a non-zero weight.")
+        r.md(f"{FEAT.capitalize()}s with a non-zero weight: **{len(gt)}**.")
         r.figure(f"{P}/classification/{m}_genes.png", f"Top {FEAT}s of `{m}` by absolute weight.",
                  width="520px", code=["genes"])
         cols = [c for c in ["symbol", "weight", "direction"] if c in gt.columns]
@@ -257,9 +291,9 @@ AUC **{row['auc']:.3f}**, Brier score **{row['brier']:.4f}**;
 if enabled("clustering"):
     r.h2("Clustering")
     r.md(f"""
-    Unsupervised clustering with k = {MODULES['clustering']['k']} on the z-scored top {n_top} full-cohort {FEAT}s.
-    Agreement is the share of samples whose cluster matches their class under the best one-to-one mapping
-    of clusters to classes.
+    Clustering is unsupervised, with k = {MODULES['clustering']['k']}. Input: the z-scored top {n_top} full-cohort {FEAT}s.
+    Agreement is the share of samples whose cluster matches their class.
+    It uses the best one-to-one mapping of clusters to classes.
     """)
     for method in MODULES["clustering"]["methods"]:
         ct = read_tsv(contingency[method])
@@ -280,9 +314,11 @@ if enabled("clustering"):
 if enabled("enrichment"):
     r.h2("Reactome enrichment")
     r.md(f"""
-    Over-representation of the top {n_top} {FEAT}s in Reactome pathways (ReactomePA), with every measured {FEAT} with an Entrez id as the
-    universe and Benjamini–Hochberg adjustment. **{len(reactome)}** pathways have
-    adjusted p < {MODULES['enrichment']['padj_cutoff']}.
+    **{len(reactome)}** Reactome pathways have adjusted p < {MODULES['enrichment']['padj_cutoff']}.
+
+    * Test: over-representation of the top {n_top} {FEAT}s, with ReactomePA.
+    * Universe: every measured {FEAT} with an Entrez id.
+    * Adjustment: Benjamini-Hochberg.
     """)
     r.figure(f"{P}/enrichment/reactome_dotplot.png", "Top enriched Reactome pathways.")
     r.figure(f"{P}/enrichment/reactome_emapplot.png", "Enrichment map: pathways linked by shared genes.")
@@ -297,23 +333,32 @@ if enabled("copy_number"):
     fga = cn.groupby("class")["frac_genome_altered"].agg(["count", "median"]).reset_index()
     fga.columns = ["class", "samples", "median fraction of genome altered"]
     r.md(f"""
-    Somatic copy-number segments ({len(cn):,} samples, germline CNVs removed). The fraction of genome altered
-    is the share of the segmented genome with |log2 ratio| > {thr}. In the copy-number data, normals are mostly
-    matched blood samples (code 10).
+    * Data: somatic copy-number segments of {len(cn):,} samples, with germline CNVs removed.
+    * Fraction of genome altered: share of the segmented genome with |log2 ratio| > {thr}.
+    * Normals here are mostly matched blood samples, code 10.
     """)
     r.table(fga, "Copy-number alteration burden by class.")
     r.figure(f"{P}/copy_number/fraction_genome_altered.png", "Fraction of genome altered by tissue type.")
 
+# ---- Limitations ---------------------------------------------------------------------------------
+r.h2("Limitations")
+r.md(f"""
+* Results come from one cohort and one train/test split. There is no external validation set here.
+* The test set has few {NEG} samples. Specificity and NPV depend on few cases.
+* The heatmap, clustering and enrichment use the full cohort. They are descriptive.
+""" + ("* Normals differ between data types. The copy-number normals are mostly blood, not breast tissue.\n"
+       if enabled("copy_number") else ""))
+
 # ---- Appendix --------------------------------------------------------------------------------------
 outputs = [
-    ("data/samples.csv", "Sample table (sample_id, group, class and extra columns)"),
-    ("data/features.csv", f"{FEAT.capitalize()} table (feature_id, symbol, entrez)"),
+    ("data/samples.csv", "Sample table with sample_id, group, class and extra columns"),
+    ("data/features.csv", f"{FEAT.capitalize()} table with feature_id, symbol and entrez"),
     ("data/train_test_split.csv", "Train/test assignment of every sample"),
     ("results/feature_selection/top_genes_full_cohort.tsv", f"Top {FEAT}s on the full cohort"),
     ("results/classification/bss_wss_ranking_train.tsv", f"{FEAT.capitalize()} ranking on the training set"),
     ("results/classification/<model>_{predictions,metrics,confusion_matrix}.tsv", "Per-model test-set outputs"),
-    ("results/classification/<model>_genes.tsv", f"Per-{FEAT} weights (methods that have them)"),
-    ("results/classification/model_comparison.tsv", "Metrics of every model (with Wilson intervals)"),
+    ("results/classification/<model>_genes.tsv", f"Per-{FEAT} weights, for methods that have them"),
+    ("results/classification/model_comparison.tsv", "Metrics of every model, with Wilson intervals"),
     ("results/classification/bootstrap_ci.tsv", f"{GROUP.capitalize()} bootstrap intervals of every metric"),
     ("results/classification/pairwise_tests.tsv", "McNemar and DeLong tests for every pair of models"),
     ("results/classification/misclassified_samples.tsv", "Test samples misclassified by at least one model"),
@@ -321,7 +366,7 @@ outputs = [
       if enabled("clustering") else []),
     *([("results/enrichment/reactome.tsv", "Reactome enrichment")] if enabled("enrichment") else []),
     *([("results/copy_number/per_sample.tsv", "Per-sample copy-number summary")] if enabled("copy_number") else []),
-    ("data/models/<model>.rds", "Fitted model objects (not versioned)"),
+    ("data/models/<model>.rds", "Fitted model objects, not versioned"),
 ]
 r.appendix(outputs, env_files=list(inp.envs), config_files=list(inp.config), session_file=inp.session)
 r.write(out.html)
