@@ -455,10 +455,10 @@ def render(report, project, manifest, tables, hashes, session):
         - Kato et al. [PAMPA-BBB study](https://pmc.ncbi.nlm.nih.gov/articles/PMC10722238/) and [NCATS deposit](https://pubchem.ncbi.nlm.nih.gov/bioassay/1845228).
         - Mak et al. (2015). [Metrabase](https://doi.org/10.1186/s13321-015-0083-5).
 
-        `docs/decisions.md` records the binary freeze and three deferrals.
-        `docs/selection_audit.md`, `docs/validation.md` and `docs/nested_validation.md`
+        `reports/decisions.md` records the binary freeze and three deferrals.
+        `reports/selection_audit.md`, `reports/validation.md` and `reports/nested_validation.md`
         document cohort construction and development comparisons.
-        `docs/r47_trace.md`, `docs/pampa_overlap_gate.md` and `docs/abcb1_manual_methods.md`
+        `reports/r47_trace.md`, `reports/pampa_overlap_gate.md` and `reports/abcb1_manual_methods.md`
         preserve the supporting evidence and review limits.
     """)
     appendix(report, project, manifest, hashes, session, frozen)

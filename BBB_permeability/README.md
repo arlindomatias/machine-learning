@@ -158,11 +158,14 @@ Use the `genomic-variants` environment (Snakemake 9.24.0).
 ```sh
 conda activate genomic-variants
 cd BBB_permeability
-snakemake -n --use-conda --cores 1
-snakemake --use-conda --cores 1
+snakemake -n --use-conda --conda-frontend conda --cores 1
+snakemake --use-conda --conda-frontend conda --cores 1
 ```
 
-Start the local MLflow server first, following `docs/tracking.md`.
+`mamba` is not on PATH here, so `--conda-frontend conda` is required.
+On frozen inputs the dry run reports nothing to be done.
+
+Start the local MLflow server first, following `reports/tracking.md`.
 Git contains aggregate results and manifests, not raw responses, row-level exports or the local tracking database.
 Record-level tables `data/compounds.tsv` and `data/evidence.tsv` stay local pending redistribution review.
 
@@ -174,9 +177,12 @@ Do not refit `strict-svm-fs05-v1`.
 Render the self-contained progress report from accepted aggregates:
 
 ```sh
-snakemake reports/report.html --use-conda --cores 1
+snakemake reports/report.html --use-conda --conda-frontend conda --cores 1 \
+  --rerun-triggers mtime --allowed-rules report --forcerun report
 ```
 
+The `report` rule sits outside `rule all` because the `onstart` guard rejects any plan
+that combines it with another rule.
 This writes `reports/report.html`, `reports/report_inputs.tsv` and `reports/session_info.txt`.
 It opens offline.
 External links are citations only.
@@ -190,39 +196,39 @@ They work only when the server is running.
 Aggregate results and manifests are versioned under Git.
 Raw inputs, record-level exports and local tracking artifacts live under `$DATA/BBB_permeability/` and are not versioned.
 Public access does not establish reuse rights.
-Review `docs/source_audit.md` for release details, license scope and attribution.
+Review `reports/source_audit.md` for release details, license scope and attribution.
 NCATS PAMPA-BBB metadata rights remain unresolved; verify contributor terms before any local record audit.
 
 ## Documentation index
 
 Source and curation:
-- `docs/protocol.md`: phase 1 proposal and decision gates
-- `docs/source_audit.md`: source eligibility and release details
-- `docs/dataset_tracking.md`: MLflow dataset tracking
-- `docs/linkage.md`: B3DB-PubChem linkage and snapshot instructions
-- `docs/selection_audit.md`: cohort selection and retention rules
-- `docs/features.md`: feature sets and cohort membership
-- `docs/feature_tracking.md`: representation lineage
+- `reports/protocol.md`: phase 1 proposal and decision gates
+- `reports/source_audit.md`: source eligibility and release details
+- `reports/dataset_tracking.md`: MLflow dataset tracking
+- `reports/linkage.md`: B3DB-PubChem linkage and snapshot instructions
+- `reports/selection_audit.md`: cohort selection and retention rules
+- `reports/features.md`: feature sets and cohort membership
+- `reports/feature_tracking.md`: representation lineage
 
 Modeling:
-- `docs/validation.md`: split design and leakage control
-- `docs/nested_validation.md`: nested comparison protocol
-- `docs/calibration.md`: calibration diagnostics
-- `docs/expansion.md`: matched training expansion
-- `docs/applicability.md`: similarity, confidence and abstention
-- `docs/interpretation.md`: SHAP and permutation limits
-- `docs/decisions.md`: decision and session log
+- `reports/validation.md`: split design and leakage control
+- `reports/nested_validation.md`: nested comparison protocol
+- `reports/calibration.md`: calibration diagnostics
+- `reports/expansion.md`: matched training expansion
+- `reports/applicability.md`: similarity, confidence and abstention
+- `reports/interpretation.md`: SHAP and permutation limits
+- `reports/decisions.md`: decision and session log
 
 Phase 6 evidence:
-- `docs/phase6_feasibility.md`: logBB feasibility and deferral
-- `docs/r47_trace.md`: R47 supplement trace
-- `docs/transport_feasibility.md`: transport evidence questions
-- `docs/pampa_overlap_gate.md`: PAMPA identity and holdout gate
-- `docs/pampa_rights.md`: PAMPA access and attribution
-- `docs/passive_screen.md`: broader passive permeability screen
-- `docs/abcb1_feasibility.md`: ABCB1 feasibility and deferral
-- `docs/abcb1_provenance_search.md`: ABCB1 provenance search
-- `docs/abcb1_manual_methods.md`: ABCB1 manual methods review
+- `reports/phase6_feasibility.md`: logBB feasibility and deferral
+- `reports/r47_trace.md`: R47 supplement trace
+- `reports/transport_feasibility.md`: transport evidence questions
+- `reports/pampa_overlap_gate.md`: PAMPA identity and holdout gate
+- `reports/pampa_rights.md`: PAMPA access and attribution
+- `reports/passive_screen.md`: broader passive permeability screen
+- `reports/abcb1_feasibility.md`: ABCB1 feasibility and deferral
+- `reports/abcb1_provenance_search.md`: ABCB1 provenance search
+- `reports/abcb1_manual_methods.md`: ABCB1 manual methods review
 
 Results:
 - `results/model_comparison.tsv`: shortlist metrics
@@ -242,11 +248,8 @@ Citations:
 
 ## Suggested improvements
 
-- Add a standalone `report` rule to the Snakefile and keep it out of `rule all`.
 - Add a lightweight test that validates local README links and key numbers against frozen TSVs.
 - Include every configuration and lock used by results in the report manifest.
-- Fix local file permissions on TSV results (some are mode 600).
-- Add BBB_permeability to the root README project table.
 - Close Phase 6 with a formal decision record.
 - Define the Phase 7 protocol before opening the sealed holdout.
 - Decide whether specificity of 33.1% at 0.5 is acceptable.

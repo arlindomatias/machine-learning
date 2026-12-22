@@ -224,25 +224,25 @@ rule report:
         ],
         documentation=[
             "README.md",
-            "docs/source_audit.md",
-            "docs/decisions.md",
-            "docs/selection_audit.md",
-            "docs/features.md",
-            "docs/validation.md",
-            "docs/nested_validation.md",
-            "docs/calibration.md",
-            "docs/expansion.md",
-            "docs/applicability.md",
-            "docs/interpretation.md",
-            "docs/phase6_feasibility.md",
-            "docs/r47_trace.md",
-            "docs/transport_feasibility.md",
-            "docs/pampa_overlap_gate.md",
-            "docs/pampa_rights.md",
-            "docs/passive_screen.md",
-            "docs/abcb1_feasibility.md",
-            "docs/abcb1_provenance_search.md",
-            "docs/abcb1_manual_methods.md",
+            "reports/source_audit.md",
+            "reports/decisions.md",
+            "reports/selection_audit.md",
+            "reports/features.md",
+            "reports/validation.md",
+            "reports/nested_validation.md",
+            "reports/calibration.md",
+            "reports/expansion.md",
+            "reports/applicability.md",
+            "reports/interpretation.md",
+            "reports/phase6_feasibility.md",
+            "reports/r47_trace.md",
+            "reports/transport_feasibility.md",
+            "reports/pampa_overlap_gate.md",
+            "reports/pampa_rights.md",
+            "reports/passive_screen.md",
+            "reports/abcb1_feasibility.md",
+            "reports/abcb1_provenance_search.md",
+            "reports/abcb1_manual_methods.md",
         ],
         configuration=[
             "config/features.yaml",
@@ -263,8 +263,8 @@ rule report:
             "envs/bbb-comparison.linux-64.pin.txt",
             "envs/tracking.yaml",
             "envs/tracking.linux-64.pin.txt",
-            "envs/report.yaml",
-            "envs/report.linux-64.pin.txt",
+            "envs/bbb-report.yaml",
+            "envs/bbb-report.linux-64.pin.txt",
         ]
     output:
         html="reports/report.html",
@@ -273,7 +273,7 @@ rule report:
     log:
         "logs/report.render.log"
     conda:
-        "envs/report.yaml"
+        "envs/bbb-report.yaml"
     shell:
         "python {input.renderer} --project ."
 

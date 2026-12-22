@@ -49,7 +49,7 @@ Use English in files and Brazilian Portuguese when communicating with the user.
   `ses_d68397269ffeM16UW2O3RFchbk`, is reviewing access, rights, provenance
   and assay types only. Notes: `cache/abcb1-source-review/notes.md`.
   Notes delivered. Writer `opencode/deepseek-v4.1-flash-free#high`, session
-  `ses_d68367bfdffeuTre95knvI32AU`, is creating `docs/abcb1_feasibility.md`.
+  `ses_d68367bfdffeuTre95knvI32AU`, is creating `reports/abcb1_feasibility.md`.
   Independent reviewer `openai/gpt-6.2-sol#high`, session
   `ses_d68365e57ffeQkR25uc48yQPOg`, is checking source claims read-only.
   Independent source review completed: published counts, retirement and licensing
@@ -63,20 +63,20 @@ Use English in files and Brazilian Portuguese when communicating with the user.
   Resumed with 94% OpenAI five-hour quota on 2026-12-21.
   Git remains at `b16076b`; nine prior staged files remain preserved.
   The previous save checkpoint was staged, not committed or pushed.
-  Corrected both outstanding statements in `docs/abcb1_feasibility.md`.
+  Corrected both outstanding statements in `reports/abcb1_feasibility.md`.
   Accepted the documentary review and recorded acceptance in decisions.
   MLflow initially refused connections; restarted successfully, health returned OK.
   Historical PAMPA snapshot hashes verified: 3/3 passed.
   Staged and unstaged whitespace checks passed. Handoff quota: 89%.
   No agents launched. No new scientific runs or commits.
   User authorized bounded provenance search on 2026-12-21.
-  Scope recorded in `docs/decisions.md`: documentary discovery only.
+  Scope recorded in `reports/decisions.md`: documentary discovery only.
   Limit: ten sources and two archive services.
   No compound records, outcomes, downloads of database dumps or contacts.
   Data Scientist fallback: `openai/gpt-6.2-sol#medium`.
   DeepSeek offers low/high/max, so requested medium is unavailable.
   Quota before delegation: 85%. Independent review follows delivery.
-  Data Scientist delivered `docs/abcb1_provenance_search.md`.
+  Data Scientist delivered `reports/abcb1_provenance_search.md`.
   Session `ses_d6565b58fffeVpQ9hQc0fkugmm` is idle.
   Archived listings identify v1.0 and advertise v1.1.
   Manual indexed; body, edition and dump remain unverified.
@@ -92,9 +92,9 @@ Use English in files and Brazilian Portuguese when communicating with the user.
   Feasibility review now links the later v1.1 archival discovery.
   Whitespace check passed. Handoff quota: 67%. No active agents.
   User approved the manual and two-paper methods pass.
-  Scope recorded in `docs/decisions.md` on 2026-12-21.
+  Scope recorded in `reports/decisions.md` on 2026-12-21.
   Data Scientist resumes with `openai/gpt-6.2-sol#medium`.
-  Data Scientist delivered `docs/abcb1_manual_methods.md`.
+  Data Scientist delivered `reports/abcb1_manual_methods.md`.
   Session `ses_d6565b58fffeVpQ9hQc0fkugmm` is idle.
   Manual v2015.02 documents the Metrabase 1.0 schema.
   Both primary methods remain inaccessible through tested routes.
@@ -105,7 +105,7 @@ Use English in files and Brazilian Portuguese when communicating with the user.
   Added missing `published_label` limitation for externally linked records.
   Historical error-response hashes were not independently reproduced.
   Orchestrator accepted and closed the three-work documentary pass.
-  Updated `docs/abcb1_manual_methods.md` and `docs/decisions.md`.
+  Updated `reports/abcb1_manual_methods.md` and `reports/decisions.md`.
   Whitespace check passed. Handoff quota: 46%. No active agents.
   User approved deferring ABCB1 modelling on 2026-12-21.
   Decision recorded in decisions, README and manual review.
@@ -143,7 +143,7 @@ Use English in files and Brazilian Portuguese when communicating with the user.
   mechanism taxonomy, evidence thresholds and final evaluation protocol.
   Proposed methods below are not approved decisions.
 - **Evidence:** `mlops-tracking-smoke` run `d11bc72af3f84a258144221aaf28b2a6`
-  at `http://127.0.0.1:5000`, recovery commands in `docs/tracking.md`.
+  at `http://127.0.0.1:5000`, recovery commands in `reports/tracking.md`.
   Audit v2 `8ed7a28ea80a47f7b731461074023daa` supersedes v1
   `4a4411081a304fda8c1fb100046a82c3` in `bbb-permeability-source-audit`.
   Initial dataset run `49b2f8f368884f66b18996cc42568501`; offline replay
@@ -213,8 +213,7 @@ Create additional paths as needed.
 | `BBB_permeability/results/` | Final CSV/TSV tables only, including QC |
 | `BBB_permeability/plots/` | PNG, PDF and SVG figures |
 | `BBB_permeability/envs/` | Named, pinned Conda YAML files and matching `.linux-64.pin.txt` locks |
-| `BBB_permeability/reports/` | Self-contained `report.html`, software/session information |
-| `BBB_permeability/docs/` | Protocols, decisions, data contracts and review records |
+| `BBB_permeability/reports/` | Self-contained `report.html`, software/session information, protocols, decisions, data contracts and review records |
 | `BBB_permeability/cache/`, `logs/` | Download caches and per-rule logs |
 | `BBB_permeability/config.yaml`, `Snakefile` | Dataset-specific settings and one project workflow |
 | `scripts/<role>/` | Repository-level, dataset-agnostic scripts called via `../scripts/<role>/` |
@@ -273,14 +272,14 @@ Each phase names its owner, learning goal, outputs and acceptance checks.
 Set up a pinned environment, local MLflow Tracking Server with SQLite backend
 and persistent artifacts. Learn how Experiments group Runs using a smoke run
 separate from scientific experiments. Deliver environment locks and
-`docs/tracking.md`. Verify client/UI agreement and retrieve the same run and
+`reports/tracking.md`. Verify client/UI agreement and retrieve the same run and
 artifact after server restart.
 
 ### 1 — Feasibility and protocol · Data Scientist · Medium
 
 Audit every candidate and the reference article. Use Tags for source/version
-filtering and Artifacts for permitted audit snapshots. Deliver `docs/source_audit.md`
-and `docs/protocol.md`. Verify every source has an eligibility decision or a
+filtering and Artifacts for permitted audit snapshots. Deliver `reports/source_audit.md`
+and `reports/protocol.md`. Verify every source has an eligibility decision or a
 documented blocker. Obtain approval for the initial endpoints and curation rules
 before using data. Confirm the audit is retrievable by tag and run ID.
 
@@ -382,13 +381,13 @@ above after each session, including blockers and the next permitted action.
 |---|---|---|
 | 2026-12-18 | User specified `BBB_permeability/`, local memory, empty README until results, and the six-role model routing above. | Planning files created; implementation pending authorization. |
 | 2026-12-18 | User authorized phase 0. Orchestrator GPT-6.3 Astra confirmed Conda and DATA, added required empty directories and local state exclusions. | MLOps: `opencode/deepseek-v4.1-flash-free#high` (medium unavailable; low/high/max offered), session `ses_d758d7462ffethyl10BbrmhqJ0`. Independent review pending. |
-| 2026-12-18 | Phase 0 MLOps delivered `envs/tracking.yaml`, Linux lock, `docs/tracking.md` and `scripts/mlops/tracking_smoke.py`. No commit. | Reported 16/16 checks before and after restart, same artifact SHA-256 `d6cc52d8441b4f260b15f35792edde586554e341b277c05e40d0507624e9e83c`. Orchestrator verified health and rendered UI: Finished, correct ID, two parameters, synthetic score 1, four user tags. Reviewer `openai/gpt-6.2-sol#high`, session `ses_d757f5ccdffe4BHOwhGbVGEIOM`. |
+| 2026-12-18 | Phase 0 MLOps delivered `envs/tracking.yaml`, Linux lock, `reports/tracking.md` and `scripts/mlops/tracking_smoke.py`. No commit. | Reported 16/16 checks before and after restart, same artifact SHA-256 `d6cc52d8441b4f260b15f35792edde586554e341b277c05e40d0507624e9e83c`. Orchestrator verified health and rendered UI: Finished, correct ID, two parameters, synthetic score 1, four user tags. Reviewer `openai/gpt-6.2-sol#high`, session `ses_d757f5ccdffe4BHOwhGbVGEIOM`. |
 
 | 2026-12-18 | Phase 0 accepted by orchestrator after independent review. | Lock matches, SQLite quick check passed, live API and disk artifact agree. Nonblocking follow-ups: preserve separate verification reports, replace assertions for optimized Python and document transient optional Assistant HTTP 500 followed by 200. Phase 1 limited to evidence and proposals. |
 
 | 2026-12-18 | Phase 1 delegated to Data Scientist `openai/gpt-6.2-sol#high`, session `ses_d757e08ddffelgipfoOAjHfqPT`. | Source documentation, proposed protocol and MLflow audit record pending. No scientific decisions approved. |
 
-| 2026-12-18 | Phase 1 Data Scientist delivered `docs/source_audit.md` and `docs/protocol.md`; reported matching MLflow artifact hashes and successful tag queries. | Review delegated to `openai/gpt-6.2-sol#high`, session `ses_d75752542ffejvE3Va8d5OmWGX`. B3DB expansion counts unresolved; intact BBB_Martins cannot be assumed independent. No acquisition or commit. |
+| 2026-12-18 | Phase 1 Data Scientist delivered `reports/source_audit.md` and `reports/protocol.md`; reported matching MLflow artifact hashes and successful tag queries. | Review delegated to `openai/gpt-6.2-sol#high`, session `ses_d75752542ffejvE3Va8d5OmWGX`. B3DB expansion counts unresolved; intact BBB_Martins cannot be assumed independent. No acquisition or commit. |
 
 | 2026-12-18 | Independent reviewer verified original audit artifacts and traced the base B3DB classification blob to February 2021. The 2025 addition is separate. | Data Scientist asked to correct Figshare comparison, pin base TSV, specify evidence units, identity fields and C transfer-only proposal, and log a new revision. User approval pending. |
 
@@ -396,9 +395,9 @@ above after each session, including blockers and the next permitted action.
 
 | 2026-12-18 | User authorized proceeding after the five recommendations and feature discussion. Orchestrator accepts phase 1 and opens phase 2 under protocol v2. | Base B3DB TSV only, published benchmark labels A+B primary, C frozen transfer only, D audit only. PubChem identity fields only; quarantine ambiguous/unmatched/discordant identities. No intact BBB_Martins as independent test. Preserve provenance and avoid mixing endpoint definitions. Feature comparisons deferred to later phases. |
 
-| 2026-12-18 | Phase 2 scope recorded in `docs/decisions.md`. Data Scientist (`openai/gpt-6.2-sol#high`) owns acquisition and linkage workflow; MLOps (`opencode/deepseek-v4.1-flash-free#high`, no medium) prepares tracking script with synthetic fixtures in parallel. | Same specialist sessions as above. Integration, real dataset run, QC and independent review pending. |
+| 2026-12-18 | Phase 2 scope recorded in `reports/decisions.md`. Data Scientist (`openai/gpt-6.2-sol#high`) owns acquisition and linkage workflow; MLOps (`opencode/deepseek-v4.1-flash-free#high`, no medium) prepares tracking script with synthetic fixtures in parallel. | Same specialist sessions as above. Integration, real dataset run, QC and independent review pending. |
 
-| 2026-12-18 | MLOps delivered `scripts/mlops/track_datasets.py` and `docs/dataset_tracking.md`. Snakemake 9.24.0 `script:` test with isolated temporary loopback MLflow passed. | Synthetic run `71816a316edb4605a650e00e68206921`: 9/9 input hashes recovered after restart. Test server stopped. Not a live dataset run. Await acquisition handoff before integrating the tracking rule. |
+| 2026-12-18 | MLOps delivered `scripts/mlops/track_datasets.py` and `reports/dataset_tracking.md`. Snakemake 9.24.0 `script:` test with isolated temporary loopback MLflow passed. | Synthetic run `71816a316edb4605a650e00e68206921`: 9/9 input hashes recovered after restart. Test server stopped. Not a live dataset run. Await acquisition handoff before integrating the tracking rule. |
 
 | 2026-12-18 | Data Scientist reconciled 7,807 benchmark rows. Orchestrator integrated Snakemake tracking and verified 14/14 live hashes via REST, final dry run clean. | Initial A+B: 1,842/3,416 positive rows and 450/1,263 negative rows matched. Reviewer `openai/gpt-6.2-sol#high`, session `ses_d75546e5bffeL8RT6dJHXPMUX4`, confirmed reconciliation but flagged differential retention, name/structure issue 3926, related B/C records 1280/6110 and cache replay risk. Data Scientist assigned offline replay fix. No commit or phase 3. |
 
@@ -414,13 +413,13 @@ above after each session, including blockers and the next permitted action.
 
 | 2026-12-18 | User approved proceeding with both cohorts, quarantine of 3926, related-form grouping and FS01/04/05/07. Orchestrator recorded scope and initial audit results in decisions and README. | Phase 3 delegated: Cheminformatics `openai/gpt-6.2-sol#high` session `ses_d746cac49ffe1pf7wyYsGs2PYA`; MLOps `opencode/deepseek-v4.1-flash-free#high` (medium unavailable) session `ses_d74601df9ffedxqgTNyPJkBSt1`. Integration pending. |
 
-| 2026-12-18 | MLOps delivered `scripts/mlops/track_features.py` and `docs/feature_tracking.md`, 9 synthetic inputs verified after restart. | Orchestrator added live upstream run validation and removed misleading synthetic experiment tag. Real workflow integration pending feature handoff. |
+| 2026-12-18 | MLOps delivered `scripts/mlops/track_features.py` and `reports/feature_tracking.md`, 9 synthetic inputs verified after restart. | Orchestrator added live upstream run validation and removed misleading synthetic experiment tag. Real workflow integration pending feature handoff. |
 
 | 2026-12-18 | Phase 3 generated 5,242 distinct structures (2,291 strict within 3,847 expanded plus 1,395 C). Tracking receipts under `logs/features/`. | Dataset run `1682decc29aa4b91a43ecc95cd0e91d8`; experiment 4 FS01 `1af33a2626b841138812c30f89924ac1`, FS04 `fa2aa207b5b24ee58d0d5dd26bfb6e24`, FS05 `e11e4712fe8c489896a20cb01f716639`, FS07 `d8707a805ca04c81a115ee4c49535ef8`. REST dimensions and hashes agree with QC; dry run clean. Reviewer `openai/gpt-6.2-sol#high` session `ses_d7455bcf8ffe1L85OCodQZsFpK` pending. No training. |
 
 | 2026-12-18 | Independent review and orchestrator accepted phase 3. | 137 incomplete tautomer groups; guard identical vectors across representations even when connectivity differs. Opposing labels must not be merged. C remains internal transfer only. Phase 4 pending human approval. |
 
-| 2026-12-18 | User authorized the phase 4 baseline comparison. Scope recorded in `docs/decisions.md`. | ML Scientist `openai/gpt-6.2-sol#high` session `ses_d744f42dcffep5miEtXI1xm6iX` preparing splits only. MLOps `opencode/deepseek-v4.1-flash-free#high` (medium unavailable), session `ses_d74601df9ffedxqgTNyPJkBSt1` preparing nested tracking on synthetic data. Review feasibility before fitting. |
+| 2026-12-18 | User authorized the phase 4 baseline comparison. Scope recorded in `reports/decisions.md`. | ML Scientist `openai/gpt-6.2-sol#high` session `ses_d744f42dcffep5miEtXI1xm6iX` preparing splits only. MLOps `opencode/deepseek-v4.1-flash-free#high` (medium unavailable), session `ses_d74601df9ffedxqgTNyPJkBSt1` preparing nested tracking on synthetic data. Review feasibility before fitting. |
 
 | 2026-12-18 | ML Scientist generated reproducible manifests: 1,832 development, 459 held out, no fits. | Pre-fit SHA-256 development `4c497cfd7210e9cc2d0bf7a73627ea883823bf4d7940309595f3818571d21b34`, holdout IDs `5d8e6f0bbef00a0a722ed5bba4343037931d88f82628694e6341d56414b500f3`. Reviewer `openai/gpt-6.2-sol#high` session `ses_d74498030ffeePliuqFpoGQkZP` checking split gate. |
 
@@ -446,7 +445,7 @@ above after each session, including blockers and the next permitted action.
 
 | 2026-12-19 | User approved nested comparison. ML Scientist `openai/gpt-6.2-sol#high` session `ses_d744f42dcffep5miEtXI1xm6iX` preparing grouped tuning and calibration. | Orchestrator added nested evaluation and comparison rules/scripts. Syntax checks passed; dry run awaits `config/nested.yaml`. Next: rerun dry-run, verify pilot and proceed with development only. No new model fits yet. |
 
-| 2026-12-19 | Verified RF/FS01 pilot `2569f790e1eb4c50ba3b7d1f4aa4621a` and 5 child searches. Remaining grid launched with four workers, restricted rules, log `logs/nested_grid.log`. | Shell `sh_28e2e06ef001Rwy7es7wSg0Mc2` still running at handoff; do not launch twice. Reviewer `openai/gpt-6.2-sol#high` session `ses_d71b6594cffeWnhiNciSK5flxv`. See `docs/nested_validation.md`. |
+| 2026-12-19 | Verified RF/FS01 pilot `2569f790e1eb4c50ba3b7d1f4aa4621a` and 5 child searches. Remaining grid launched with four workers, restricted rules, log `logs/nested_grid.log`. | Shell `sh_28e2e06ef001Rwy7es7wSg0Mc2` still running at handoff; do not launch twice. Reviewer `openai/gpt-6.2-sol#high` session `ses_d71b6594cffeWnhiNciSK5flxv`. See `reports/nested_validation.md`. |
 
 | 2026-12-19 | Reviewer confirmed grouped search/calibration isolation, flagged replay DAG and provenance checks. | Orchestrator added DAG guard and `verify_nested.py`; pilot verification passed. Existing grid was launched with upstream rules disabled; do not edit running fit code or duplicate work. |
 
@@ -470,7 +469,7 @@ above after each session, including blockers and the next permitted action.
 
 | 2026-12-19 | Reviewer confirmed removal of all 107 bridge additions prevents cross-partition paths. | Orchestrator prepared matched workflow and comparison code. Audit target dry run clean. Full dry run and fitting await ML Scientist handoff. |
 
-| 2026-12-19 | Logistic pilot `d0d32a6724b54af6bc050c443ed2aa34` and remaining matched grid completed. Comparison `483d33a62040459a89695583d52446f2`: only logistic had lower observed Brier; all four intervals include zero. | Verified 4 parents, 20 children, 3 aggregate artifacts byte-for-byte, both split hashes and clean dry run. Updated README and `docs/expansion.md`. Independent post-fit review requested from `ses_d70c55e46ffeLWKHkcwSjxiWRZ`. No test evaluation. |
+| 2026-12-19 | Logistic pilot `d0d32a6724b54af6bc050c443ed2aa34` and remaining matched grid completed. Comparison `483d33a62040459a89695583d52446f2`: only logistic had lower observed Brier; all four intervals include zero. | Verified 4 parents, 20 children, 3 aggregate artifacts byte-for-byte, both split hashes and clean dry run. Updated README and `reports/expansion.md`. Independent post-fit review requested from `ses_d70c55e46ffeLWKHkcwSjxiWRZ`. No test evaluation. |
 
 | 2026-12-19 | Independent reviewer reproduced all 24 metrics rows and four intervals from eight OOF files. Orchestrator accepted the exploratory sensitivity comparison. | Outer validation identical; 53–61% of strict training rows changed inner folds after alignment. Documented retuning caveat. No active agents, no final selection. Changes since `d961cc5` uncommitted. |
 
@@ -480,7 +479,7 @@ above after each session, including blockers and the next permitted action.
 
 | 2026-12-19 | Applicability run `ab326eee78c64434ab5f33a01b86c457` finished. Verified all three artifacts, source links and clean dry run. Median nearest training Tanimoto 0.419. | SVM confidence ≥0.80 retained 1,453 structures, only 215/359 negatives. Reviewer `openai/gpt-6.2-sol#high` session `ses_d707252a6ffevoJfNtZgJrtXuV` pending. Changes since `df4007e` uncommitted. |
 
-| 2026-12-19 | Independent review reproduced 96 coverage rows and 24 band rows using 1,342,488 cross-fold pairs; round-trip precision did not affect classifications or inclusion. Orchestrator accepted descriptive diagnostics. | Corrected terminology in `docs/applicability.md`. No active agents. No operational threshold approved. Changes since `df4007e` uncommitted. |
+| 2026-12-19 | Independent review reproduced 96 coverage rows and 24 band rows using 1,342,488 cross-fold pairs; round-trip precision did not affect classifications or inclusion. Orchestrator accepted descriptive diagnostics. | Corrected terminology in `reports/applicability.md`. No active agents. No operational threshold approved. Changes since `df4007e` uncommitted. |
 
 | 2026-12-19 | User authorized proceeding with the joint abstention investigation. ML Scientist `openai/gpt-6.2-sol#high` session `ses_d706da2e0ffeQP4oTzfj2i4pN8` assigned evaluation helper. | Orchestrator prepared grid, workflow, MLflow checks and documentation. Applicability target dry run clean. Execution and independent review pending. |
 
@@ -504,7 +503,7 @@ above after each session, including blockers and the next permitted action.
 
 | 2026-12-20 | Reviewer reproduced all 192 profiles and checked centered logits within 8e-12. Absolute fold bases not independently reproduced. Accepted linear SHAP and error profiles. | Cheminformatics Scientist `openai/gpt-6.2-sol#high` session `ses_d6d23f8bcffeo2zu0LraCx9l0L` assigned Morgan mapping. Orchestrator prepared workflow and tracking. Existing interpretation dry run clean. |
 
-| 2026-12-20 | Morgan mapping `9beb58fe17aa489bab2d5f15ac131ea7`: 2,038 active bits, 1,994 with multiple sparse identifiers, 214 with within-structure collisions. All 12 leading bits shared. Verified artifacts and clean dry run. | Reviewer `openai/gpt-6.2-sol#high` session `ses_d6d1e9cbfffeLIV53a1aqK2mLM` pending. Methods and interpretation in `docs/interpretation.md`. |
+| 2026-12-20 | Morgan mapping `9beb58fe17aa489bab2d5f15ac131ea7`: 2,038 active bits, 1,994 with multiple sparse identifiers, 214 with within-structure collisions. All 12 leading bits shared. Verified artifacts and clean dry run. | Reviewer `openai/gpt-6.2-sol#high` session `ses_d6d1e9cbfffeLIV53a1aqK2mLM` pending. Methods and interpretation in `reports/interpretation.md`. |
 
 | 2026-12-20 | Independent reviewer reproduced all 2,048 bit rows, 80 examples and plot values. Accepted the descriptive mapping. | Explicit numeric tie-break in tracking; restricted replay `c33503210acf464ab291cb0ca97a2b0d` reproduced both tables and PNG byte-for-byte. Clean dry run. No active agents. Changes since `45c6bb5` uncommitted. |
 
@@ -528,7 +527,7 @@ above after each session, including blockers and the next permitted action.
 
 | 2026-12-20 | Reviewer approved freeze after checking hashes, fit records and policy. Orchestrator accepted phase 5. Reviewer did not deserialize or refit. | At 15% quota boundary paused before phase 6 delegation. Authorized next step: transport and logBB evidence feasibility only, no new endpoint rules or model training. |
 
-| 2026-12-20 | User resumed phase 6 at 99% quota. Confirmed `f50d008`, MLflow and frozen estimator hash. Data Scientist `openai/gpt-6.2-sol#high` session `ses_d6c113dbaffe5PhaDFIFcbNR9o` assessed source metadata only. | `docs/phase6_feasibility.md` proposes a logBB pilot. No new dataset ingested. Regression file and primary evidence require approval. |
+| 2026-12-20 | User resumed phase 6 at 99% quota. Confirmed `f50d008`, MLflow and frozen estimator hash. Data Scientist `openai/gpt-6.2-sol#high` session `ses_d6c113dbaffe5PhaDFIFcbNR9o` assessed source metadata only. | `reports/phase6_feasibility.md` proposes a logBB pilot. No new dataset ingested. Regression file and primary evidence require approval. |
 
 | 2026-12-20 | Orchestrator ran `evidence_inventory` (`2781046f00b74692af5549e1456bab49`), 484 numeric aggregates across 318 components, no individual assay metadata. Source hashes, artifact and no-op dry run verified. | Independent inventory review `openai/gpt-6.2-sol#high` session `ses_d6c0ee790ffeMCieCSBrL6O31r` pending. |
 
@@ -586,11 +585,13 @@ above after each session, including blockers and the next permitted action.
 
 | 2026-12-21 | Accepted bounded ABCB1 documentary search after independent medium-effort review. | Archived v1.0/v1.1 listings and manual metadata confirmed. Corrected species semantics and source counting. Arquivo.pt checks not independently reproduced. Incidental HTML results/examples excluded from conclusions. Updated search report, feasibility note and decisions. Whitespace check passed; quota 67%. No active agents. Proposed manual and two-paper methods pass awaits approval. |
 
-| 2026-12-21 | User approved manual and two-paper methods inspection. | Data Scientist resumed in `ses_d6565b58fffeVpQ9hQc0fkugmm`, `openai/gpt-6.2-sol#medium`. Three documentary works only. Section filtering precedes display; no compound records or outcomes authorized. Output `docs/abcb1_manual_methods.md` and independent review pending. Quota 63%. |
+| 2026-12-21 | User approved manual and two-paper methods inspection. | Data Scientist resumed in `ses_d6565b58fffeVpQ9hQc0fkugmm`, `openai/gpt-6.2-sol#medium`. Three documentary works only. Section filtering precedes display; no compound records or outcomes authorized. Output `reports/abcb1_manual_methods.md` and independent review pending. Quota 63%. |
 
 | 2026-12-21 | Accepted and closed the manual and methods pass. | Independent medium-effort reviewer reproduced manual hashes and schema evidence. Added the `published_label` missingness caveat. Primary methods and import mapping remain unverified. No new scientific runs. Whitespace check passed; quota 46%. No active agents. ABCB1 target deferral awaits user approval. |
 
-| 2026-12-21 | User approved ABCB1 modelling deferral. | Recorded decision in `docs/decisions.md`, README and manual review. Missing primary-method verification and import crosswalk remain the rationale. Existing documentary evidence preserved. No new model or labels. Next phase 6 scope awaits user decision. |
+| 2026-12-21 | User approved ABCB1 modelling deferral. | Recorded decision in `reports/decisions.md`, README and manual review. Missing primary-method verification and import crosswalk remain the rationale. Existing documentary evidence preserved. No new model or labels. Next phase 6 scope awaits user decision. |
+
+| 2026-12-22 | Repository standardization of this project, structure only. No analysis rerun. | Moved the 25 `docs/*.md` to `reports/`; renamed `envs/report.yaml` and its lock to `envs/bbb-report.yaml`; edited paths in README, `Snakefile`, `config/report.yaml`, `CLAUDE.md`, `scripts/reporting/bbb_report.py` and `reports/source_audit.md`. Built `reports/report.html` (2.1 MB) from accepted aggregates with `rebuild_reports.sh`; `report_inputs.tsv` and `session_info.txt` alongside. Checks: 591 files byte-identical, 0 missing, 0 broken links among 101, `snakemake -n` reports nothing to be done, `check_structure.py` finds nothing in this project. One approved data edit: the `locator` cell of row 49 in `data/transport_screen.tsv` now points to `reports/source_audit.md`. Backup `~/backup-standardize-2026-12-22/`. Scientific state unchanged: holdout sealed, `strict-svm-fs05-v1` not refitted, phase 6 open, phase 7 unauthorized. |
 
 For each subsequent entry record date, phase, agent/model/effort, work completed,
 files and commit IDs, dataset/run/model IDs, checks and outcomes, review findings,
