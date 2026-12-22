@@ -11,6 +11,17 @@ Checked with `/repo-standardize` on 2026-12-18 (backup: `~/backup-standardize-20
 
 Standardized `BBB_permeability` on 2026-12-22 (backup: `~/backup-standardize-2026-12-22/`, with `before.json`, a git bundle of all branches and an archive of the files outside git including every `.snakemake/metadata`). It now passes `check_structure.py` with no findings.
 
+Pushed to `origin/main` as `cc055ca` on 2026-12-22. The Pages build finished and all three addresses answer:
+
+| Address | Status |
+|---|---|
+| `.../BBB_permeability/reports/report.html` | 200, `text/html`, 2.1 MB, new |
+| `.../BBB_permeability/reports/<document>.md` | 200, `text/markdown`, raw text, not rendered |
+| `.../brca_tumor_normal_classification/reports/report.html` | 200, unchanged |
+
+No published address stopped working: nothing of `BBB_permeability` had been published before.
+The 25 documents are served as raw markdown because `.nojekyll` disables rendering.
+
 ### Decisions, 2026-12-22
 
 - `BBB_permeability/docs/` moved to `reports/`. The 25 protocol, decision and review documents now sit next to `report.html` and are served by GitHub Pages. Both folders are one level deep, so the relative links inside the documents stayed valid.
