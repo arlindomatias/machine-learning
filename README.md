@@ -5,6 +5,7 @@ Snakemake + R workflows applying machine learning to public cancer genomics data
 | Project | Dataset | Role |
 |---|---|---|
 | [`brca_tumor_normal_classification/`](brca_tumor_normal_classification) | TCGA-BRCA | Tumor vs. normal classification from RNA-seq (12 models: kNN, random forest, LASSO/elastic net, SVM, nearest shrunken centroids, xgboost, DLDA), clustering, Reactome enrichment, copy number ([report](https://arlindomatias.github.io/machine-learning/brca_tumor_normal_classification/reports/report.html)) |
+| [`BBB_permeability/`](BBB_permeability) | B3DB | BBB+ versus BBB− benchmark from structure; frozen SVM/FS05, Phase 6 evidence reviews ([report](BBB_permeability/README.md)) |
 
 ## Layout
 
