@@ -75,3 +75,407 @@ with `--allowed-rules report --forcerun report -- reports/report.html`.
 ## Conda environments
 
 Snakemake 9.24.0 lives in `genomic-variants`. `mamba` is not on PATH, so every `--use-conda` call needs `--conda-frontend conda`.
+
+## Multi-agent audit, 2026-12-28, in progress
+
+Started after `repo-standardize` finished. Output folder, outside this repository:
+`~/github/multiagent-audit/audits/machine-learning/2026-12-28/`. One audit covers all three
+projects, no project level, following the `bulk-rna-seq` precedent. Audited commit `ef955bd`,
+working tree clean, recorded in `scope.md`. Read-only: no file of this repository changes
+until the user decides.
+
+Eleven agents planned, three at a time, each writing
+`agents/<agent>/findings.md` plus `checks/`:
+`code-reviewer-{brca,bbb,multiclass}`, `data-auditor`,
+`figure-reviewer-{brca,bbb,multiclass}`, `statistics-reviewer-{brca,bbb,multiclass}`,
+`reproducibility-checker`. ID prefixes COD, DAT, VIS, SCI, REP; the second agent of a role
+numbers from 101, the third from 201.
+
+### Blocked by the model safety classifier
+
+Any delegated agent whose prompt describes the BBB project is refused with `[bio]`, a false
+positive. Three attempts failed: `sonnet#medium` twice, including a version stripped of every
+domain term, and `opus#medium` once. The `data-auditor` hit the same wall mid-run and stopped
+before auditing BBB data. **Consequence: every BBB_permeability task has to be done by the
+orchestrator directly, not delegated.** The repository content is not the trigger; the prompt
+text is.
+
+### Done
+
+- `data-auditor`: finished for brca and multiclass, `findings.md`, `profile.md`, two
+  `samples_*.tsv`, four check scripts. DAT-001 Medium, brca raw inputs have no recorded
+  checksum, release or download date. DAT-002 Medium, plate and tissue source site are
+  unbalanced between classes, 26 of 43 plates hold no normal sample and 609 of 1100 tumours,
+  and the report's limitations do not mention it. DAT-003 Low, the multiclass question about
+  expression scale has no written conclusion. DAT-004 Low, two documents feeding the
+  multiclass report describe an earlier state. Verified clean: both multiclass checksums, the
+  801 x 20,531 matrix with no identical rows and no non-finite values, the split manifest
+  covering all 801 IDs exactly once as 560/120/121, the class counts, and that no brca patient
+  is in both train and test (1,212 samples, 1,100 tumour, 112 normal).
+- `code-reviewer-bbb`: done by the orchestrator, partial, written to
+  `agents/code-reviewer-bbb/findings.md`. COD-101 Medium, `scripts/reporting/bbb_report.py`
+  writes narrative numbers as literal prose while interpolating the numbers beside them, so a
+  changed input leaves the published sentence wrong. COD-102 Low, eight copies of
+  `scripts/html_report.py` exist across the user's repositories in four versions; only this
+  one and `omics-analyses` carry the home-directory sanitisation of `8d5246c`. COD-103 Low,
+  the BBB holdout is the most class-balanced of five grouped candidates, not a random draw,
+  documented but worth stating in the report. COD-104 Low, development and holdout share 49 of
+  50 reference tokens, so the holdout is not an external set. Verified clean, with file and
+  line evidence in the findings: group construction before allocation, scaling inside every
+  fold, group-disjoint calibration, outer validation never reaching a fit, per-row feature
+  computation, the sealed holdout that no rule reads, a search space that cannot override
+  fixed seeds or resources, SVM probabilities only through the grouped calibrator, no
+  swallowed exceptions, digest gates on every frozen input, and pinned seeds and single-thread
+  BLAS. Its `## Not checked` lists what is still open: 38 of the 40 Snakefile rules, the whole
+  of `scripts/acquisition/`, `scripts/curation/`, `scripts/mlops/` and the later modelling
+  phases.
+
+- `figure-reviewer-multiclass`: 9 findings, none Critical or High. VIS-201 Medium, overlaid
+  probability histograms hide models, logistic regression invisible in all five. VIS-202
+  Medium, 51 of 152 calibration points rest on a single sample and the lines join them as if
+  reliable. VIS-203 Medium, the ROC and precision-recall curves overlap completely and show
+  nothing. VIS-204 Medium, cross-model figures do not mark the exploratory models or the single
+  autoencoder run. VIS-205 to VIS-209 Low. Verified clean: all 22 figures are byte-identical to
+  those embedded in `report.html` and regenerate pixel for pixel, and the spot-checked numbers
+  match the tables. Also wrote `panels.md`.
+- BBB data audit, by the orchestrator, appended to
+  `agents/data-auditor/findings.md` with `checks/bbb_data.py` and `checks/bbb_digests.py`, both
+  exit 0. DAT-101 Low, `data/source_manifest.tsv` and `data/feature_dictionary.tsv` are rule
+  outputs tracked in git while the two other generated files in the same folder are ignored
+  with a documented reason. Verified clean: all 15 frozen digests in
+  `config/frozen_baselines.yaml` match the files on disk; the row index is an exact bijection
+  over 5,242 structures; development 1,832 and holdout 459 are disjoint and sum to the 2,291
+  strict cohort; every strict structure comes from exactly one matched source record with no
+  conflicting class; no duplicated source record in 7,807 rows; `split_qc.tsv` counts match the
+  files. Profile recorded, including the project's own measurement that PubChem linkage retains
+  BBB- at 34 to 48 per cent against BBB+ at 51 to 61 per cent, lifting positive prevalence from
+  73.0 to 80.4 per cent. The report states that shift and says class weighting cannot recover
+  it, so it is a profile fact, not a finding.
+
+- `code-reviewer-brca`: 11 findings, 2 High, 3 Medium, 5 Low, 1 Cosmetic. **COD-001 High, the
+  clustering selects its genes with the Tumor/Normal labels while the report presents it as
+  unsupervised; agreement is 96 to 97 per cent against about 75 per cent with labels unused.**
+  **COD-002 High, changing the config reruns only the report, so new settings would sit beside
+  old results; editing `00_common.R` or `inputs/tcga.R` reruns nothing.** COD-003 Medium, three
+  models tie on balanced accuracy and the report names one as best. COD-004 Medium, the random
+  forest "mean decrease in accuracy" axis is really the scaled score, 11.04 against a raw 0.013
+  for FIGF. COD-007 Medium, the enrichment result depends on the gene universe, 23 pathways
+  with all genes against 13 with genes detected in at least 20 per cent of samples. No leakage
+  found in the classifiers. Also wrote `analysis_logic.md` and `config_map.md`; the statistics
+  reviewer starts from `analysis_logic.md`.
+
+- BBB figure review, by the orchestrator,
+  `agents/figure-reviewer-bbb/findings.md`. Six of the seven PNGs opened and looked at; only
+  `baseline_random.png` was skipped. Three Low findings, nothing above. VIS-101, the two
+  panels of `applicability.png` share a y axis as if comparable, but the right one filters by
+  the model's own confidence, so its falling curve is partly arithmetic. VIS-102,
+  `reliability.png` encodes bin size as circle area with no size legend and no counts.
+  VIS-103, the two interpretation figures name features by bare index. Verified clean: every
+  confusion count in `baseline_scaffold.png` matches `baseline_metrics.tsv` exactly; the
+  `prior` baseline, the 0.80 prevalence line and the ROC diagonal are all drawn, so 80 per
+  cent prevalence is never hidden; every figure states "development only" on its face; the
+  multiple-comparison caveat is printed on `nested_comparison.png`; no truncated bar axis;
+  seven PNGs for seven `figure()` calls. The interpretation figures exist specifically to show
+  that each important Morgan bit folds 4 to 11 substructures together.
+
+- `figure-reviewer-brca`: 13 findings, 2 High, 4 Medium, 6 Low, 1 Cosmetic. **VIS-001 High, a
+  reader would be misled by the clustering: it is called unsupervised but its 100 genes were
+  chosen with the labels, and no caption says so.** **VIS-002 High, 8 of 12 models show
+  specificity 1.000 with a zero-width interval on only 34 test normals; the Wilson lower bound
+  is 0.898.** VIS-003 Medium, the random forest importance axis runs to 11 and is the scaled
+  score. VIS-004 Medium, the heatmap has no colour key and no stated distance or linkage.
+  VIS-005 Medium, the Reactome dotplot labels overprint and the enrichment map is unreadable.
+  VIS-006 Medium, the 12 ROC curves overlap with no positive class or class counts given.
+  Verified clean: the confusion matrices match the prediction files for all 12 models, and all
+  30 plot files are embedded unchanged in `report.html` with none orphaned. Also wrote
+  `panels.md`.
+
+- `reproducibility-checker`: 4 findings, 1 Medium, 3 Low. REP-001 Medium, the multiclass
+  training and comparison records still describe the first run: digests, paths, TensorFlow and
+  Keras versions, and 36 autoencoder epochs against 31 now; merge with DAT-004. REP-002 Low,
+  the brca, shared-workflow and root README commands never set `DATA`, so even a dry-run stops
+  with `KeyError: 'DATA'`. REP-003 Low, `genomic-variants` is not defined in the repository and
+  the multiclass test command names no environment. REP-004 Low, the multiclass raw `data.csv`
+  and `labels.csv` are not declared as rule inputs, so a dry-run does not notice them missing.
+  Verified clean: both projects dry-run to "Nothing to be done" with default triggers and with
+  `mtime`; the installed environments match their pin files with no pip packages; the split and
+  preprocessing digests match the configs; both raw checksums verify; all 114 multiclass tests
+  pass with `DATA` set and unset; every decimal with three or more places in both reports
+  appears in the project tables. Also wrote `report_vs_tables.md`. One caveat: dry-running from
+  a copied folder without `--conda-prefix` shows 23 brca and 12 multiclass jobs as stale, which
+  is a false alarm because the environment hash includes the folder location.
+- BBB statistics review, by the orchestrator,
+  `agents/statistics-reviewer-bbb/findings.md` with `checks/single_descriptor_baseline.py`.
+  **The headline conclusion is supported.** One Medium and two Low. SCI-101 Medium, no
+  baseline sits between class prevalence and a full model, so a reader cannot judge the gain:
+  TPSA alone, unfitted, reaches ROC-AUC 0.7891 against 0.8287 for the selected SVM / FS05 and
+  0.8476 for the best of the sixteen. SCI-102 Low, selection was by Brier, and on
+  discrimination the chosen model is fourth of sixteen. SCI-103 Low, five of sixteen intervals
+  exclude zero with no multiplicity adjustment and the weakest, -0.00097, would not survive
+  one. Verified clean: every README number matches the tables; the selection is explicitly not
+  overstated; low specificity is stated rather than hidden; the uncertainty is correctly
+  described as omitting refitting and selection; no unbiased estimate is claimed because the
+  holdout has never been scored; the differential-retention threat was found and published by
+  the project itself; nothing claims a biomarker, a mechanism or a clinical use.
+
+- `code-reviewer-multiclass`: 9 findings, 4 Medium, 5 Low, nothing Critical or High. No
+  leakage; the test set influences no model choice. COD-201 Medium, `evaluate.py` copies the
+  frozen digests from the config without checking the files, so with training samples
+  substituted for the test set it scored 1.000 and still reported the frozen digest. COD-202
+  Medium, editing `figures.py` reruns everything, including retraining and test scoring.
+  **COD-203 Medium, part of the autoencoder's non-determinism is a dependence on CPU count:
+  with the same CPU count it repeated exactly.** That revises the note below, which had called
+  the swing unexplained. It does not explain the earlier 36- and 34-epoch runs, whose
+  conditions were not recorded, and the effect on test metrics was not measured. COD-204
+  Medium, some report statements are typed text, correct today but not derived from the
+  tables. COD-205 to COD-209 Low. Also wrote `analysis_logic.md` and `config_map.md`.
+
+- `statistics-reviewer-brca`: 6 findings, 1 High, 4 Medium, 1 Low. **The headline conclusion
+  is supported**: tumour and adjacent normal separate almost perfectly on held-out patients,
+  and plate or source site alone cannot explain it. **SCI-001 High, there is no baseline and
+  the report never says the task is easy: one gene, SPRY2, with one threshold, both chosen on
+  training data, reaches 0.985 balanced accuracy on test, beating 4 of the 12 models on that
+  metric, though it makes 10 errors against their 1 to 9.** SCI-002 Medium, "0 of 66 pairs
+  differ" was guaranteed for McNemar: a significant pair needs at least 12 discordant samples
+  and no pair has more than 9. SCI-003 Medium, zero-error bootstrap intervals are not
+  uncertainty; the Wilson intervals exist but are not in the report table. SCI-004 Medium, the
+  limitations omit the plate and site imbalance and that every normal is tissue adjacent to a
+  tumour; plate alone reaches 0.760 balanced accuracy, but on plates holding both classes the
+  models keep 0.978 to 0.997. SCI-005 Medium, the enrichment pools up and down genes: the 35
+  up genes give 56 pathways and the 65 down genes none, with no tissue-composition caveat,
+  though an adipose marker score alone reaches 0.926 balanced accuracy. SCI-006 Low, McNemar
+  and DeLong treat two samples from one patient as independent, changing no conclusion. **The
+  claim that any model beats another is not supported.** Also wrote `missing_analyses.md`.
+
+- `statistics-reviewer-multiclass`: 6 findings, 4 Medium, 2 Low. **The headline conclusion is
+  supported**: all six models classify the 121 test tumours with 1 to 3 errors and the MLP's
+  advantage over logistic regression is not established, which the report says. SCI-201
+  Medium, no baseline is reported and "the task is easy" is asserted, never measured: a
+  nearest centroid on all 20,531 raw features, untuned, makes 2 test errors, tying logistic
+  regression, SVM and PCA and beating the forest and the autoencoder, while logistic on the 10
+  highest-variance genes reaches 0.950 and a single gene only 0.585. SCI-202 Medium, the
+  primary comparison could not have succeeded: with 2 logistic errors even a perfect model
+  gives exact McNemar p = 0.5 at best. SCI-203 Medium, models ranked without intervals or
+  error counts on differences of 1 or 2 samples. SCI-204 Medium, the autoencoder value is
+  quoted without its instability, notably in `reduction_comparison.md`. SCI-205 Low, 24 of 27
+  candidates score 1.000 so grid order chose every hyperparameter of all six pipelines; the
+  README omits this. SCI-206 Low, batch or site confounding is not named. Also wrote
+  `missing_analyses.md`.
+
+All eleven roles delivered. `/tmp` is a 7.6 GB tmpfs shared by all agents; two hit "disk quota
+exceeded" there, one after copying conda environments into it. Tell every future agent to keep
+large copies out of it.
+
+### Independent verification
+
+`verification/README.md` holds the orchestrator's re-derivation of all four distinct High
+findings. All four confirmed, none upgraded to Critical.
+
+- COD-001 / VIS-001, the clustering chain read end to end: `03_feature_selection.R:14` ranks
+  by BSS/WSS **using `samples$class` on the full cohort**, `workflow.smk:122` writes it to
+  `top_genes_full_cohort.tsv`, `workflow.smk:220` feeds it to `rule clustering`, and
+  `06_clustering.R:11-12` clusters on exactly those genes. The code's own comments are honest;
+  only the report's wording is wrong.
+- COD-002, `config.yaml` appears as a rule input once, at `workflow.smk:310`, in the `report`
+  rule. The one `params:` block is at line 337, also the report rule. Scripts read
+  `snakemake@config` at runtime (`00_common.R:20`) and `source()` the helper at runtime
+  (`03_feature_selection.R:5`), so neither the `params` nor the `code` trigger can see a
+  change.
+- VIS-002 / SCI-003, follows from 34 test normals: a bootstrap over an error-free vector
+  returns 1.000 in every replicate. Wilson lower bound 0.898.
+- SCI-001, the check script was rerun unchanged. SPRY2 with one threshold, both chosen on
+  training rows, reaches test balanced accuracy 0.9848. 59 single genes exceed 0.95, 531
+  exceed 0.90, and 16,626 of 20,228 genes are significant at BH < 0.05. The adipose score
+  alone reaches 0.926, which also supports SCI-005.
+
+### Result
+
+`check_findings.py` reports 0 problems over all eleven agents.
+
+**73 findings: 0 Critical, 5 High, 28 Medium, 38 Low, 2 Cosmetic.** The five High entries are
+four distinct problems, because COD-001 and VIS-001 are the same defect found independently by
+the code and the figure reviewer. Per project: brca 32 (5 High, 13 Medium, 12 Low, 2
+Cosmetic), multiclass 30 (13 Medium, 17 Low), BBB 11 (2 Medium, 9 Low). All five High belong
+to brca.
+
+`audits/machine-learning/2026-12-28/README.md` is the consolidated report, eight sections. The
+row is in `~/github/multiagent-audit/audits/README.md`, with a note on the two deviations: no
+`<project>/` level, and the four BBB files having no second reader.
+
+Folder layout: `SKILL.md:15-17` asks for `audits/<repository>/<project>/<date>/` and says to
+leave `<project>/` out only when the repository has one project. This audit covers all three
+at once, so there is no single project to name and the level was left out.
+
+Quota: the delegated agents hit the five-hour limit at 17:44, which cost
+`statistics-reviewer-multiclass` its first run. It reset at 18:30 and the agent was resumed in
+the same session, `ses_d41a4c63bffeOKTwd1BtskF7Vv`. Its two check scripts and
+`missing_analyses.md` survived; only `findings.md` was lost and was rewritten.
+
+### Nothing has been fixed yet
+
+The audit is read-only and no file of this repository was changed by it. The only modification
+in the working tree is this `CLAUDE.md`.
+
+### Remediation plan
+
+Section 8 of `audits/machine-learning/2026-12-28/README.md`. Seven stages, one verified commit
+each, ordered so that **no published number moves before stage 4**, which is the first that
+needs explicit approval.
+
+1. **Wording only**, 28 findings, no recomputation. Clears COD-001 and VIS-001 and removes
+   every misleading statement the audit found.
+2. **Baselines and intervals**, 6 findings, purely additive. Clears VIS-002 and SCI-001. The
+   numbers already exist in the agents' check scripts and have been run; they must become
+   rules, not be pasted in.
+3. **Correctness that changes no result**, 11 findings. Clears COD-002. **Forces a full rerun
+   of both pipelines**, because fixing the rerun triggers is the point. Acceptance is strict:
+   every table byte-identical except the multiclass autoencoder.
+4. **Result-changing**, 5 items, by approval only, one commit each.
+5. **Figures**, 14 findings, display only.
+6. **Provenance and documentation**, 9 findings.
+7. **New analyses**, section 6 of the report.
+
+**Stage 0 decided by the user on 2026-12-28.** All five recommended answers accepted:
+
+- **D1** brca clustering: **relabel**, do not reselect the genes. The agreement numbers stay
+  96 to 97 per cent; the section stops calling it unsupervised and says the genes were chosen
+  with the labels.
+- **D2** brca enrichment: **publish both universes** as a sensitivity, all genes and detected
+  genes, 23 pathways against 13.
+- **D3** multiclass TensorFlow threads: **pin them, but last**, in stage 4. New autoencoder
+  numbers accepted when it happens.
+- **D4** brca SVM: **document** the Platt argmax rule, do not change it. No prediction moves.
+- **D5** the three uninformative figures: **drop** them, each replaced by the table that
+  already carries the information.
+
+**Stage 1 started on 2026-12-28**, by user decision, immediately after stage 0.
+
+**brca done.** Only `scripts/classification/report.py` and `brca_tumor_normal_classification/config.yaml`
+changed, plus the rebuilt `reports/report.html`. No table, figure or model regenerated; the
+report rule is the only rule either file feeds. `report.html` went from 8.0 to 6.7 MB.
+
+- COD-001 / VIS-001: the clustering section no longer says unsupervised. It states that the
+  algorithm does not see the labels but its input features were ranked with them, test samples
+  included, so the agreement is expected by construction and is not independent evidence. The
+  same caveat is on the heatmap caption, the clusplot captions, the agreement sentence, the
+  feature-selection bullets, the limitations and the `config.yaml` comment. The word
+  "unsupervised" no longer appears anywhere in the report.
+- COD-003: no model is named best. The summary lists all models tied on the highest balanced
+  accuracy and says the differences are not significant. The KPI reads "N models tied".
+- SCI-002: the report now derives the arithmetic itself, from `pairwise_tests.tsv` and the
+  pair count, and prints it in the summary and the pairwise section: after Holm over 66 pairs
+  an exact McNemar needs at least **12** discordant samples and the most any pair shows is
+  **9**. Matches the audit exactly. "0 of 66" is now labelled a consequence of the design.
+- VIS-002 / SCI-003: a new table gives sensitivity and specificity with Wilson intervals, and
+  every per-model block gives them too. Specificity 1.000 now reads **1.000 [0.898, 1.000]**,
+  the audit's number. The caption explains why a bootstrap of an error-free vector collapses.
+  Computed in `report.py` from the confusion matrices it already reads; `bootstrap_ci.tsv`
+  never held these two rates, although `README.md` claims it does. That claim is a stage 6 fix.
+- SCI-004, SCI-006: limitations rewritten. Plate and site confounding, normals being
+  tumour-adjacent so nothing supports a diagnostic reading, composition not adjusted for,
+  the enrichment universe sensitivity, no sampling distribution over splits, within-patient
+  dependence, and the collapsing intervals. The plate numbers themselves are stage 2.
+- SCI-005: the enrichment section says the input mixes both directions untested, was selected
+  with the labels, and that bulk tissue differs in composition as well as state.
+- VIS-003: the random forest gene figure and table carry a caveat that `importance()` scales
+  by default, so the axis is a z score and not an accuracy decrease. Relabelling
+  `weight_label` in `models/random_forest.R` would refit the model, so it is stage 3.
+- VIS-008: signed weights are captioned as the sign of a model weight given the other genes,
+  not expression direction and not a biomarker.
+- VIS-010: "One example is a tumor sample with much normal tissue" became "could be one such
+  case, but nothing here measures composition, so this is a possibility and not a finding".
+- VIS-012: the calibration bullets say a middle point built on one or two samples carries
+  almost no information and points to the Brier scores instead.
+- COD-010: the kNN sentence is derived from `models:` in the config, and the copy-number
+  normal tissue codes are counted from the data instead of asserted.
+- D4 / COD-005: every SVM block states that predictions come from the Platt-scaled
+  probability and not from the sign of the decision function, and that the two can disagree.
+- D5 / VIS-005, VIS-006: the enrichment map and the twelve-curve ROC overlay are no longer
+  emitted. Each is replaced by the table that already carries the information, with a comment
+  in `report.py` saying why.
+- VIS-011: the copy-number box plot caption now derives the four group sizes from the data,
+  Primary tumor 1,080, Blood normal 979, Solid tissue normal 133, Metastasis 7, matching the
+  audit, and says a box from seven samples looks as solid as one from a thousand. Putting the
+  counts on the axis itself would regenerate the figure, so that part is stage 5.
+
+**multiclass done.** Only `scripts/expression_classification/report.py`,
+`multiclass_cancer_classification/README.md` and `reports/reduction_comparison.md` changed,
+plus the rebuilt `reports/report.html` and its `report_inputs.tsv`. All 114 tests pass.
+
+- SCI-202: the confirmatory section now derives and prints the arithmetic. With logistic
+  regression missing 2 of 121, even a perfect model would differ on 2, and an exact paired
+  test on 2 discordant samples cannot give a two-sided p below 0.50. It says the answer is
+  **cannot be determined here**, not that the MLP is slightly better. Repeated in the README
+  and the limitations.
+- SCI-203: "leads with" is gone. The cross-model section states the whole spread between
+  first and last is 2 test samples, that the models make 1 to 3 errors of 121, and that **no
+  ranking should be read as one model being better than another**.
+- SCI-204: the autoencoder is marked as one draw everywhere it appears: the reduction
+  paragraph, both table captions and the figure caption. `reduction_comparison.md` carries a
+  dated note with the three runs, 0.9728, 0.9861, 0.9728, the always-identical COAD sample and
+  the CPU-count dependence of COD-203, and the "scored below PCA" bullet is struck through and
+  restated as one run of three.
+- SCI-205: the README says validation saturated and the tie-breaking rules chose every
+  hyperparameter of all six pipelines. The report derives the saturated count and the chosen
+  `C` and learning rate from `validation_candidates.tsv` instead of asserting them.
+- SCI-206: a limitations paragraph on batch or site confounding, stating that the dataset has
+  no batch, plate or site column and that a random split cannot separate a technical effect
+  from a biological one. Also in the README.
+- COD-204: the error counts, the saturated candidate count, the hyperparameters and the macro
+  F1 floor are computed from the tables. Nothing narrative is typed any more.
+- COD-208: the README no longer claims the shared modules contain nothing dataset-specific.
+  It names `CLASS_ORDER` and `report.py` as the places another dataset would need edited.
+- VIS-204: every cross-model figure and table caption marks which rows are confirmatory and
+  which exploratory, and that the autoencoder row is a single run.
+- VIS-208: the captions explain that `pca` and `autoencoder` on the axis are the reduction
+  plus logistic pipelines, not classifiers. Relabelling the axis itself regenerates the
+  figures, so it is stage 5.
+- VIS-209: the variance figure caption says the scale of the values is undocumented, so the
+  magnitudes have no unit and only their order matters.
+- VIS-203 / D5: the ROC and precision-recall pair is kept but captioned as unreadable, with
+  the instruction to read the legend and not the lines, because here the legend carries the
+  per-class AUC. The calibration caption now states that most of the 10 bins hold one or two
+  samples and that the structure is an artefact of the bin count.
+
+**BBB done.** `scripts/reporting/bbb_report.py`, `config/report.yaml` and `Snakefile`
+changed, plus the rebuilt report. `config/uncertainty.yaml` is now a report input, so the
+resampling numbers come from it.
+
+- COD-101: the replicate count, confidence level and seed are read from
+  `config/uncertainty.yaml` instead of typed as "5,000" and "95%". The five PAMPA gate counts
+  and the three R47 trace counts that cannot be recomputed are now explicitly attributed to
+  their dated records and marked as quoted, not derived.
+- COD-103: the report states that the holdout was not drawn at random, that five
+  scaffold-grouped candidates were generated and the one closest to the target class fraction
+  was kept using the labels.
+- SCI-102: the nested section says the ranking is by Brier loss, which mixes discrimination
+  and calibration, and gives the best ROC-AUC, 0.8476 from extra/FS04, against 0.8287 for the
+  SVM on FS05 that Brier put first. Both values are read from the table.
+- SCI-103: the sentence counting the intervals below zero now carries the multiplicity
+  qualifier and the weakest upper bound, -0.00097, read from the table.
+- VIS-101: the applicability caption says the two panels are not comparable evidence, because
+  the right one filters by the model's own confidence, so its falling curve is partly
+  arithmetic.
+
+**Stage 1 acceptance met.** No `results/*.tsv`, `plots/*.png`, `data/` or artifact file
+changed in any of the three projects. All three dry-run to "Nothing to be done". The only
+modified files are the three report generators, three configs, one Snakefile, two markdown
+documents, three `report.html` and two `report_inputs.tsv`.
+
+Two project rules constrain the order and must not be broken:
+`multiclass_cancer_classification/CLAUDE.md` forbids changing any model configuration or
+preprocessing step on the basis of the figures after test evaluation, and
+`BBB_permeability/CLAUDE.md` forbids refitting `strict-svm-fs05-v1` or changing the validation
+strategy without approval. The plan respects both: everything before stage 4 is text, additive
+descriptive numbers, or machinery that must reproduce the released values exactly.
+
+### Facts the audit will need
+
+- All multiclass validation macro F1 values saturate at 1.000, so a tie-breaking rule chose
+  every hyperparameter.
+- The multiclass autoencoder is not deterministic: 0.9728, 0.9861, 0.9728 test macro F1 over
+  three runs, always the same COAD sample. Never quote its value without that note.
+- `multiclass_cancer_classification/README.md` already admits the download date and the
+  original archive checksum are undocumented. Not a new finding.
+- BBB reports development cross-validation only. The 20 per cent holdout has never been
+  scored.

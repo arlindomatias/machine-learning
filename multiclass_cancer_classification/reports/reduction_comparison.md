@@ -7,10 +7,21 @@ Release checks: `reduction_release_checks.md`.
 Machine-readable results: `../results/reduction_test_metrics.json`.
 Result SHA-256: `5d4355207566f9b84624eb6b9bd58e58f02a25fbd7bcc07ce7238ea7b387f9f2`.
 
+> **Note added 2026-12-28, after the repository audit (SCI-204, COD-203).** The autoencoder
+> value below is **one draw of a fit that is not deterministic**. Three runs on 2026-12-28
+> stopped at epochs 36, 34 and 31 and gave test macro F1 0.9728, 0.9861 and 0.9728. The error
+> that moves is always the same COAD sample predicted as LUAD, and the swing spans the whole
+> gap to PCA. Part of the variability is a dependence on the number of CPUs TensorFlow sees:
+> with a fixed CPU set the fit repeated exactly. Read "scored below PCA" below as one run out
+> of three, not as a property of the method. The numbers in the tables are unchanged and are
+> the released ones.
+
 ## Findings
 
 - PCA matched the earlier unreduced logistic test metrics.
-- The autoencoder pipeline scored below the PCA pipeline.
+- ~~The autoencoder pipeline scored below the PCA pipeline.~~ In this run the autoencoder
+  pipeline scored below the PCA pipeline, by one test sample of 121. In another of the three
+  recorded runs the two were equal. The two reductions cannot be ordered on this test set.
 - The previously opened test limits interpretation to exploration.
 
 | Pipeline | Features | Test samples | Macro F1 | Accuracy |

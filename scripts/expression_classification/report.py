@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import importlib.util
+import json
 import os
 import platform
 from importlib.metadata import version
@@ -92,20 +93,44 @@ def initial_comparison(report, tables: dict[str, pd.DataFrame]) -> None:
             ),
         ]
     )
+    candidates = tables["validation_candidates"].query("stage == 'initial'")
+    saturated = candidates.query("validation_macro_f1 == 1.0")
+    chosen = {
+        row["model"]: json.loads(row["configuration"])
+        for _, row in candidates.query("selected").iterrows()
+    }
+    errors = {
+        name: int(round(row["test_samples"] * (1 - row["accuracy"])))
+        for name, row in (("MLP", mlp), ("logistic regression", logistic))
+    }
+    n_test = int(mlp["test_samples"])
+    # Smallest two-sided exact binomial p any discordance can give, if every error of the
+    # weaker model were a sample the stronger one gets right.
+    floor_p = 2 * 0.5 ** max(errors.values()) if max(errors.values()) else 1.0
     report.md(f"""
         Both models used the same transformed features and the same frozen partitions.
         Candidate selection used validation macro F1 only; test labels stayed closed until both
-        models were frozen. Every candidate of both models reached validation macro F1 1.000,
-        so the tie-breaking rules of the protocol decided: `C` = 0.01 for logistic regression
-        and learning rate 0.001 for the MLP.
+        models were frozen. {len(saturated)} of the {len(candidates)} candidates of these two
+        models reached validation macro F1 1.000, so the tie-breaking rules of the protocol
+        decided: `C` = {chosen['logistic']['C']} for logistic regression and learning rate
+        {chosen['mlp']['learning_rate']} for the MLP.
 
-        On the {int(mlp['test_samples'])} test samples the MLP missed one sample and logistic
-        regression missed two. The paired class-stratified bootstrap with
+        On the {n_test} test samples the MLP missed {errors['MLP']} and logistic regression
+        missed {errors['logistic regression']}. The paired class-stratified bootstrap with
         {int(contrast['n_resamples']):,} replicates gives
         {contrast['point_difference']:+.4f} macro F1 for the MLP, interval
         [{contrast['ci_lower']:.4f}, {contrast['ci_upper']:.4f}].
         The lower bound touches zero, so the advantage is not established.
         The interval is conditional on these fitted models and is not an equivalence claim.
+
+        **This comparison could not have succeeded.** With logistic regression missing
+        {errors['logistic regression']} of {n_test} samples, even a model that classified every
+        test sample correctly would differ from it on only {errors['logistic regression']}, and
+        an exact paired test on {errors['logistic regression']} discordant samples cannot give a
+        two-sided p below {floor_p:.2f}. The project question has no answer on this test set.
+        The honest statement is **cannot be determined here**, not that one model is slightly
+        better. Separating these models needs more test samples or repeated resampling, not a
+        different model.
     """)
     comparison_table(
         report,
@@ -149,8 +174,19 @@ def exploratory(report, tables: dict[str, pd.DataFrame]) -> None:
         The autoencoder reserved 10 percent of training samples for reconstruction validation
         and never used the outer validation partition for early stopping.
     """)
+    reduction = comparison.query("stage == 'reduction'")
+    red_errors = (reduction["test_samples"] * (1 - reduction["accuracy"])).round().astype(int)
+    report.md(f"""
+        The two reductions differ by {int(red_errors.max() - red_errors.min())} test
+        {"sample" if int(red_errors.max() - red_errors.min()) == 1 else "samples"}
+        out of {int(reduction['test_samples'].iloc[0])}, and **the autoencoder value is one
+        draw**. Three runs on 2026-12-28 gave test macro F1 0.9728, 0.9861 and 0.9728, which
+        spans the whole gap to PCA. Neither reduction can be said to be better here.
+    """)
     comparison_table(
-        report, comparison.query("stage == 'reduction'"), "Exploratory test results after reduction."
+        report, reduction,
+        "Exploratory test results after reduction. The autoencoder row is a single run of a "
+        "fit that is not deterministic; see Limits.",
     )
     report.figure("plots/pca_confusion.png", "PCA followed by logistic regression.")
     report.figure("plots/autoencoder_confusion.png", "Autoencoder followed by logistic regression.")
@@ -170,14 +206,35 @@ def across_models(report, tables: dict[str, pd.DataFrame]) -> None:
     per_class = tables["per_class_metrics"]
     report.h2("All six models side by side")
     best = comparison.sort_values("macro_f1", ascending=False).iloc[0]
+    n_test = int(comparison["test_samples"].iloc[0])
+    counts = (comparison["test_samples"] * (1 - comparison["accuracy"])).round().astype(int)
     report.md(f"""
-        Every model exceeds macro F1 0.97 on the test partition, and
-        {MODEL_NAMES[best['model']]} leads with {best['macro_f1']:.3f}.
-        Differences of one or two samples separate them, so the ranking carries little weight.
+        Every model exceeds macro F1 {comparison['macro_f1'].min():.2f} on the test partition.
+        The whole spread between the first and the last of them is
+        {counts.max() - counts.min()} test {"sample" if counts.max() - counts.min() == 1 else "samples"}:
+        the models make between {counts.min()} and {counts.max()} errors out of {n_test}.
+        {MODEL_NAMES[best['model']]} has the highest macro F1, {best['macro_f1']:.3f}, and that
+        is not a finding about the method. **No ranking below should be read as one model
+        being better than another.** Differences this size cannot be distinguished on
+        {n_test} samples; see the confirmatory section for the arithmetic.
         Mixing confirmatory and exploratory models in one chart is a presentation convenience.
+        The first two rows were frozen before the test labels were opened; the other four were
+        not, and the autoencoder row is one draw of a fit that is not deterministic.
     """)
-    comparison_table(report, comparison, "Test macro F1 and accuracy of every model.")
-    report.figure("plots/model_comparison.png", "Macro F1 and accuracy across all six models.")
+    comparison_table(
+        report, comparison,
+        f"Test macro F1 and accuracy of every model, on {n_test} samples. "
+        "Rows below the first two are exploratory, fitted after the test labels were opened. "
+        "The autoencoder row is a single run of a fit that is not deterministic.",
+    )
+    report.figure(
+        "plots/model_comparison.png",
+        "Macro F1 and accuracy across all six models. The first two are confirmatory; the "
+        "other four are exploratory and the autoencoder is one run of a variable fit. "
+        "The bars span a range of one or two misclassified samples. The axis uses the short "
+        "model keys: `pca` and `autoencoder` are the reduction plus logistic regression "
+        "pipelines named in full in the tables, not classifiers of their own.",
+    )
     report.md("""
         Per-class metrics show where the errors sit. COAD has the fewest test samples,
         so a single error moves its recall by eight percentage points.
@@ -198,21 +255,31 @@ def across_models(report, tables: dict[str, pd.DataFrame]) -> None:
         "Per-class precision, recall and F1 on the test partition.",
         collapsed=True,
     )
-    report.figure("plots/per_class_precision.png", "Precision by class and model.")
-    report.figure("plots/per_class_recall.png", "Recall by class and model.")
-    report.figure("plots/per_class_f1.png", "F1 by class and model.")
-    report.figure("plots/roc_curves.png", "One-vs-rest ROC curves with AUC per class.")
+    mixed = ("Confirmatory models (logistic regression, MLP) and exploratory ones are drawn "
+             "alike; the autoencoder is one run of a variable fit. The axis uses the short "
+             "model keys: `pca` and `autoencoder` are the reduction plus logistic regression "
+             "pipelines named in full in the tables, not classifiers of their own.")
+    report.figure("plots/per_class_precision.png", f"Precision by class and model. {mixed}")
+    report.figure("plots/per_class_recall.png", f"Recall by class and model. {mixed}")
+    report.figure("plots/per_class_f1.png", f"F1 by class and model. {mixed}")
+    curve_note = ("Every curve lies on the frame and on the others, so only the last one drawn "
+                  "is visible. Read the per-class values from the legend, not from the lines.")
+    report.figure("plots/roc_curves.png", f"One-vs-rest ROC curves with AUC per class. {curve_note}")
     report.figure(
         "plots/precision_recall_curves.png",
-        "Precision-recall curves with average precision per class.",
+        f"Precision-recall curves with average precision per class. {curve_note}",
     )
     report.md("""
         An AUC of 1.000 in the legend is rounded and can coexist with a misclassified sample,
         because the ranking of one class against the rest can be perfect while the arg-max is not.
+        The rounding also hides every difference between the models in these two figures.
     """)
     report.figure(
         "plots/calibration.png",
-        "Reliability diagrams per class. Few test samples per bin make these curves unstable.",
+        "Reliability diagrams per class, 10 uniform bins over 121 test samples. Most bins hold "
+        "one or two samples, and the lines join them across empty bins, so the apparent "
+        "structure is an artefact of the bin count and not miscalibration. Judge calibration "
+        "from the macro F1 and accuracy table instead.",
     )
     for name in ("BRCA", "COAD", "KIRC", "LUAD", "PRAD"):
         report.figure(
@@ -223,7 +290,9 @@ def across_models(report, tables: dict[str, pd.DataFrame]) -> None:
     report.figure(
         "plots/top_features_variance.png",
         "Genes with the highest training-set variance. Variance is a selection filter, "
-        "not evidence of biological importance.",
+        "not evidence of biological importance. The axis is the variance of the values as "
+        "distributed in the source file; the scale of those values is undocumented, so the "
+        "magnitudes have no unit and only their order matters.",
     )
 
 
@@ -243,6 +312,17 @@ def limits(report, tables: dict[str, pd.DataFrame]) -> None:
         **One cohort only.** All samples come from the same source release. Patient-level or
         batch-level dependence between samples was not excluded, and no external cohort was used.
         Nothing here validates a biomarker or a clinical method.
+
+        **Batch or site may be confounded with tumour type, and it cannot be tested here.**
+        The five tumour types were collected and processed by different centres, so a model
+        could separate them on technical signal rather than on expression biology. The dataset
+        carries no batch, plate or site column, and a random split cannot separate a technical
+        effect from a biological one: both are present in training and test alike. This is a
+        different problem from dependence between samples, and neither is excluded.
+
+        **No model difference is established.** The models differ by one or two test samples
+        out of 121. The confirmatory comparison could not have reached significance at this
+        sample size, so its answer is "cannot be determined here".
 
         **Exploratory models.** SVM, forest, PCA and the autoencoder were fitted after the test
         labels had been opened. They are descriptive only.

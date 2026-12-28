@@ -122,7 +122,9 @@ evaluation:
 
 # Optional steps. Disabled modules are left out of the workflow and the report.
 modules:
-  clustering:               # unsupervised clustering of the top full-cohort features
+  clustering:               # k-means/PAM on the top full-cohort features. The algorithm does not
+                            # see the labels, but its input features were ranked with them, so the
+                            # agreement it reaches is expected by construction, not independent.
     enabled: true
     methods: [kmeans, pam]
     k: 2

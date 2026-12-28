@@ -4,6 +4,7 @@ input -> feature selection -> classification (one section per model) -> clusteri
 Run through Snakemake (`script:` directive, rule `report`). Models, clustering methods and cutoffs come
 from the project's config.yaml; every number is computed from the tables in results/.
 """
+import math
 import os
 import sys
 
@@ -84,14 +85,22 @@ models = cfg["models"]
 
 n_class = samples["class"].value_counts()
 best = comparison.sort_values(["balanced_accuracy", "auc"], ascending=False).iloc[0]
+tied = comparison[comparison["balanced_accuracy"] == best["balanced_accuracy"]]
 n_top = cfg["feature_selection"]["n_top"]
+
+# Largest discordance any pair shows, against the smallest discordance an exact McNemar test
+# could call significant after Holm adjustment over every pair. When the first is below the
+# second, no pair in this comparison could have reached significance, whatever the models do.
+discordant_max = int((pairwise["only_a_correct"] + pairwise["only_b_correct"]).max()) if len(pairwise) else 0
+discordant_needed = next(n for n in range(1, 10_000) if 2 * 0.5 ** n < 0.05 / max(len(pairwise), 1))
 
 r = Report(prm.title, subtitle=prm.subtitle, code_files=list(inp.code))
 kpis = [
     (f"{len(samples):,}", "samples"),
     (f"{n_class.get(POS, 0):,} / {n_class.get(NEG, 0):,}", f"{POS} / {NEG}"),
     (len(models), "models compared"),
-    (f"{best['balanced_accuracy']:.3f}", f"best balanced accuracy ({best['model']})"),
+    (f"{best['balanced_accuracy']:.3f}",
+     "highest balanced accuracy" + (f" ({len(tied)} models tied)" if len(tied) > 1 else f" ({best['model']})")),
 ]
 if enabled("enrichment"):
     kpis.append((f"{len(reactome):,}", f"Reactome pathways (padj < {MODULES['enrichment']['padj_cutoff']})"))
@@ -101,9 +110,15 @@ r.kpis(kpis)
 n_wrong_all = int((errors["n_models_wrong"] == len(models)).sum()) if len(errors) else 0
 r.h2("Summary")
 r.md(f"""
-* **{best['model']}** has the best test-set balanced accuracy: {best['balanced_accuracy']:.3f}. Its AUC is {best['auc']:.3f}.
+* The highest test-set balanced accuracy is {best['balanced_accuracy']:.3f}, reached by
+  {len(tied)} of the {len(models)} models: {', '.join(f"**{m}**" for m in sorted(tied['model']))}.
+  No model is named best: the differences between the leading models are not significant.
 * {int((pairwise["mcnemar_p_holm"] < 0.05).sum())} of {len(pairwise)} model pairs differ by McNemar after Holm adjustment.
   {int((pairwise["delong_p_holm"] < 0.05).sum())} differ by DeLong.
+  **This test set cannot distinguish these models.** After Holm adjustment over {len(pairwise)} pairs,
+  an exact McNemar test needs at least {discordant_needed} samples on which two models disagree,
+  and the most any pair disagrees on here is {discordant_max}. A result of zero differing pairs was
+  therefore fixed by the design, not found by the data.
 * {n_wrong_all} of the {len(errors)} misclassified test samples are missed by every model.
 """)
 
@@ -150,12 +165,17 @@ r.md(f"""
 
 * The ranking uses BSS/WSS, the ratio of between-group to within-group sum of squares.
   The method is from Dudoit et al., 2002.
-* This full-cohort ranking is descriptive. It feeds the heatmap, clustering and enrichment.
-* The classifiers use a ranking computed on the training set only.
+* **This ranking uses the {POS}/{NEG} labels of every sample, test samples included.**
+  It is descriptive only. It feeds the heatmap, the clustering and the enrichment, so none of
+  those three is independent of the labels, and the separation they show is expected by
+  construction.
+* The classifiers use a ranking computed on the training set only. No label of a test sample
+  reaches any classifier.
 """)
 r.figure(f"{P}/feature_selection/heatmap_top_genes.png",
          f"Top {n_top} {FEAT}s. Columns: every {small} sample plus an equal number of random {big} samples. "
-         "Values: row z-scores clipped to ±3.")
+         "Values: row z-scores clipped to ±3. "
+         f"{FEAT.capitalize()}s selected using the class labels; separation is expected by construction.")
 cols = ["rank", "symbol", "bss_wss", "log2_fold_change"]
 r.table(top[cols], f"Top {n_top} {FEAT}s on the full cohort. Positive log2FC = higher in {POS}.",
         max_rows=25, collapsed=True)
@@ -187,6 +207,31 @@ def with_ci(model, metric, digits=3):
     return f"{row['estimate']:.{digits}f} [{row['lower']:.{digits}f}, {row['upper']:.{digits}f}]"
 
 
+# A bootstrap of a vector with no error returns the same value in every replicate, so its
+# interval collapses to zero width. That is a property of the resampling, not certainty. The
+# Wilson score interval is defined for k = n and is reported instead for the two rates whose
+# denominators are the class sizes.
+Z = {0.90: 1.6449, 0.95: 1.9600, 0.98: 2.3263, 0.99: 2.5758}.get(round(ev["ci_level"], 2), 1.9600)
+
+
+def wilson(k, n, digits=3):
+    if not n:
+        return "n/a"
+    centre = (k + Z * Z / 2) / (n + Z * Z)
+    half = Z / (n + Z * Z) * math.sqrt(k * (n - k) / n + Z * Z / 4)
+    return f"{k / n:.{digits}f} [{max(centre - half, 0):.{digits}f}, {min(centre + half, 1):.{digits}f}]"
+
+
+def rates(model):
+    """Sensitivity and specificity with Wilson intervals, from the confusion matrix."""
+    cm = read_tsv(confusion[model])
+    tp = int(cm.query("actual == @POS and predicted == @POS")["N"].sum())
+    fn = int(cm.query("actual == @POS and predicted == @NEG")["N"].sum())
+    tn = int(cm.query("actual == @NEG and predicted == @NEG")["N"].sum())
+    fp = int(cm.query("actual == @NEG and predicted == @POS")["N"].sum())
+    return wilson(tp, tp + fn), wilson(tn, tn + fp), tp + fn, tn + fp
+
+
 r.h3("Performance")
 r.md(f"""
 All metrics are on the test set, with **{POS}** as the positive class.
@@ -214,10 +259,17 @@ ci_metrics = {"balanced_accuracy": "balanced accuracy", "mcc": "MCC", "auc": "RO
               "npv": "NPV", "brier": "Brier score"}
 r.table(pd.DataFrame([{"model": m, **{label: with_ci(m, k) for k, label in ci_metrics.items()}} for m in models]),
         f"Point estimate [{level} {GROUP} bootstrap interval].")
+n_pos_test, n_neg_test = rates(next(iter(models)))[2:]
+r.table(pd.DataFrame([{"model": m, "sensitivity": rates(m)[0], "specificity": rates(m)[1]} for m in models]),
+        f"Sensitivity and specificity with {level} Wilson score intervals, on {n_pos_test} {POS} and "
+        f"{n_neg_test} {NEG} test samples. A model with no error on one class has an observed rate of "
+        f"1.000, and the bootstrap interval for it collapses to zero width; the Wilson interval is the "
+        f"honest statement of what {n_neg_test} samples can support.")
 r.figure(f"{P}/classification/model_comparison.png",
          f"Test-set metrics per model with {level} {GROUP} bootstrap intervals.")
-r.figure(f"{P}/classification/roc_curves.png",
-         "ROC curves on the test set. kNN scores are neighbour vote shares, so k = 1 gives a single point.")
+# The ROC overlay is not shown: all twelve curves lie on the top left corner and on each
+# other, so only the last drawn is visible. The AUC column of the table above, with its
+# bootstrap interval, carries the same information and is readable.
 
 r.h3("Pairwise comparisons")
 n_pairs = len(pairwise)
@@ -230,6 +282,12 @@ After adjustment, **{sig_m}** of {n_pairs} pairs differ by McNemar and **{sig_d}
   It uses only the samples where exactly one of the two is right.
 * **DeLong test**: do the two AUCs differ? It accounts for their correlation.
 * Every pair is compared on the same test samples. P-values are Holm-adjusted across the {n_pairs} pairs.
+* **This comparison could not have found a difference.** After Holm adjustment over
+  {n_pairs} pairs, an exact McNemar test needs at least {discordant_needed} discordant samples
+  to reach p < 0.05, and the most any pair here disagrees on is {discordant_max}. The result
+  "{sig_m} of {n_pairs}" is a consequence of the test-set size, not a finding about the models.
+* Both tests treat every sample as independent. A few {GROUP}s contribute more than one
+  sample, which this does not account for.
 """)
 top = pairwise.sort_values("mcnemar_p").head(15)[
     ["model_a", "model_b", "errors_a", "errors_b", "only_a_correct", "only_b_correct", "mcnemar_p",
@@ -243,8 +301,13 @@ The plot shows the observed share of {POS} samples per bin of predicted P({POS})
 There are {ev['calibration_bins']} equal-width bins. A well-calibrated model lies on the diagonal.
 
 * Most predictions fall in the two extreme bins. The middle bins hold few samples, as point size shows.
-* kNN with k = 1 gives only 0 or 1.
-""")
+  A middle point built on one or two samples carries almost no information and should not be read
+  as miscalibration. The Brier scores in the comparison table are the reliable summary.
+""" + "".join(
+    f"* `{name}` uses k = {opts['k']}, so its probabilities can only be multiples of 1/{opts['k']}.\n"
+    for name, opts in models.items()
+    if opts.get("method") == "knn" and isinstance(opts.get("k"), int) and opts["k"] <= 2
+))
 r.figure(f"{P}/classification/calibration.png", "Calibration of the predicted probabilities on the test set.")
 
 r.h3("Misclassified samples")
@@ -255,7 +318,9 @@ if len(errors):
 * **{len(always)}** are misclassified by every model.
 
 **Inference:** samples missed by every model may have a questionable label or composition.
-One example is a tumor sample with much normal tissue. They need not show a weakness of any one model.
+A {POS} sample with a large share of normal tissue could be one such case, but nothing here
+measures the composition of any sample, so this is a possibility and not a finding.
+They need not show a weakness of any one model.
 """)
     r.table(errors[["sample_id", "actual", "n_models_wrong", "models_wrong", "mean_prob_positive"]],
             "Test samples misclassified by at least one model.", digits=3)
@@ -273,25 +338,44 @@ for m, mcfg in models.items():
     r.md(f"""
 * Model: {describe_model(mcfg)}.
 * Balanced accuracy: **{with_ci(m, 'balanced_accuracy')}**.
+* Sensitivity: **{rates(m)[0]}**. Specificity: **{rates(m)[1]}**. {level} Wilson intervals.
 * MCC: **{with_ci(m, 'mcc')}**.
 * AUC: **{row['auc']:.3f}**. Brier score: **{row['brier']:.4f}**.
 * Errors: {fn} {POS} called {NEG}, and {fp} {NEG} called {POS}.
-""")
+""" + ("* Predicted classes come from the Platt-scaled probability, not from the sign of the\n"
+       "  class-weighted decision function. The two can disagree.\n"
+       if mcfg["method"] == "svm" else ""))
     r.figure(f"{P}/classification/{m}_confusion_matrix.png", f"Confusion matrix of `{m}` on the test set.",
              width="420px", code=[f"method_{mcfg['method']}", "confusion_matrix"])
     if m in gene_tables:
         gt = read_tsv(gene_tables[m])
         r.md(f"{FEAT.capitalize()}s with a non-zero weight: **{len(gt)}**.")
-        r.figure(f"{P}/classification/{m}_genes.png", f"Top {FEAT}s of `{m}` by absolute weight.",
+        caveat = ""
+        if mcfg["method"] == "random_forest":
+            caveat = (" The axis is labelled mean decrease in accuracy, but `importance()` scales by default,"
+                      " so the plotted value is that decrease divided by its standard error, a z score."
+                      " An accuracy decrease cannot exceed 1; these values can.")
+        elif "direction" in gt.columns:
+            caveat = (f" The direction is the sign of the model weight given the other {FEAT}s."
+                      f" It is not the direction of expression and it is not evidence of a biomarker.")
+        r.figure(f"{P}/classification/{m}_genes.png",
+                 f"Top {FEAT}s of `{m}` by absolute weight.{caveat}",
                  width="520px", code=["genes"])
         cols = [c for c in ["symbol", "weight", "direction"] if c in gt.columns]
-        r.table(gt[cols], f"Per-{FEAT} weights of `{m}`.", max_rows=20, collapsed=True, digits=4)
+        r.table(gt[cols], f"Per-{FEAT} weights of `{m}`.{caveat}", max_rows=20, collapsed=True, digits=4)
 
 # ---- Clustering -----------------------------------------------------------------------------
 if enabled("clustering"):
     r.h2("Clustering")
     r.md(f"""
-    Clustering is unsupervised, with k = {MODULES['clustering']['k']}. Input: the z-scored top {n_top} full-cohort {FEAT}s.
+    The clustering algorithm itself does not see the labels, with k = {MODULES['clustering']['k']}.
+    **Its input does.** The z-scored top {n_top} full-cohort {FEAT}s were ranked by BSS/WSS,
+    which is computed from the {POS}/{NEG} labels of every sample, test samples included.
+    Recovering the two classes from the {FEAT}s that separate them best is expected by
+    construction, so the agreement below is not independent evidence that the classes form
+    natural groups. Selecting the input {FEAT}s without the labels, by variance, would be the
+    test of that question, and it has not been run.
+
     Agreement is the share of samples whose cluster matches their class.
     It uses the best one-to-one mapping of clusters to classes.
     """)
@@ -304,10 +388,12 @@ if enabled("clustering"):
             agree = max(d[0, 0] + d[1, 1], d[0, 1] + d[1, 0]) / d.sum()
         r.h3(method)
         if agree is not None:
-            r.md(f"Agreement with the {POS}/{NEG} labels: **{agree:.1%}**.")
+            r.md(f"Agreement with the {POS}/{NEG} labels: **{agree:.1%}**, "
+                 f"on {FEAT}s selected using those same labels.")
         r.table(wide, f"`{method}` clusters vs. class.", index=True)
         r.figure(f"{P}/clustering/{method}_clusplot.png",
-                 f"`{method}` clusters on the first two principal components, points colored by true class.",
+                 f"`{method}` clusters on the first two principal components, points colored by true class. "
+                 f"{FEAT.capitalize()}s selected using the class labels; separation is expected by construction.",
                  width="620px", code=["clusplot"])
 
 # ---- Enrichment --------------------------------------------------------------------------------
@@ -317,11 +403,19 @@ if enabled("enrichment"):
     **{len(reactome)}** Reactome pathways have adjusted p < {MODULES['enrichment']['padj_cutoff']}.
 
     * Test: over-representation of the top {n_top} {FEAT}s, with ReactomePA.
-    * Universe: every measured {FEAT} with an Entrez id.
+    * Universe: every measured {FEAT} with an Entrez id, **including {FEAT}s that are
+      undetected across the whole cohort**. Restricting the universe to detected {FEAT}s
+      changes which pathways pass the cutoff, so this result is sensitive to that choice.
     * Adjustment: Benjamini-Hochberg.
+    * The input mixes {FEAT}s higher in {POS} with {FEAT}s lower in {POS}, in one list. The
+      two directions are not tested separately, so no pathway below can be read as up or down.
+    * The input list was selected using the class labels on the full cohort. The enrichment
+      describes that list; it is not an independent result.
+    * Bulk {POS} and adjacent {NEG} tissue differ in cell composition as well as cell state.
+      Nothing here adjusts for composition, so a pathway can reflect which cells are present
+      rather than what they are doing.
     """)
     r.figure(f"{P}/enrichment/reactome_dotplot.png", "Top enriched Reactome pathways.")
-    r.figure(f"{P}/enrichment/reactome_emapplot.png", "Enrichment map: pathways linked by shared genes.")
     if len(reactome):
         r.table(reactome[["Description", "GeneRatio", "BgRatio", "p.adjust", "geneID"]],
                 "Enriched Reactome pathways.", max_rows=30, collapsed=True)
@@ -332,21 +426,52 @@ if enabled("copy_number"):
     thr = MODULES["copy_number"]["gain_loss_threshold"]
     fga = cn.groupby("class")["frac_genome_altered"].agg(["count", "median"]).reset_index()
     fga.columns = ["class", "samples", "median fraction of genome altered"]
+    cn_normal = cn[cn["class"] == NEG]
+    cn_codes = cn_normal["type_code"].value_counts() if "type_code" in cn_normal.columns else None
     r.md(f"""
     * Data: somatic copy-number segments of {len(cn):,} samples, with germline CNVs removed.
     * Fraction of genome altered: share of the segmented genome with |log2 ratio| > {thr}.
-    * Normals here are mostly matched blood samples, code 10.
-    """)
+    """ + ("" if cn_codes is None or not len(cn_codes) else
+           f"    * {NEG} sample types here, by TCGA code: "
+           + ", ".join(f"{int(code)} ({n})" for code, n in cn_codes.items())
+           + f". These are not the same tissue as the {NEG} samples of the expression cohort.\n"))
     r.table(fga, "Copy-number alteration burden by class.")
-    r.figure(f"{P}/copy_number/fraction_genome_altered.png", "Fraction of genome altered by tissue type.")
+    tissue_names = {10: "Blood normal", 11: "Solid tissue normal", 1: "Primary tumor", 6: "Metastasis"}
+    sizes = ", ".join(
+        f"{tissue_names.get(int(code), f'Type {int(code)}')} n = {n:,}"
+        for code, n in cn["type_code"].value_counts().items()) if "type_code" in cn.columns else ""
+    r.figure(f"{P}/copy_number/fraction_genome_altered.png",
+             "Fraction of genome altered by tissue type. The boxes do not show how many samples "
+             "they summarise, and the groups differ by more than two orders of magnitude: "
+             f"{sizes}. A box drawn from a handful of samples looks as solid as one drawn from "
+             "a thousand. The groups are in alphabetical order, so the two normal tissue types "
+             "are not adjacent.")
 
 # ---- Limitations ---------------------------------------------------------------------------------
 r.h2("Limitations")
 r.md(f"""
 * Results come from one cohort and one train/test split. There is no external validation set here.
-* The test set has few {NEG} samples. Specificity and NPV depend on few cases.
-* The heatmap, clustering and enrichment use the full cohort. They are descriptive.
-""" + ("* Normals differ between data types. The copy-number normals are mostly blood, not breast tissue.\n"
+  No number in this report has a sampling distribution over splits or seeds behind it.
+* The test set has few {NEG} samples. Specificity and NPV depend on few cases. Where a model
+  makes no error on them, the bootstrap interval collapses to zero width: that is a property
+  of resampling an error-free vector, not evidence of certainty.
+* This test set cannot distinguish the models. See the Summary for the arithmetic.
+* **The heatmap, the clustering and the enrichment all use a {FEAT} ranking computed with the
+  class labels on the full cohort.** They are descriptive and they are not independent of the
+  labels.
+* **Processing batch is confounded with class.** Plate and tissue source site are not balanced
+  between {POS} and {NEG}, so part of the separation these models achieve could be technical
+  rather than biological, and a random split cannot separate the two.
+* **Every {NEG} sample is tissue adjacent to a tumour**, not tissue from a person without
+  cancer. Nothing here supports a diagnostic or screening interpretation.
+* Differential expression between bulk {POS} and adjacent {NEG} tissue reflects cell
+  composition as well as cell state. The enrichment below does not adjust for composition.
+* The enrichment universe includes {FEAT}s that are undetected across the cohort, and the
+  result is sensitive to that choice.
+* The pairwise tests treat every sample as independent. A few {GROUP}s contribute more than
+  one sample, which this does not account for. It changes no conclusion above.
+""" + ("* Normals differ between data types. The copy-number normals are a different tissue from the\n"
+       "  expression normals; see the sample-type codes in that section.\n"
        if enabled("copy_number") else ""))
 
 # ---- Appendix --------------------------------------------------------------------------------------

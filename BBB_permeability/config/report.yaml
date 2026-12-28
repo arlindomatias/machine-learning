@@ -67,6 +67,7 @@ inputs:
     - config/features.yaml
     - config/validation.yaml
     - config/baselines.yaml
+    - config/uncertainty.yaml
     - config/nested.yaml
     - config/calibration.yaml
     - config/expansion.yaml

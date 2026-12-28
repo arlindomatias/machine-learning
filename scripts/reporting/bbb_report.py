@@ -101,7 +101,7 @@ def cohort_sections(report, tables):
     """)
 
 
-def validation_sections(report, tables, figure):
+def validation_sections(report, tables, figure, settings):
     split = tables["split_qc"]
     shared = one(split.query(
         "design == 'holdout' and metric == 'shared_keys' and detail == 'reference_token'"
@@ -116,6 +116,10 @@ def validation_sections(report, tables, figure):
         Primary folds also group shared nonempty Bemis–Murcko scaffolds.
         Secondary grouped random folds can share scaffolds.
         Exact matching cannot exclude all near neighbors or unresolved tautomer relations.
+
+        The held-out partition was not drawn at random. Five scaffold-grouped candidate splits
+        were generated and the one whose class counts deviated least from the target fraction
+        was kept, using the labels. It is therefore the most class-balanced of five candidates.
 
         The held-out partition is structurally separated by these rules.
         One group accounts for {largest['count']:,} holdout structures.
@@ -161,7 +165,11 @@ def validation_sections(report, tables, figure):
         Outer scoring reused the baseline scaffold folds.
 
         {n_better} candidates had lower observed Brier than FS07 logistic.
-        {n_below_zero} paired intervals stayed below zero.
+        {n_below_zero} of those {len(nested)} paired intervals stayed below zero, **with no
+        adjustment for the {len(nested)} simultaneous comparisons**: about one interval in
+        twenty excludes zero by chance alone, and the weakest of the {n_below_zero} has an
+        upper bound of {nested.loc[nested.ci_upper < 0, 'ci_upper'].max():+.5f}, which any
+        adjustment would push across zero.
         None matched its specificity at the 0.5 cutoff.
     """)
     metrics_table(report, nested, columns | {"delta_brier": "Δ Brier", "ci_lower": "95% lower",
@@ -175,13 +183,21 @@ def validation_sections(report, tables, figure):
                   "Shortlist on identical strict development rows at 0.5.", digits=4)
     contrasts = tables["model_contrasts"]
     direct = one(contrasts.query("first == 'svm_FS05' and second == 'extra_FS04'"))
+    unc = settings["uncertainty"]["uncertainty"]
     report.md(f"""
         SVM minus Extra Trees was {direct.brier_first_minus_second:+.5f} Brier.
-        The paired 95% interval ran from {direct.ci_lower:+.5f} to {direct.ci_upper:+.5f}.
+        The paired {unc['confidence']:.0%} interval ran from {direct.ci_lower:+.5f} to {direct.ci_upper:+.5f}.
         This interval establishes neither superiority nor equivalence.
-        Intervals use 5,000 paired component resamples within folds.
+        Intervals use {unc['replicates']:,} paired component resamples within folds, seed {unc['seed']}.
         They condition on fixed predictions and omit refitting and selection uncertainty.
         They also lack multiplicity adjustment.
+
+        The ranking above is by Brier loss, which mixes discrimination and calibration.
+        On discrimination alone the order differs: the highest nested ROC-AUC is
+        {nested.roc_auc.max():.4f}, from
+        {one(nested.loc[nested.roc_auc == nested.roc_auc.max()]).model}/{one(nested.loc[nested.roc_auc == nested.roc_auc.max()]).representation},
+        against {one(nested.query("model == 'svm' and representation == 'FS05'")).roc_auc:.4f}
+        for the SVM on FS05 that the Brier criterion put first.
     """)
     report.table(contrasts, "All six exploratory shortlist contrasts.", digits=4, collapsed=True)
 
@@ -251,7 +267,12 @@ def diagnostic_sections(report, tables, figure, negatives):
         The settings reuse one development cohort. Changes in retained populations affect comparisons.
         No automatic abstention rule was adopted.
     """)
-    figure("applicability", "Development Brier loss versus coverage under separate filters.")
+    figure("applicability",
+           "Development Brier loss versus coverage under separate filters. The two panels are "
+           "not comparable evidence. The left filter uses similarity to the training structures, "
+           "which is independent of the model's output. The right filter uses the model's own "
+           "predicted confidence, so its falling curve is partly arithmetic: discarding the rows "
+           "where a model is unsure lowers its mean squared probability error whatever its skill.")
 
     report.h2("Interpretation and its limits")
     bits = tables["morgan_bits"].query("n_structures > 0")
@@ -289,9 +310,11 @@ def evidence_section(report, tables):
         Agreement between releases does not create independent observations.
 
         The literature screen covered {inventory.numeric_reference_tokens} reference codes.
-        R47 traced 103 upstream citations, including seven also cited directly.
         Its supplement matched {supplement['exact']} of {supplement.sum()} R47-only structures exactly.
-        The 15-source follow-up found incompatible or unresolved experimental contexts.
+        The dated trace `reports/r47_trace.md` records 103 upstream citations for R47, seven of
+        them also cited directly, and a 15-source follow-up that found incompatible or
+        unresolved experimental contexts. Those three counts are quoted from that record and
+        are not recomputed here.
         No comparable set of structure-linked primary measurements was verified.
         Experimental regression was deferred on December 20.
         Benchmarking published aggregates requires a separate decision.
@@ -309,9 +332,11 @@ def evidence_section(report, tables):
         Only {mixed} of five existing folds contained both designations.
 
         The identity-only gate confirmed {pampa.source_sids} deposited SIDs across {pampa.source_cids} CIDs.
-        Fifteen SIDs connected to the sealed holdout.
-        Incomplete tautomer enumeration affected six assay SIDs, nine development structures
-        and four holdout structures. The conservative gate cleared zero candidates.
+        The gate record `reports/pampa_overlap_gate.md`, and the `overlap_qc.tsv` it points to,
+        report 15 SIDs connected to the sealed holdout, incomplete tautomer enumeration on six
+        assay SIDs, nine development structures and four holdout structures, and zero
+        candidates cleared. Those five counts are quoted from that dated record; they are not
+        recomputed when this report is built.
         Expanded outcome access remains disabled.
         The user deferred that audit on December 21.
         The original limited audit remains descriptive evidence.
@@ -378,7 +403,7 @@ def appendix(report, project, manifest, hashes, session, frozen):
     report.table(hashes, "SHA-256 of the explicit render inputs.", collapsed=True)
 
 
-def render(report, project, manifest, tables, hashes, session):
+def render(report, project, manifest, tables, hashes, session, settings):
     frozen = one(tables["binary_freeze"])
     primary = one(tables["model_comparison"].query("model == 'svm' and representation == 'FS05'"))
     holdout = one(tables["split_qc"].query("partition == 'holdout' and metric == 'structures'"))
@@ -409,7 +434,7 @@ def render(report, project, manifest, tables, hashes, session):
         The supplementary evidence reviews support deferrals.
     """)
     cohort_sections(report, tables)
-    validation_sections(report, tables, figure)
+    validation_sections(report, tables, figure, settings)
     diagnostic_sections(report, tables, figure, negatives)
 
     report.h2("Frozen primary model")
@@ -474,6 +499,11 @@ def main():
     output = project / args.output_dir
     config = yaml.safe_load((project / "config/report.yaml").read_text(encoding="utf-8"))
     manifest = config["inputs"]
+    # Resampling counts belong to the config that produced the intervals, never to prose.
+    settings = {
+        Path(path).stem: yaml.safe_load((project / path).read_text(encoding="utf-8"))
+        for path in manifest["configuration"]
+    }
 
     rows = []
     for role, paths in manifest.items():
@@ -499,7 +529,7 @@ def main():
         f"Platform: {platform.system()} {platform.machine()}",
         *(f"{package}: {version(package)}" for package in ("pandas", "Markdown", "PyYAML")),
     ]) + "\n"
-    render(report, project, manifest, tables, hashes, session)
+    render(report, project, manifest, tables, hashes, session, settings)
     output.mkdir(parents=True, exist_ok=True)
     report.write(output / "report.html")
     (output / "session_info.txt").write_text(session, encoding="utf-8")

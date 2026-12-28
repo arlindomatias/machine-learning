@@ -43,7 +43,9 @@ Sample identifiers must align before model training.
 
 Reusable modules live in the repository-level
 [`scripts/expression_classification/`](../scripts/expression_classification).
-They contain nothing specific to this dataset.
+They are shared, not generic: the five class names are fixed in `CLASS_ORDER` and in
+`report.py`, and `config.yaml` must declare the same ones. Another dataset would need those
+edited.
 
 ## Running
 
@@ -90,6 +92,22 @@ Every protocol was frozen before the corresponding training.
 
 Selection used validation macro F1 only. The test partition was opened once, after both
 confirmatory models were frozen. Everything after the initial comparison is exploratory.
+
+**Validation saturated.** Almost every candidate reached validation macro F1 1.000, so the
+criterion could not discriminate and the tie-breaking rules of the protocols chose every
+hyperparameter of all six pipelines. The published settings are defaults reached by grid
+order, not selections that beat an alternative.
+
+**No model difference is established.** The six models make between one and three errors on
+121 test samples. The confirmatory comparison could not have reached significance at that
+size: with logistic regression missing two samples, even a perfect model would differ on two,
+and an exact paired test on two discordant samples cannot give a two-sided p below 0.5. The
+answer to the project question is **cannot be determined here**, not that the MLP is slightly
+better.
+
+**Batch or site may be confounded with tumour type.** The five types were collected and
+processed by different centres. The dataset carries no batch, plate or site column, and a
+random split cannot separate a technical effect from a biological one.
 
 ## Status
 
