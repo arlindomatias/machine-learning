@@ -1,0 +1,7 @@
+universe	direction	universe_size	features_tested	pathways
+all	both	20531	100	23
+all	up	20531	35	56
+all	down	20531	65	0
+detected	both	18634	100	13
+detected	up	18634	35	55
+detected	down	18634	65	0

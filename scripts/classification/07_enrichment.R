@@ -1,8 +1,18 @@
 # ============================================================
 # SCRIPT 07 (optional module `enrichment`): Reactome over-representation of the top full-cohort
-# features. Uses the Entrez ids in features.csv; universe = every measured feature with an Entrez id.
-# Config modules.enrichment: organism (ReactomePA: human | rat | mouse | celegans | yeast | zebrafish
-# | fly), padj_cutoff, show_category.
+# features. Uses the Entrez ids in features.csv.
+#
+# The primary analysis is unchanged: every measured feature with an Entrez id as the universe,
+# and the top features of both directions pooled. Two sensitivities are published beside it,
+# because the pathway list depends strongly on both choices:
+#   - universe: every annotated feature, against features detected in at least
+#     `detected_min_fraction` of the samples. Hundreds of features are zero everywhere, and an
+#     over-representation test treats them as measurable background.
+#   - direction: the pooled set against the up and down features separately. A pooled list
+#     cannot say which direction carries the signal.
+#
+# Config modules.enrichment: organism (ReactomePA: human | rat | mouse | celegans | yeast |
+# zebrafish | fly), padj_cutoff, show_category, detected_min_fraction.
 # ============================================================
 source(file.path(snakemake@scriptdir, "00_common.R"))
 suppressPackageStartupMessages({
@@ -11,18 +21,62 @@ suppressPackageStartupMessages({
 })
 
 ecfg <- cfg$modules$enrichment
-top <- fread(inp$top_genes, colClasses = list(character = "entrez"))
+min_fraction <- ecfg$detected_min_fraction %||% 0.2
+X <- read_expression(inp$expression)
 features <- read_features(inp$features)
-universe <- unique(na.omit(features$entrez))
-genes <- unique(na.omit(top$entrez[top$entrez != ""]))
-message("Top features with an Entrez id: ", length(genes), " of ", nrow(top), " | universe: ", length(universe))
-if (length(universe) == 0) stop("No Entrez ids in features.csv: disable modules.enrichment or annotate the features")
+top <- fread(inp$top_genes, colClasses = list(character = "entrez"))
 
-ora <- enrichPathway(gene = genes, universe = universe, organism = ecfg$organism %||% "human",
-                     pvalueCutoff = ecfg$padj_cutoff, pAdjustMethod = "BH", readable = TRUE)
-res <- if (is.null(ora)) data.table() else as.data.table(as.data.frame(ora))
+annotated <- function(ids) unique(ids[!is.na(ids) & ids != ""])
+detected <- colMeans(X > 0) >= min_fraction
+stopifnot(identical(colnames(X), as.character(features$feature_id)))
+
+universes <- list(
+  all = annotated(features$entrez),
+  detected = annotated(features$entrez[detected])
+)
+sets <- list(
+  both = top,
+  up = top[log2_fold_change > 0],
+  down = top[log2_fold_change < 0]
+)
+message("Universes: all ", length(universes$all), ", detected in >= ", min_fraction,
+        " of samples ", length(universes$detected))
+if (length(universes$all) == 0)
+  stop("No Entrez ids in features.csv: disable modules.enrichment or annotate the features")
+
+enrich <- function(genes, universe) {
+  enrichPathway(gene = genes, universe = universe, organism = ecfg$organism %||% "human",
+                pvalueCutoff = ecfg$padj_cutoff, pAdjustMethod = "BH", readable = TRUE)
+}
+as_table <- function(ora) if (is.null(ora)) data.table() else as.data.table(as.data.frame(ora))
+
+summaries <- list()
+variants <- list()
+for (universe_name in names(universes)) {
+  for (direction in names(sets)) {
+    genes <- annotated(sets[[direction]]$entrez)
+    result <- as_table(enrich(genes, universes[[universe_name]]))
+    message(universe_name, " / ", direction, ": ", length(genes), " features, ",
+            nrow(result), " pathways")
+    summaries[[length(summaries) + 1]] <- data.table(
+      universe = universe_name, direction = direction,
+      universe_size = length(universes[[universe_name]]),
+      features_tested = length(genes), pathways = nrow(result))
+    if (nrow(result))
+      variants[[length(variants) + 1]] <- cbind(
+        data.table(universe = universe_name, direction = direction), result)
+  }
+}
+write_tsv(rbindlist(summaries), out$summary)
+write_tsv(rbindlist(variants, fill = TRUE), out$variants)
+
+# The primary analysis, written and plotted exactly as before.
+genes <- annotated(top$entrez)
+ora <- enrich(genes, universes$all)
+res <- as_table(ora)
 write_tsv(res, out$table)
-message("Reactome pathways with adjusted p < ", ecfg$padj_cutoff, ": ", nrow(res))
+message("Primary (all features, both directions), adjusted p < ", ecfg$padj_cutoff, ": ",
+        nrow(res), " pathways")
 
 # <figure name="reactome_dotplot">
 if (nrow(res) >= 1) {

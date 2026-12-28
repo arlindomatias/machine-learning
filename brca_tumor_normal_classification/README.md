@@ -68,7 +68,7 @@ To add a new method, see [`../scripts/classification/README.md`](../scripts/clas
 | `classify`, `classify_with_genes` (one job per model) | `04_classification.R` + `models/<method>.R` | `results/classification/<model>_{predictions,metrics,confusion_matrix}.tsv`, `plots/classification/<model>_confusion_matrix.png`, `data/models/<model>.rds`; methods with per-gene weights also write `<model>_genes.{tsv,png}` |
 | `compare_models` | `05_compare_models.R` | `results/classification/{model_comparison,bootstrap_ci,pairwise_tests,misclassified_samples}.tsv`, `plots/classification/{model_comparison,roc_curves,calibration,misclassified_samples}.png` |
 | `clustering` (one job per method) | `06_clustering.R` | `results/clustering/<method>_{assignments,contingency}.tsv`, `plots/clustering/<method>_clusplot.png` |
-| `enrichment` | `07_enrichment.R` | `results/enrichment/reactome.tsv`, `plots/enrichment/reactome_{dotplot,emapplot}.png` |
+| `enrichment` | `07_enrichment.R` | `results/enrichment/reactome{,_sensitivity,_variants}.tsv`, `plots/enrichment/reactome_{dotplot,emapplot}.png` |
 | `copy_number` | `08_copy_number.R` | `results/copy_number/per_sample.tsv`, `plots/copy_number/fraction_genome_altered.png` |
 | `baselines` | `09_baselines.R` | `results/baselines/{baselines,single_feature_scan,top_single_features}.tsv` |
 | `session_info`, `report` | `session_info.R`, `report.py` | `reports/sessionInfo.txt`, `reports/report.html` |
@@ -96,3 +96,8 @@ Scripts are in `../scripts/classification/`. Rules are defined in its `workflow.
     20,228 genes pass 0.95 on their own. The baselines were added on 2026-12-28 after a repository audit; they are
     descriptive, competed for nothing and changed no published result.
 - **Descriptive steps.** The full-cohort ranking is used only by the heatmap, clustering and enrichment.
+- **Enrichment sensitivity.** The pathway list depends on two choices, and both are published in
+  `results/enrichment/reactome_sensitivity.tsv`. Universe: 23 pathways over all 20,531 annotated genes against 13
+  over the 18,634 detected in at least 20 per cent of samples. Direction: the 35 genes higher in tumour give 56
+  pathways and the 65 lower give none, so the whole signal comes from the minority of the list. The primary
+  analysis, all genes and both directions pooled, is unchanged.

@@ -146,6 +146,10 @@ modules:
     organism: human
     padj_cutoff: 0.05
     show_category: 30
+    # Second universe of the sensitivity, added 2026-12-28 after the audit (COD-007, SCI-005):
+    # features detected above zero in at least this share of samples. The pathway list depends
+    # strongly on the universe and on pooling the two directions, so both are published.
+    detected_min_fraction: 0.20
   copy_number:              # TCGA Firehose segments only
     enabled: true
     file: BRCA.snp__genome_wide_snp_6__broad_mit_edu__Level_3__segmented_scna_minus_germline_cnv_hg19__seg.seg

@@ -78,6 +78,7 @@ features = pd.read_csv(inp.features)
 baselines = read_tsv(inp.baselines)
 baseline_scan = read_tsv(inp.baseline_scan)
 reactome = read_tsv(inp.reactome) if enabled("enrichment") else pd.DataFrame()
+enrich_sens = read_tsv(inp.enrichment_sensitivity) if enabled("enrichment") else pd.DataFrame()
 cn = read_tsv(inp.copy_number) if enabled("copy_number") else pd.DataFrame()
 confusion = by_stem(inp.confusion, "_confusion_matrix.tsv")
 gene_tables = by_stem(inp.genes, "_genes.tsv")
@@ -443,11 +444,8 @@ if enabled("enrichment"):
 
     * Test: over-representation of the top {n_top} {FEAT}s, with ReactomePA.
     * Universe: every measured {FEAT} with an Entrez id, **including {FEAT}s that are
-      undetected across the whole cohort**. Restricting the universe to detected {FEAT}s
-      changes which pathways pass the cutoff, so this result is sensitive to that choice.
+      undetected across the whole cohort**.
     * Adjustment: Benjamini-Hochberg.
-    * The input mixes {FEAT}s higher in {POS} with {FEAT}s lower in {POS}, in one list. The
-      two directions are not tested separately, so no pathway below can be read as up or down.
     * The input list was selected using the class labels on the full cohort. The enrichment
       describes that list; it is not an independent result.
     * Bulk {POS} and adjacent {NEG} tissue differ in cell composition as well as cell state.
@@ -458,6 +456,40 @@ if enabled("enrichment"):
     if len(reactome):
         r.table(reactome[["Description", "GeneRatio", "BgRatio", "p.adjust", "geneID"]],
                 "Enriched Reactome pathways.", max_rows=30, collapsed=True)
+
+    r.h3("Two choices decide this list")
+    primary = enrich_sens.query("universe == 'all' and direction == 'both'").iloc[0]
+    detected = enrich_sens.query("universe == 'detected' and direction == 'both'").iloc[0]
+    up = enrich_sens.query("universe == 'all' and direction == 'up'").iloc[0]
+    down = enrich_sens.query("universe == 'all' and direction == 'down'").iloc[0]
+    share = MODULES["enrichment"].get("detected_min_fraction", 0.2)
+    r.md(f"""
+    The pathway list above is not a property of the data alone. It depends on the universe and
+    on pooling the two directions, and both choices move it:
+
+    * **Universe.** With every annotated {FEAT} as background,
+      {int(primary['universe_size']):,} of them, the test returns
+      **{int(primary['pathways'])}** pathways. Restricted to {FEAT}s detected above zero in at
+      least {share:.0%} of samples, {int(detected['universe_size']):,} of them, it returns
+      **{int(detected['pathways'])}**. Hundreds of {FEAT}s are zero in every sample, and an
+      over-representation test counts them as measurable background either way.
+    * **Direction.** The pooled list mixes both directions. Tested apart, the
+      {int(up['features_tested'])} {FEAT}s higher in {POS} give **{int(up['pathways'])}**
+      pathways and the {int(down['features_tested'])} lower in {POS} give
+      **{int(down['pathways'])}**. The majority of the list therefore contributes nothing, and
+      every pathway above comes from the minority that is higher in {POS}.
+
+    Neither variant is presented as the right answer. The first row of the table below is the
+    analysis above; the others say how far the result travels.
+    """)
+    r.table(enrich_sens.rename(columns={
+                "universe": "Universe", "direction": "Direction",
+                "universe_size": "Universe size", "features_tested": f"{FEAT.capitalize()}s tested",
+                "pathways": "Pathways"}),
+            f"Enriched Reactome pathways under each universe and direction, adjusted "
+            f"p < {MODULES['enrichment']['padj_cutoff']}. Source: "
+            f"`results/enrichment/reactome_sensitivity.tsv`; the pathways themselves are in "
+            f"`reactome_variants.tsv`.")
 
 # ---- Copy number ---------------------------------------------------------------------------------
 if enabled("copy_number"):
@@ -531,7 +563,10 @@ outputs = [
     ("results/baselines/top_single_features.tsv", f"The 50 best single {FEAT}s, each with one threshold"),
     *([("results/clustering/<method>_{assignments,contingency}.tsv", "Per-method clustering outputs")]
       if enabled("clustering") else []),
-    *([("results/enrichment/reactome.tsv", "Reactome enrichment")] if enabled("enrichment") else []),
+    *([("results/enrichment/reactome.tsv", "Reactome enrichment"),
+       ("results/enrichment/reactome_{sensitivity,variants}.tsv",
+        "Pathway counts and pathways under each universe and direction")]
+      if enabled("enrichment") else []),
     *([("results/copy_number/per_sample.tsv", "Per-sample copy-number summary")] if enabled("copy_number") else []),
     ("data/models/<model>.rds", "Fitted model objects, not versioned"),
 ]

@@ -288,10 +288,13 @@ rule clustering:
 rule enrichment:
     input:
         features=rules.prepare.output.features,
+        expression=rules.prepare.output.expression,
         top_genes=rules.feature_selection.output.top_genes,
         common=COMMON,
     output:
         table="results/enrichment/reactome.tsv",
+        summary="results/enrichment/reactome_sensitivity.tsv",
+        variants="results/enrichment/reactome_variants.tsv",
         dotplot="plots/enrichment/reactome_dotplot.png",
         emapplot="plots/enrichment/reactome_emapplot.png",
     params:
@@ -415,6 +418,7 @@ def report_input(_):
     )
     if enabled("enrichment"):
         d["reactome"] = rules.enrichment.output.table
+        d["enrichment_sensitivity"] = rules.enrichment.output.summary
         d["plots"] += [rules.enrichment.output.dotplot, rules.enrichment.output.emapplot]
     if enabled("copy_number"):
         d["copy_number"] = rules.copy_number.output.per_sample
