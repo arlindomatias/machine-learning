@@ -1,0 +1,150 @@
+{
+  "manifest_sha256": "2b31dea12a714a19607e25945bb99437f8c58aa7a5584ce2b213c6ec3e1cc0e2",
+  "preprocessing_sha256": "42a8835640889093dbcc691f63a1d8b1879fcba646e478bc6124601c13c5ca12",
+  "models": {
+    "logistic": {
+      "selected_config": {
+        "C": 0.01,
+        "penalty": "l2",
+        "solver": "lbfgs",
+        "max_iter": 2000,
+        "seed": 42
+      },
+      "candidates": [
+        {
+          "config": {
+            "C": 0.01,
+            "penalty": "l2",
+            "solver": "lbfgs",
+            "max_iter": 2000,
+            "seed": 42
+          },
+          "status": "ok",
+          "validation_macro_f1": 1.0,
+          "warnings": [],
+          "error": null
+        },
+        {
+          "config": {
+            "C": 0.1,
+            "penalty": "l2",
+            "solver": "lbfgs",
+            "max_iter": 2000,
+            "seed": 42
+          },
+          "status": "ok",
+          "validation_macro_f1": 1.0,
+          "warnings": [],
+          "error": null
+        },
+        {
+          "config": {
+            "C": 1,
+            "penalty": "l2",
+            "solver": "lbfgs",
+            "max_iter": 2000,
+            "seed": 42
+          },
+          "status": "ok",
+          "validation_macro_f1": 1.0,
+          "warnings": [],
+          "error": null
+        },
+        {
+          "config": {
+            "C": 10,
+            "penalty": "l2",
+            "solver": "lbfgs",
+            "max_iter": 2000,
+            "seed": 42
+          },
+          "status": "ok",
+          "validation_macro_f1": 1.0,
+          "warnings": [],
+          "error": null
+        }
+      ],
+      "versions": {
+        "python": "3.13.9",
+        "numpy": "2.3.5",
+        "pandas": "2.3.3",
+        "scikit-learn": "1.7.2"
+      }
+    },
+    "mlp": {
+      "selected_config": {
+        "learning_rate": 0.001,
+        "hidden_units": [
+          256,
+          128,
+          64
+        ],
+        "dropout": [
+          0.4,
+          0.3
+        ],
+        "batch_size": 32,
+        "max_epochs": 100,
+        "patience": 12,
+        "seed": 42,
+        "input_dim": 1000
+      },
+      "candidates": [
+        {
+          "config": {
+            "learning_rate": 0.001,
+            "hidden_units": [
+              256,
+              128,
+              64
+            ],
+            "dropout": [
+              0.4,
+              0.3
+            ],
+            "batch_size": 32,
+            "max_epochs": 100,
+            "patience": 12,
+            "seed": 42,
+            "input_dim": 1000
+          },
+          "status": "ok",
+          "validation_macro_f1": 1.0,
+          "warnings": [],
+          "error": null
+        },
+        {
+          "config": {
+            "learning_rate": 0.0003,
+            "hidden_units": [
+              256,
+              128,
+              64
+            ],
+            "dropout": [
+              0.4,
+              0.3
+            ],
+            "batch_size": 32,
+            "max_epochs": 100,
+            "patience": 12,
+            "seed": 42,
+            "input_dim": 1000
+          },
+          "status": "ok",
+          "validation_macro_f1": 1.0,
+          "warnings": [],
+          "error": null
+        }
+      ],
+      "versions": {
+        "python": "3.13.9",
+        "numpy": "2.3.5",
+        "pandas": "2.3.3",
+        "scikit-learn": "1.7.2",
+        "tensorflow": "2.22.1",
+        "keras": "3.16.0"
+      }
+    }
+  }
+}

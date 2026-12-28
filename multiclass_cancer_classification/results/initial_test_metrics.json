@@ -1,0 +1,176 @@
+{
+  "evaluated_at_utc": "2026-12-28T15:39:12.879629+00:00",
+  "manifest_sha256": "2b31dea12a714a19607e25945bb99437f8c58aa7a5584ce2b213c6ec3e1cc0e2",
+  "preprocessing_sha256": "42a8835640889093dbcc691f63a1d8b1879fcba646e478bc6124601c13c5ca12",
+  "validation_record_sha256": "ee24d1a45b63c7e61b5874830488c07d35e2bbda7f7d239cc1791c519ea838b3",
+  "model_sha256": {
+    "logistic": "1aa65704e128085236c53f7a0df2a0f44a4d846a1d12656ecc5e9b5422f53476",
+    "mlp": "7425b8a63f6587041d431452737653486fa4b3c4426cfb2e9886b2577d7606a0"
+  },
+  "test_sample_count": 121,
+  "class_order": [
+    "BRCA",
+    "COAD",
+    "KIRC",
+    "LUAD",
+    "PRAD"
+  ],
+  "metrics": {
+    "logistic": {
+      "accuracy": 0.9834710743801653,
+      "macro_f1": 0.986122962341858,
+      "per_class": {
+        "BRCA": {
+          "precision": 0.9574468085106383,
+          "recall": 1.0,
+          "f1": 0.9782608695652174,
+          "support": 45
+        },
+        "COAD": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        "KIRC": {
+          "precision": 1.0,
+          "recall": 0.9545454545454546,
+          "f1": 0.9767441860465116,
+          "support": 22
+        },
+        "LUAD": {
+          "precision": 1.0,
+          "recall": 0.9523809523809523,
+          "f1": 0.975609756097561,
+          "support": 21
+        },
+        "PRAD": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 21
+        }
+      },
+      "undefined_metrics": "zero_division=0",
+      "confusion_matrix": [
+        [
+          45,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          12,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          21,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          20,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          21
+        ]
+      ]
+    },
+    "mlp": {
+      "accuracy": 0.9917355371900827,
+      "macro_f1": 0.99292414902171,
+      "per_class": {
+        "BRCA": {
+          "precision": 0.9782608695652174,
+          "recall": 1.0,
+          "f1": 0.989010989010989,
+          "support": 45
+        },
+        "COAD": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        "KIRC": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 22
+        },
+        "LUAD": {
+          "precision": 1.0,
+          "recall": 0.9523809523809523,
+          "f1": 0.975609756097561,
+          "support": 21
+        },
+        "PRAD": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 21
+        }
+      },
+      "undefined_metrics": "zero_division=0",
+      "confusion_matrix": [
+        [
+          45,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          12,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          22,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          20,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          21
+        ]
+      ]
+    }
+  },
+  "primary_contrast": {
+    "point_difference": 0.006801186679851967,
+    "ci_lower": 0.0,
+    "ci_upper": 0.02108575924468925,
+    "n_resamples": 2000,
+    "seed": 42,
+    "method": "paired class-stratified percentile bootstrap; conditional on fixed models"
+  }
+}
