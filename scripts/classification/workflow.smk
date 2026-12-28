@@ -24,6 +24,14 @@ RAW = os.path.join(os.environ["DATA"], config["input"]["dir"])
 MODELS = list(config["models"])
 MODULES = config.get("modules", {})
 
+# Sourced at runtime by every R step, so they must be rule inputs: Snakemake's `code` trigger
+# only sees the `script:` file itself.
+COMMON = f"{SCRIPTS}/00_common.R"
+# inputs/tcga.R is sourced by the Firehose adapter and by 08_copy_number.R.
+ADAPTER_HELPERS = (
+    [f"{SCRIPTS}/inputs/tcga.R"] if config["input"]["format"] == "firehose_rsem" else []
+)
+
 
 def enabled(module):
     return MODULES.get(module, {}).get("enabled", False)
@@ -43,6 +51,22 @@ CLUSTERING = MODULES["clustering"]["methods"] if enabled("clustering") else []
 
 def one_of(ids):
     return "|".join(ids) if ids else "^$"
+
+
+# Every R step reads `snakemake@config` at runtime through 00_common.R, so Snakemake's `code`
+# trigger cannot see a changed setting. Each rule therefore declares the config subset its
+# script actually reads as `params: settings`, which makes the `params` trigger fire on a real
+# change and leaves every other rule alone. 00_common.R checks that the subset still equals the
+# config, so the declaration cannot drift from what the script reads.
+def settings(*keys, model=None):
+    chosen = {key: config.get(key) for key in keys}
+    if model is not None:
+        chosen["model"] = config["models"][model]
+    return chosen
+
+
+def module_settings(name):
+    return {"module": MODULES.get(name, {})}
 
 
 def raw_input_files():
@@ -80,10 +104,14 @@ rule prepare:
     input:
         **raw_input_files(),
         adapter=f"{SCRIPTS}/inputs/{config['input']['format']}.R",
+        common=COMMON,
+        helpers=ADAPTER_HELPERS,
     output:
         expression="data/expression.rds",
         samples="data/samples.csv",
         features="data/features.csv",
+    params:
+        settings=settings("input", "classes", "seed"),
     conda:
         ENV
     log:
@@ -100,9 +128,12 @@ rule split:
         expression=rules.prepare.output.expression,
         samples=rules.prepare.output.samples,
         features=rules.prepare.output.features,
+        common=COMMON,
     output:
         split="data/train_test_split.csv",
         ranking="results/classification/bss_wss_ranking_train.tsv",
+    params:
+        settings=settings("split", "classes", "seed"),
     conda:
         ENV
     log:
@@ -119,9 +150,12 @@ rule feature_selection:
         expression=rules.prepare.output.expression,
         samples=rules.prepare.output.samples,
         features=rules.prepare.output.features,
+        common=COMMON,
     output:
         top_genes="results/feature_selection/top_genes_full_cohort.tsv",
         heatmap="plots/feature_selection/heatmap_top_genes.png",
+    params:
+        settings=settings("feature_selection", "classes", "feature_name", "seed"),
     conda:
         ENV
     log:
@@ -144,7 +178,12 @@ CLASSIFY_INPUT = dict(
     split=rules.split.output.split,
     ranking=rules.split.output.ranking,
     method=method_file,
+    common=COMMON,
 )
+
+
+def classify_settings(wildcards):
+    return settings("evaluation", "classes", "feature_name", "seed", model=wildcards.model)
 CLASSIFY_OUTPUT = dict(
     model="data/models/{model}.rds",
     predictions="results/classification/{model}_predictions.tsv",
@@ -159,6 +198,8 @@ rule classify:
         **CLASSIFY_INPUT,
     output:
         **CLASSIFY_OUTPUT,
+    params:
+        settings=classify_settings,
     wildcard_constraints:
         model=one_of(PLAIN_MODELS),
     conda:
@@ -176,6 +217,8 @@ rule classify_with_genes:
         **CLASSIFY_OUTPUT,
         genes="results/classification/{model}_genes.tsv",
         genes_plot="plots/classification/{model}_genes.png",
+    params:
+        settings=classify_settings,
     wildcard_constraints:
         model=one_of(GENE_MODELS),
     conda:
@@ -194,6 +237,7 @@ rule compare_models:
     input:
         metrics=expand("results/classification/{model}_metrics.tsv", model=MODELS),
         predictions=expand("results/classification/{model}_predictions.tsv", model=MODELS),
+        common=COMMON,
     output:
         comparison="results/classification/model_comparison.tsv",
         bootstrap="results/classification/bootstrap_ci.tsv",
@@ -203,6 +247,8 @@ rule compare_models:
         roc_plot="plots/classification/roc_curves.png",
         calibration_plot="plots/classification/calibration.png",
         errors_plot="plots/classification/misclassified_samples.png",
+    params:
+        settings=settings("evaluation", "models", "classes", "group_name", "seed"),
     conda:
         ENV
     log:
@@ -219,10 +265,13 @@ rule clustering:
         expression=rules.prepare.output.expression,
         samples=rules.prepare.output.samples,
         top_genes=rules.feature_selection.output.top_genes,
+        common=COMMON,
     output:
         assignments="results/clustering/{method}_assignments.tsv",
         contingency="results/clustering/{method}_contingency.tsv",
         clusplot="plots/clustering/{method}_clusplot.png",
+    params:
+        settings={**settings("classes", "seed"), **module_settings("clustering")},
     wildcard_constraints:
         method=one_of(CLUSTERING),
     conda:
@@ -240,10 +289,13 @@ rule enrichment:
     input:
         features=rules.prepare.output.features,
         top_genes=rules.feature_selection.output.top_genes,
+        common=COMMON,
     output:
         table="results/enrichment/reactome.tsv",
         dotplot="plots/enrichment/reactome_dotplot.png",
         emapplot="plots/enrichment/reactome_emapplot.png",
+    params:
+        settings=module_settings("enrichment"),
     conda:
         ENV
     log:
@@ -258,9 +310,13 @@ rule enrichment:
 rule copy_number:
     input:
         copy_number=os.path.join(RAW, MODULES.get("copy_number", {}).get("file", "")),
+        common=COMMON,
+        helpers=f"{SCRIPTS}/inputs/tcga.R",
     output:
         per_sample="results/copy_number/per_sample.tsv",
         fga_plot="plots/copy_number/fraction_genome_altered.png",
+    params:
+        settings={**settings("classes"), **module_settings("copy_number")},
     conda:
         ENV
     log:
@@ -281,11 +337,13 @@ rule baselines:
         features=rules.prepare.output.features,
         split=rules.split.output.split,
         ranking=rules.split.output.ranking,
-        config="config.yaml",
+        common=COMMON,
     output:
         baselines="results/baselines/baselines.tsv",
         scan="results/baselines/single_feature_scan.tsv",
         top_single="results/baselines/top_single_features.tsv",
+    params:
+        settings=settings("baselines", "classes", "feature_name", "seed"),
     conda:
         ENV
     log:
@@ -295,8 +353,13 @@ rule baselines:
 
 
 rule session_info:
+    input:
+        common=COMMON,
+        methods=sorted({f"{SCRIPTS}/models/{m['method']}.R" for m in config["models"].values()}),
     output:
         session="reports/sessionInfo.txt",
+    params:
+        settings=settings("models"),
     conda:
         ENV
     log:

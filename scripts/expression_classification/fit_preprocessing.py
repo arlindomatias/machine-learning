@@ -26,14 +26,20 @@ def main() -> None:
 
     preprocessor = FeaturePreprocessor(n_features=config["preprocessing"]["n_features"])
     preprocessor.fit(train_features)
+    # Written beside the target and renamed only after the digest matches, so a mismatch
+    # cannot delete the frozen bundle. Snakemake removes the outputs of a failed job.
     path = preprocessing_path(project)
     path.parent.mkdir(parents=True, exist_ok=True)
-    preprocessor.save(path)
-
-    digest = file_sha256(path)
-    expected = config["frozen"]["preprocessing_sha256"]
-    if digest != expected:
-        raise ValueError(f"Preprocessing SHA-256 changed: {digest} instead of {expected}")
+    pending = path.with_name(path.name + ".pending")
+    try:
+        preprocessor.save(pending)
+        digest = file_sha256(pending)
+        expected = config["frozen"]["preprocessing_sha256"]
+        if digest != expected:
+            raise ValueError(f"Preprocessing SHA-256 changed: {digest} instead of {expected}")
+        pending.replace(path)
+    finally:
+        pending.unlink(missing_ok=True)
     print(
         f"{path.relative_to(project)}: {len(preprocessor.selected_columns_)} features, "
         f"sha256 {digest}"

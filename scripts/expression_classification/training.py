@@ -342,10 +342,14 @@ def train_logistic_candidates(
             if score > best_score:
                 best_model, best_config, best_score = model, config, score
         except Exception as exc:
+            # The grid is frozen by a protocol, so a candidate that raises is a broken run,
+            # not a result. Carrying on would silently select the next candidate: every
+            # validation score ties at 1.000, so the order alone would decide and nothing in
+            # the released report would say a candidate had failed.
             record.update(status="failed", error=f"{type(exc).__name__}: {exc}")
+            candidates.append(record)
+            raise RuntimeError(f"Candidate {config} of a frozen grid failed: {exc}") from exc
         candidates.append(record)
-    if best_model is None:
-        raise RuntimeError(f"All logistic candidates failed: {candidates}")
     return TrainingResult(best_model, "logistic", best_config, candidates, _versions())
 
 
@@ -378,11 +382,15 @@ def train_svm_candidates(
             if score > best_score:
                 best_model, best_config, best_score = model, config, score
         except Exception as exc:
+            # The grid is frozen by a protocol, so a candidate that raises is a broken run,
+            # not a result. Carrying on would silently select the next candidate: every
+            # validation score ties at 1.000, so the order alone would decide and nothing in
+            # the released report would say a candidate had failed.
             record.update(status="failed", error=f"{type(exc).__name__}: {exc}")
+            candidates.append(record)
+            raise RuntimeError(f"Candidate {config} of a frozen grid failed: {exc}") from exc
         record["warnings"] = [str(w.message) for w in captured]
         candidates.append(record)
-    if best_model is None:
-        raise RuntimeError(f"All SVM candidates failed: {candidates}")
     return TrainingResult(best_model, "svm", best_config, candidates, _versions())
 
 
@@ -416,11 +424,15 @@ def train_forest_candidates(
             if score > best_score:
                 best_model, best_config, best_score = model, config, score
         except Exception as exc:
+            # The grid is frozen by a protocol, so a candidate that raises is a broken run,
+            # not a result. Carrying on would silently select the next candidate: every
+            # validation score ties at 1.000, so the order alone would decide and nothing in
+            # the released report would say a candidate had failed.
             record.update(status="failed", error=f"{type(exc).__name__}: {exc}")
+            candidates.append(record)
+            raise RuntimeError(f"Candidate {config} of a frozen grid failed: {exc}") from exc
         record["warnings"] = [str(w.message) for w in captured]
         candidates.append(record)
-    if best_model is None:
-        raise RuntimeError(f"All forest candidates failed: {candidates}")
     return TrainingResult(best_model, "forest", best_config, candidates, _versions())
 
 
@@ -467,10 +479,14 @@ def train_mlp_candidates(
             if score > best_score:
                 best_model, best_config, best_score = model, config, score
         except Exception as exc:
+            # The grid is frozen by a protocol, so a candidate that raises is a broken run,
+            # not a result. Carrying on would silently select the next candidate: every
+            # validation score ties at 1.000, so the order alone would decide and nothing in
+            # the released report would say a candidate had failed.
             record.update(status="failed", error=f"{type(exc).__name__}: {exc}")
+            candidates.append(record)
+            raise RuntimeError(f"Candidate {config} of a frozen grid failed: {exc}") from exc
         candidates.append(record)
-    if best_model is None:
-        raise RuntimeError(f"All MLP candidates failed: {candidates}")
     return TrainingResult(best_model, "mlp", best_config, candidates, _versions(tf))
 
 

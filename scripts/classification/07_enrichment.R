@@ -38,7 +38,19 @@ if (nrow(res) >= 2) {
 }
 # </figure>
 
-# Steps without results still create their declared outputs.
-for (f in c(out$dotplot, out$emapplot)) if (!file.exists(f)) {
-  png(f, width = 600, height = 200); plot.new(); text(0.5, 0.5, "No enriched pathways"); invisible(dev.off())
+# Steps without results still create their declared outputs. The placeholder may only claim
+# that no pathway was enriched when that is true. A missing file with pathways present means
+# the plot failed, and that must stop the rule instead of being published as an empty result.
+# One pathway cannot make a term-similarity map, which is a property of the result, not a
+# failure, so it gets its own text.
+placeholder <- function(path, text) {
+  png(path, width = 600, height = 220); plot.new(); text(0.5, 0.5, text); invisible(dev.off())
+}
+if (!file.exists(out$dotplot)) {
+  if (nrow(res) >= 1) stop("The dotplot failed although ", nrow(res), " pathways are enriched")
+  placeholder(out$dotplot, "No enriched pathways")
+}
+if (!file.exists(out$emapplot)) {
+  if (nrow(res) >= 2) stop("The enrichment map failed although ", nrow(res), " pathways are enriched")
+  placeholder(out$emapplot, if (nrow(res) == 1) "Only one enriched pathway" else "No enriched pathways")
 }

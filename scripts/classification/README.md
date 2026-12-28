@@ -149,6 +149,24 @@ To add a method:
 3. Add its package to `envs/ml.yaml` and regenerate `envs/ml.linux-64.pin.txt`. Install the new package with
    `--freeze-installed` on top of the current pin, so existing versions do not change.
 
+## What makes a rule rerun
+
+The R steps read `snakemake@config` at runtime through `00_common.R`, so Snakemake's `code` trigger cannot see a
+changed setting. Every rule therefore declares the config subset its script reads as `params: settings`, built by
+`settings()` in `workflow.smk`, and `00_common.R` stops the run if that subset no longer equals the config. The
+helpers each script sources, `00_common.R` and `inputs/tcga.R`, are declared as `input` for the same reason.
+
+Editing `config.yaml` therefore reruns exactly the affected rules, and nothing else:
+
+| Change | Rules rerun |
+|---|---|
+| `seed` | everything except `copy_number` and `session_info` |
+| a model's options, for example `ntree` | only that model, plus `session_info`, `compare_models`, `report` |
+| `feature_selection.n_top` | `feature_selection`, `clustering`, `enrichment`, `report` |
+| `split.test_fraction` | `split`, `baselines`, every model, `compare_models`, `report` |
+| `evaluation.bootstrap` | every model, `compare_models`, `report` |
+| `00_common.R` | every rule |
+
 ## Files
 
 | File | Role |

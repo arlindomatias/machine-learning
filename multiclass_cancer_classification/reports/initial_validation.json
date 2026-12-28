@@ -360,7 +360,7 @@
         "tensorflow": "2.21.0",
         "keras": "3.15.1"
       },
-      "model_sha256": "fd8a4b5d32200369efbd8b1e2f0ff8eed893fc212f30e453469a4bd9ec3359ae"
+      "model_sha256": "caf73a1ee10a0144a3cd1de5f15215f0570d463184c999d451854ecf38b4783c"
     }
   }
 }

@@ -58,7 +58,25 @@ snakemake --use-conda --cores 2
 ```
 
 The `split` and `preprocess` rules compare their output against the SHA-256 values in
-`config.yaml` and stop the run when either changes.
+`config.yaml` and stop the run when either changes. Each writes beside its target and renames
+only after the digest matches, so a mismatch cannot delete the frozen file.
+
+`evaluate` verifies what it actually used. It hashes the manifest and the preprocessing bundle
+against `config.yaml`, and every model, reducer and reduced-space scaler against the digests
+the validation record pinned, before it scores anything. The measured digests go into
+`reports/<stage>_test_metrics.json`, so that record certifies the files this run read rather
+than repeating the config.
+
+Each rule depends only on the modules its entry point imports, so editing a plot helper rebuilds
+the figures and the report and retrains nothing:
+
+| Change | Rules rerun |
+|---|---|
+| `figures.py` | `figures`, `report` |
+| `predict.py` or `evaluation.py` | `evaluate`, `tables`, `figures`, `report` |
+| `training.py` | `train`, and everything after it |
+| `baselines.py` | `baselines`, `report` |
+| `config.yaml` | every rule, because every rule reads it |
 
 `envs/multiclass-cancer.yaml` takes every package from conda-forge, so
 `envs/multiclass-cancer.linux-64.pin.txt` records all 168 of them and nothing comes from pip.

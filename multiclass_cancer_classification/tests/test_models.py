@@ -243,7 +243,12 @@ def test_ties_select_first_candidate(partitions, monkeypatch):
     assert result.config["C"] == LOGISTIC_C[0]
 
 
-def test_failed_candidate_is_recorded(partitions, monkeypatch):
+def test_failed_candidate_stops_the_search(partitions, monkeypatch):
+    """A candidate of a frozen grid that raises must stop the run, not be skipped.
+
+    Skipping it would hand the choice to the grid order, because every validation score
+    ties, and the run would succeed with no sign that a candidate had failed.
+    """
     original = training.build_logistic
 
     def build(c):
@@ -252,10 +257,8 @@ def test_failed_candidate_is_recorded(partitions, monkeypatch):
         return original(c)
 
     monkeypatch.setattr(training, "build_logistic", build)
-    result = train_logistic_candidates(*partitions)
-    assert result.candidates[0]["status"] == "failed"
-    assert "synthetic failure" in result.candidates[0]["error"]
-    assert result.config["C"] != LOGISTIC_C[0]
+    with pytest.raises(RuntimeError, match="of a frozen grid failed"):
+        train_logistic_candidates(*partitions)
 
 
 @pytest.mark.parametrize(
@@ -335,7 +338,13 @@ def test_extension_first_in_grid_ties(partitions, monkeypatch, train, first):
         (train_forest_candidates, "build_forest", (20, 5)),
     ],
 )
-def test_extension_records_failed_candidates(partitions, monkeypatch, train, builder, first):
+def test_extension_stops_on_a_failed_candidate(partitions, monkeypatch, train, builder, first):
+    """The grid is frozen by a protocol, so a candidate that raises must stop the run.
+
+    Every validation score ties at 1.000 on this dataset, so continuing would let the grid
+    order silently pick the next candidate and nothing in the released report would say a
+    candidate had failed.
+    """
     original = getattr(training, builder)
 
     def failing_builder(*args):
@@ -344,11 +353,8 @@ def test_extension_records_failed_candidates(partitions, monkeypatch, train, bui
         return original(*args)
 
     monkeypatch.setattr(training, builder, failing_builder)
-    result = train(*partitions)
-    assert result.candidates[0]["status"] == "failed"
-    assert result.candidates[0]["warnings"] == []
-    assert "synthetic candidate failure" in result.candidates[0]["error"]
-    assert all(record["status"] == "ok" for record in result.candidates[1:])
+    with pytest.raises(RuntimeError, match="of a frozen grid failed"):
+        train(*partitions)
 
 
 @pytest.mark.parametrize("train", [train_svm_candidates, train_forest_candidates])

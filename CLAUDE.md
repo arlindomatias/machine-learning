@@ -528,6 +528,87 @@ Tests: multiclass went from 114 to **118**, with `tests/test_baselines.py` cover
 baselines on synthetic data plus three rejection cases. All pass. All three projects dry-run to
 "Nothing to be done".
 
+**Stage 3 done on 2026-12-28**, by user decision, immediately after stage 2. Eleven findings:
+COD-002, COD-006, COD-008, COD-009, COD-011 (brca) and COD-201, COD-202, COD-205, COD-206,
+COD-207, COD-209 (multiclass). It forced a full rerun of both pipelines, which was the point.
+
+**Acceptance met on the tables: all 59 brca and all 7 multiclass `results/*.tsv` are
+byte-identical**, and so are all 22 multiclass figures and `data/split_manifest.json`. The
+multiclass autoencoder reproduced exactly as well, at epoch 31 and macro F1 0.9728, which it
+was not required to do. Backup: `~/backup-stage3-2026-12-28/`.
+
+- **COD-002 (brca).** Every rule now declares the config subset its script reads as
+  `params: settings`, built by `settings()` in `workflow.smk`, and `00_common.R` stops the run
+  if that subset ever stops matching the config, so the declaration cannot drift.
+  `00_common.R` and `inputs/tcga.R` became rule inputs. Measured afterwards, one change at a
+  time: `seed` reruns 22 of 24 rules, correctly sparing `copy_number` and `session_info`;
+  `ntree` reruns only the two forests plus `session_info`, `compare_models` and `report`;
+  `n_top` reruns `feature_selection`, `clustering`, `enrichment`, `report`; `test_fraction`
+  reruns `split`, `baselines`, all twelve models, `compare_models`, `report`; appending a line
+  to `00_common.R` reruns all 24 and to `inputs/tcga.R` reruns 23. Before the fix each of
+  these reran the report alone.
+- **COD-006 (brca).** `session_info.R` loads glmnet, e1071, pamr and xgboost, and the method
+  files are rule inputs. `sessionInfo.txt` now records xgboost 3.4.2.1, pamr 1.57, e1071 1.7-17
+  and glmnet 5.0, which the report embeds.
+- **COD-008 (brca).** `tcga_sample_metadata()` maps 1-9 to the positive class and 10-19 to the
+  negative one; a control analyte (20-29) returns NA and is dropped, by `01_prepare.R` and now
+  also by `08_copy_number.R`, which logs it. Latent in this cohort, so no number moved.
+- **COD-009 (brca).** `save_plot()` no longer swallows plotting errors, and `07_enrichment.R`
+  writes "No enriched pathways" only when there are none. A failed plot with pathways present
+  now stops the rule, and exactly one pathway gets its own wording.
+- **COD-011 / VIS-003 (brca).** `do.call` no longer leaves the training matrix inside
+  `fit$call` of the forest and SVM models. The four `.rds` files are therefore intentionally
+  not byte-identical; their predictions are. The random forest axis now reads **Scaled
+  permutation importance (z)** instead of "mean decrease in accuracy", which closes the part
+  of VIS-003 that stage 1 could only caption. `rf_genes.tsv` is unchanged, FIGF at 11.04.
+- **COD-201 (multiclass).** `evaluate.py` measures the manifest and bundle digests, compares
+  them with `config.yaml` and with the validation record, and checks every model, reducer and
+  reduced-space scaler against the digests the record pinned. The measured digests are written
+  as `artifact_sha256`. Re-running the audit's own attack confirms the fix: with the 121 test
+  IDs replaced by training IDs the script now stops on the manifest digest, where before it
+  exited 0 with macro F1 1.000 and still printed the frozen digest. Corrupting
+  `reducer.joblib` is also caught, which nothing could see before, because `reducer_hashes`
+  was written and never read.
+- **COD-202 (multiclass).** Each rule gets the transitive closure of the modules its entry
+  point imports, from an explicit `IMPORTS` map. Editing `figures.py` now plans 3 jobs instead
+  of 12: `figures`, `report`, `all`. Nothing retrains.
+- **COD-205 (multiclass).** `tests/test_entry_points.py` runs `make_splits.py` and
+  `fit_preprocessing.py` as real processes on a synthetic 100-sample project. It checks that
+  the digest gate rejects a wrong digest, then changes every test row by a factor of 1000 and
+  requires the fitted bundle to stay byte-identical, and finally makes the same change to the
+  training rows and requires the gate to refuse the new bundle. The old leakage tests could
+  not fail: they called `transform`, which cannot change a fitted statistic.
+- **COD-206 (multiclass).** A candidate of a frozen grid that raises now stops the run. The
+  four unreachable "all candidates failed" branches are gone, and the three tests that encoded
+  the old skip-and-continue behaviour now assert the new contract.
+- **COD-207 (multiclass).** `make_splits.py` and `fit_preprocessing.py` write beside the
+  target and rename only after the digest matches, so a mismatch can no longer make Snakemake
+  delete the frozen, git-tracked manifest or bundle.
+- **COD-209 (multiclass).** `predict.py` loads through `load_model` and
+  `AutoencoderReducer.load`, so the saved class order and the input column names are checked
+  on every prediction path. `plot_learning_curve`, which nothing called, is deleted.
+
+Tests: 118 to **121**, with three rewritten and three added.
+
+### New finding: the published brca figures cannot be reproduced
+
+All 30 brca PNGs changed in this rerun, while all 59 tables are byte-identical. This is not a
+stage 3 effect and not a content change:
+
+- Two consecutive runs **today** give byte-identical PNGs, so the pipeline is deterministic.
+- Restoring `00_common.R` and `models/random_forest.R` to the committed version and rerunning
+  still does **not** reproduce the released PNG. The code at `HEAD` cannot produce the figures
+  at `HEAD`.
+- The differences are 0.5 to 1.2 per cent of pixels, confined to text, with every number,
+  bar, tile and colour identical. Opened side by side, the only visible difference is font
+  rendering.
+
+The committed figures date from `1d15cb1`, before `9fe921d` rewrote `04_classification.R` and
+the plot labels, so they were never regenerated after the code that draws them changed. The
+figures in the published report were therefore drawn by code that no longer exists. Nothing in
+them is wrong, but they were not reproducible, and now they are. Severity Low, reproducibility,
+new in stage 3 and not in the audit's 73.
+
 Two project rules constrain the order and must not be broken:
 `multiclass_cancer_classification/CLAUDE.md` forbids changing any model configuration or
 preprocessing step on the basis of the figures after test evaluation, and

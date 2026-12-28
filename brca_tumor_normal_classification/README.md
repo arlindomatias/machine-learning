@@ -50,6 +50,9 @@ models:
 ```
 
 Snakemake then runs only the new model and rebuilds the comparison and the report. Existing models are left untouched.
+Editing an existing model's options reruns that model, and only that model: every rule declares the config subset
+its script reads, so a changed setting cannot leave stale results beside a new report. See
+[the shared README](../scripts/classification/README.md) for the full trigger table.
 The options of each method are documented at the top of its file in
 [`../scripts/classification/models/`](../scripts/classification/models).
 

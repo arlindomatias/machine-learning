@@ -23,6 +23,13 @@ per_sample <- cnv[, .(
 ), by = .(sample_id = Sample)]
 per_sample[, frac_genome_altered := frac_genome_gained + frac_genome_lost]
 per_sample <- merge(tcga_sample_metadata(per_sample$sample_id, cfg$classes), per_sample, by = "sample_id")
+# Control analytes (sample-type codes 20-29) belong to neither class and come back as NA.
+dropped <- sum(is.na(per_sample$class))
+if (dropped) {
+  message("Dropping ", dropped, " copy-number samples whose type code is neither class:")
+  print(per_sample[is.na(class), .N, by = type_code])
+  per_sample <- per_sample[!is.na(class)]
+}
 per_sample[, class := factor(class, levels = CLASS_LEVELS)]
 write_tsv(per_sample, out$per_sample)
 

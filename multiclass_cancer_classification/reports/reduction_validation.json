@@ -149,7 +149,7 @@
         "selected_epoch": 31
       },
       "reducer_hashes": {
-        "encoder.keras": "24c358334e195a76ca07ef88efd1775de288e1028abb41102fad838ecee63059",
+        "encoder.keras": "2a9ad135debb548e93b99a75225fdd3b79ade4b988e3757a059511a7c813d293",
         "metadata.json": "bc12f6539936fe5b8bf68e2d02d995cde5568e51e77fc119fd7e0bed1e211b6f"
       },
       "scaler_sha256": "847a2205402de94ce85badc1cd9f26a7dedf7c488fa42a9671b6751de4d4a056",

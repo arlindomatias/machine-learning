@@ -391,9 +391,9 @@ for m, mcfg in models.items():
         r.md(f"{FEAT.capitalize()}s with a non-zero weight: **{len(gt)}**.")
         caveat = ""
         if mcfg["method"] == "random_forest":
-            caveat = (" The axis is labelled mean decrease in accuracy, but `importance()` scales by default,"
-                      " so the plotted value is that decrease divided by its standard error, a z score."
-                      " An accuracy decrease cannot exceed 1; these values can.")
+            caveat = (" `importance()` scales by default, so the axis is the permutation drop divided by its"
+                      " standard error, a z score, and not a decrease in accuracy. An accuracy decrease"
+                      " cannot exceed 1; these values can.")
         elif "direction" in gt.columns:
             caveat = (f" The direction is the sign of the model weight given the other {FEAT}s."
                       f" It is not the direction of expression and it is not evidence of a biomarker.")

@@ -334,49 +334,6 @@ def plot_feature_importance(features: pd.DataFrame, top_n: int = 25):
     return figure
 
 
-def plot_learning_curve(
-    train_features: pd.DataFrame,
-    train_labels: pd.Series,
-    validation_features: pd.DataFrame,
-    validation_labels: pd.Series,
-    *,
-    fractions: tuple[float, ...] = (0.25, 0.5, 0.75, 1.0),
-    seed: int = 42,
-) -> object:
-    """Return macro-F1 vs training-set size curve for logistic regression."""
-    import matplotlib.pyplot as plt
-    from sklearn.linear_model import LogisticRegression
-    from sklearn.metrics import f1_score
-
-    if not isinstance(train_features, pd.DataFrame) or not isinstance(train_labels, pd.Series):
-        raise ValueError("Training features and labels are required")
-    if not train_features.index.equals(train_labels.index):
-        raise ValueError("Training features and labels must be aligned")
-    n_total = len(train_features)
-    sizes = []
-    scores = []
-    rng = np.random.default_rng(seed)
-    for fraction in fractions:
-        n = max(10, int(n_total * fraction))
-        positions = rng.choice(n_total, size=n, replace=False)
-        subset_x = train_features.iloc[positions]
-        subset_y = train_labels.iloc[positions]
-        model = LogisticRegression(C=0.01, penalty="l2", solver="lbfgs", max_iter=2000, random_state=42)
-        model.fit(subset_x, subset_y)
-        predicted = model.predict(validation_features)
-        score = float(f1_score(validation_labels, predicted, labels=list(range(len(CLASS_ORDER))), average="macro", zero_division=0))
-        sizes.append(n)
-        scores.append(score)
-    figure, axis = plt.subplots(figsize=(6, 4))
-    axis.plot(sizes, scores, marker="o", color="#1f77b4", linewidth=1.5)
-    axis.set_xlabel("Training-set size")
-    axis.set_ylabel("Validation macro F1")
-    axis.set_title("Learning curve (logistic regression, frozen validation)")
-    axis.grid(axis="both", linestyle=":", alpha=0.6)
-    figure.tight_layout()
-    return figure
-
-
 def _validate_probabilities(labels: pd.Series, probabilities: pd.DataFrame) -> None:
     if labels.index.has_duplicates or probabilities.index.has_duplicates:
         raise ValueError("Sample IDs must be unique")

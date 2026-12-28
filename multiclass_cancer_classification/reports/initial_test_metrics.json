@@ -1,11 +1,15 @@
 {
-  "evaluated_at_utc": "2026-12-28T22:08:25.884332+00:00",
+  "evaluated_at_utc": "2026-12-28T22:39:52.848401+00:00",
   "manifest_sha256": "2b31dea12a714a19607e25945bb99437f8c58aa7a5584ce2b213c6ec3e1cc0e2",
   "preprocessing_sha256": "d7759b9b3f1cb8986394bddc3164bd9af9ee1baa978f5597b61482ee1465517c",
-  "validation_record_sha256": "c7848dc8340f8294167bf1365f4126841e822e30f5000e1a1e56c4bbc2f2b840",
+  "validation_record_sha256": "32e1efb7c2f83714e058d0d4716ba16a520b72b5841fbc8955b0daf604d043c4",
   "model_sha256": {
     "logistic": "7099c1bcc56e515e59df3bd54b7d4110fb8d2a27c49e20bb3b5f7ca8297df986",
-    "mlp": "fd8a4b5d32200369efbd8b1e2f0ff8eed893fc212f30e453469a4bd9ec3359ae"
+    "mlp": "caf73a1ee10a0144a3cd1de5f15215f0570d463184c999d451854ecf38b4783c"
+  },
+  "artifact_sha256": {
+    "logistic/model": "7099c1bcc56e515e59df3bd54b7d4110fb8d2a27c49e20bb3b5f7ca8297df986",
+    "mlp/model": "caf73a1ee10a0144a3cd1de5f15215f0570d463184c999d451854ecf38b4783c"
   },
   "test_sample_count": 121,
   "class_order": [

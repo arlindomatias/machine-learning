@@ -3,11 +3,11 @@
 from pathlib import Path
 
 import joblib
-import numpy as np
 import pandas as pd
 
 from expression_classification.models import predict_probabilities
 from expression_classification.preprocessing import PCAReducer
+from expression_classification.training import AutoencoderReducer, load_model
 
 STAGE_MODELS = {
     "initial": ("logistic", "mlp"),
@@ -17,19 +17,17 @@ STAGE_MODELS = {
 
 
 def _reduced(directory: Path, name: str, features: pd.DataFrame) -> pd.DataFrame:
-    """Reduce standardized features, then scale them with the stored reduced-space scaler."""
+    """Reduce standardized features, then scale them with the stored reduced-space scaler.
+
+    Both reducers are loaded through the classes that saved them, so `transform` checks the
+    input column names and the encoded shape. Loading `encoder.keras` directly, as this used
+    to do, skipped those checks: reordered or renamed columns would have been encoded
+    silently and scored as if nothing were wrong.
+    """
     if name == "pca":
         reduced = PCAReducer.load(directory / "reducer.joblib").transform(features)
     else:
-        import tensorflow as tf
-
-        encoder = tf.keras.models.load_model(directory / "reducer" / "encoder.keras")
-        values = encoder.predict(features.to_numpy(dtype=np.float32), verbose=0)
-        reduced = pd.DataFrame(
-            values,
-            index=features.index,
-            columns=[f"ae_{index}" for index in range(values.shape[1])],
-        )
+        reduced = AutoencoderReducer.load(directory / "reducer").transform(features)
     scaler = joblib.load(directory / "reduced_scaler.joblib")
     return pd.DataFrame(
         scaler.transform(reduced), index=reduced.index, columns=reduced.columns
@@ -44,18 +42,15 @@ def stage_probabilities(
     probabilities = {}
     for name in STAGE_MODELS[stage]:
         directory = artifacts / name
+        # load_model reads metadata.json and stops if the saved class order is not the fixed
+        # one, which a bare joblib.load or tf.keras.models.load_model cannot see.
         if stage == "reduction":
-            model = joblib.load(directory / "classifier" / "model.joblib")
+            result, _ = load_model(directory / "classifier")
             inputs = _reduced(directory, name, features)
-        elif name == "mlp":
-            import tensorflow as tf
-
-            model = tf.keras.models.load_model(directory / "model.keras")
-            inputs = features
         else:
-            model = joblib.load(directory / "model.joblib")
+            result, _ = load_model(directory)
             inputs = features
-        probabilities[name] = predict_probabilities(model, inputs)
+        probabilities[name] = predict_probabilities(result.model, inputs)
     return probabilities
 
 

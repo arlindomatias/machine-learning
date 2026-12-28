@@ -21,6 +21,17 @@ cfg <- snakemake@config
 out <- snakemake@output
 inp <- snakemake@input
 
+# Every rule but `report` declares the config subset its script reads as `params: settings`.
+# That declaration is what makes Snakemake rerun the rule when a setting changes, because the
+# scripts read `snakemake@config` at runtime and the `code` trigger cannot see it. The check
+# below stops the declaration from drifting away from the config it is supposed to mirror.
+if (!is.null(snakemake@params$settings)) {
+  declared <- snakemake@params$settings
+  expected <- cfg[setdiff(names(declared), c("model", "module"))]
+  if (!isTRUE(all.equal(declared[names(expected)], expected)))
+    stop("params$settings does not match config.yaml: ", paste(names(expected), collapse = ", "))
+}
+
 for (f in unlist(out)) dir.create(dirname(f), recursive = TRUE, showWarnings = FALSE)
 
 options(timeout = 600)
@@ -33,9 +44,10 @@ CLASS_COLORS <- unlist(cfg$classes$colors)
 
 theme_set(theme_bw(base_size = 11))
 
+# A failed plot stops the rule. Swallowing the error used to leave the declared output
+# missing, and a later placeholder could then publish a wrong caption over a real result.
 save_plot <- function(path, plot, ...) {
-  tryCatch(ggsave(path, plot = plot, dpi = 300, bg = "white", ...),
-           error = function(e) message("Plot ", path, " failed: ", conditionMessage(e)))
+  ggsave(path, plot = plot, dpi = 300, bg = "white", ...)
 }
 
 write_tsv <- function(x, path) fwrite(x, path, sep = "\t")

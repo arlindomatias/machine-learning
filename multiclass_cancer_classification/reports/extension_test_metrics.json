@@ -1,11 +1,15 @@
 {
-  "evaluated_at_utc": "2026-12-28T22:08:39.028832+00:00",
+  "evaluated_at_utc": "2026-12-28T22:39:56.545933+00:00",
   "manifest_sha256": "2b31dea12a714a19607e25945bb99437f8c58aa7a5584ce2b213c6ec3e1cc0e2",
   "preprocessing_sha256": "d7759b9b3f1cb8986394bddc3164bd9af9ee1baa978f5597b61482ee1465517c",
   "validation_record_sha256": "a2a5717e22ce18f95efb8356affa97e8c355e33f16e8d4280928c059d0a3e0cd",
   "model_sha256": {
     "svm": "1183618a9c7b72e787d99eab4a1b123eb90e11d17a495aa29809f1494f78c231",
     "forest": "03a883d0917bf1e784da2b2e07b1530d6abddbe91c3deac94e3aab23b0582d00"
+  },
+  "artifact_sha256": {
+    "svm/model": "1183618a9c7b72e787d99eab4a1b123eb90e11d17a495aa29809f1494f78c231",
+    "forest/model": "03a883d0917bf1e784da2b2e07b1530d6abddbe91c3deac94e3aab23b0582d00"
   },
   "test_sample_count": 121,
   "class_order": [

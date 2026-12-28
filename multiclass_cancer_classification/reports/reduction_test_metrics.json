@@ -1,11 +1,20 @@
 {
-  "evaluated_at_utc": "2026-12-28T22:07:27.898726+00:00",
+  "evaluated_at_utc": "2026-12-28T22:40:06.820472+00:00",
   "manifest_sha256": "2b31dea12a714a19607e25945bb99437f8c58aa7a5584ce2b213c6ec3e1cc0e2",
   "preprocessing_sha256": "d7759b9b3f1cb8986394bddc3164bd9af9ee1baa978f5597b61482ee1465517c",
-  "validation_record_sha256": "feee8447cd704ccd39f3e82efa47b4ed48d6a800c16b52a52c2d1b88cde86313",
+  "validation_record_sha256": "6f02aaed63e0f0e568c04acbd659ddd7864c35539f8c18537bbdb168e4919a2a",
   "model_sha256": {
     "pca": "fb23c1b669b0fcc563cdd09c3fbe00132c6ffd415b7248432dd2ece5f87a629f",
     "autoencoder": "68187983085bcce8eb994e2ee8324e333da3c09ee78d8e64cfe9a5ed09929161"
+  },
+  "artifact_sha256": {
+    "pca/model": "fb23c1b669b0fcc563cdd09c3fbe00132c6ffd415b7248432dd2ece5f87a629f",
+    "pca/reducer/reducer.joblib": "15279ea6ddc775ead334fbff9832b61ecac83f614e6145f8b16373caf5730a16",
+    "pca/reduced_scaler.joblib": "2fe31b4a8e09b943db052e319b0973806a110d97dfafc6111c0aa38161d316e0",
+    "autoencoder/model": "68187983085bcce8eb994e2ee8324e333da3c09ee78d8e64cfe9a5ed09929161",
+    "autoencoder/reducer/encoder.keras": "2a9ad135debb548e93b99a75225fdd3b79ade4b988e3757a059511a7c813d293",
+    "autoencoder/reducer/metadata.json": "bc12f6539936fe5b8bf68e2d02d995cde5568e51e77fc119fd7e0bed1e211b6f",
+    "autoencoder/reduced_scaler.joblib": "847a2205402de94ce85badc1cd9f26a7dedf7c488fa42a9671b6751de4d4a056"
   },
   "test_sample_count": 121,
   "class_order": [

@@ -213,7 +213,7 @@ per-gene weights. Columns: `model, gene_id, symbol, entrez, weight, abs_rank`.
 
 | Method | Weight |
 |---|---|
-| random_forest | mean decrease in accuracy |
+| random_forest | permutation importance as `importance()` returns it, scaled by its standard error (a z score), not a decrease in accuracy |
 | glmnet | non-zero coefficients at `lambda.1se` |
 | svm (linear) | hyperplane weight |
 | pamr | shrunken centroid difference |

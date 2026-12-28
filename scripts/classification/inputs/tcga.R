@@ -8,11 +8,18 @@
 tcga_sample_metadata <- function(barcodes, classes) {
   parts <- tstrsplit(barcodes, "-", fixed = TRUE)
   type_code <- as.integer(substr(parts[[4]], 1, 2))
+  # TCGA sample-type codes: 1-9 tumour, 10-19 normal, 20-29 control analytes. A control
+  # analyte is neither class and must not become Normal, so it gets NA and is dropped by
+  # 01_prepare.R with the other unmapped labels.
   data.table(
     sample_id = barcodes,
     group = paste(parts[[1]], parts[[2]], parts[[3]], sep = "-"),
     type_code = type_code,
-    class = ifelse(type_code < 10, classes$positive, classes$negative)
+    class = fcase(
+      type_code >= 1 & type_code <= 9, classes$positive,
+      type_code >= 10 & type_code <= 19, classes$negative,
+      default = NA_character_
+    )
   )
 }
 

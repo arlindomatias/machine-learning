@@ -34,19 +34,28 @@ def main() -> None:
         validation_fraction=fractions[1],
         test_fraction=fractions[2],
     )
+    # Write beside the target and rename only after the digest matches. Writing the manifest
+    # first and checking afterwards made a mismatch destructive: Snakemake deletes the outputs
+    # of a failed job, so the frozen, git-tracked manifest would be removed by the very check
+    # meant to protect it.
     path = project / config["split"]["manifest"]
     path.parent.mkdir(parents=True, exist_ok=True)
-    digest = write_split_manifest(
-        path,
-        splits,
-        recorded_checksums(project / config["dataset"]["checksums"]),
-        labels=labels,
-        seed=config["split"]["seed"],
-        fractions=fractions,
-    )
-    expected = config["frozen"]["manifest_sha256"]
-    if digest != expected:
-        raise ValueError(f"Split manifest SHA-256 changed: {digest} instead of {expected}")
+    pending = path.with_name(path.name + ".pending")
+    try:
+        digest = write_split_manifest(
+            pending,
+            splits,
+            recorded_checksums(project / config["dataset"]["checksums"]),
+            labels=labels,
+            seed=config["split"]["seed"],
+            fractions=fractions,
+        )
+        expected = config["frozen"]["manifest_sha256"]
+        if digest != expected:
+            raise ValueError(f"Split manifest SHA-256 changed: {digest} instead of {expected}")
+        pending.replace(path)
+    finally:
+        pending.unlink(missing_ok=True)
     counts = {name: len(ids) for name, ids in splits.items()}
     print(f"{path.relative_to(project)}: {counts}, sha256 {digest}")
 

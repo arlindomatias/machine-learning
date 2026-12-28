@@ -21,6 +21,9 @@ fit_model <- function(X_train, y_train, X_test, mcfg, classes, groups) {
     args$class.weights <- setNames(as.numeric(length(y_train) / (length(n) * n)), names(n))
   }
   fit <- do.call(svm, args)
+  # do.call evaluates its arguments into fit$call, which would otherwise carry the whole
+  # training matrix into the log and into the saved model.
+  fit$call <- quote(svm(x = X_train, y = y_train))
   print(fit)
   pred <- predict(fit, X_test, probability = TRUE)
   res <- list(fit = fit, pred = pred, prob_pos = attr(pred, "probabilities")[, classes$positive])
