@@ -384,3 +384,15 @@ Include software information and reproducible report-generation instructions.
 This is a progress report from existing artifacts.
 It does not authorize model fitting or holdout evaluation.
 It does not establish phase 8 completion.
+
+### Descriptive baselines after the repository audit
+
+The user approved stages 1 and 2 of the audit remediation plan on 2026-12-28.
+Stage 1 changed report wording only; stage 2 adds descriptive numbers.
+Finding SCI-101: no reference point sat between class prevalence and a fitted model.
+The new `single_descriptor_baseline` rule scores each FS01 descriptor raw, with no fitting.
+TPSA alone reaches ROC-AUC 0.7891 against 0.8287 for the selected SVM on FS05.
+It uses the frozen development partition only; the holdout is untouched.
+Nothing was fitted, selected, tuned or promoted, and `strict-svm-fs05-v1` was not refitted.
+No released table, figure or metric changed.
+This decision does not reopen selection and does not authorize phase 7.

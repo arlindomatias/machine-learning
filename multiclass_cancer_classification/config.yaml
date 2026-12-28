@@ -43,6 +43,16 @@ contrast:
   n_resamples: 2000                             # paired class-stratified bootstrap
   seed: 42
 
+# Descriptive baselines, added on 2026-12-28 after the repository audit (SCI-201).
+# They are scored on the frozen partitions after the test release and never compete for
+# selection, so they cannot influence any released model. They answer "how hard is the task".
+baselines:
+  seed: 42
+  one_gene_candidates: 200                      # highest ANOVA F on the training partition
+  one_gene_leaves: 5                            # one gene, four thresholds
+  n_genes: 10                                   # highest training variance
+  logistic_c: 1
+
 # Hashes recorded when the frozen artifacts were first produced. Every training rule
 # verifies them, so a changed split or preprocessing bundle stops the run.
 # The preprocessing digest changed on 2026-12-28 because joblib stores the class module

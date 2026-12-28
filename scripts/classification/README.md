@@ -161,5 +161,6 @@ To add a method:
 | `04_classification.R`, `models/` | One model per job. |
 | `05_compare_models.R` | Metrics, bootstrap intervals, pairwise tests, ROC, calibration, misclassified samples. |
 | `06_clustering.R`, `07_enrichment.R`, `08_copy_number.R` | Optional modules. |
+| `09_baselines.R` | Descriptive baselines: majority class, best single feature with one threshold, marker scores. Settings in `baselines:`. No rule reads its outputs except the report, so it can never retrigger a model. |
 | `report.py` | HTML report (uses `../html_report.py`). |
 | `envs/` | Conda environments `ml` (R) and `report` (Python), with pin files. |

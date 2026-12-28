@@ -369,8 +369,12 @@ report rule is the only rule either file feeds. `report.html` went from 8.0 to 6
 - VIS-002 / SCI-003: a new table gives sensitivity and specificity with Wilson intervals, and
   every per-model block gives them too. Specificity 1.000 now reads **1.000 [0.898, 1.000]**,
   the audit's number. The caption explains why a bootstrap of an error-free vector collapses.
-  Computed in `report.py` from the confusion matrices it already reads; `bootstrap_ci.tsv`
-  never held these two rates, although `README.md` claims it does. That claim is a stage 6 fix.
+  **Correction, made in stage 2:** `model_comparison.tsv` already carried
+  `sensitivity_wilson_{lower,upper}` and `specificity_wilson_{lower,upper}`, written by
+  `04_classification.R`, with exactly the value 0.898485. Stage 1 recomputed them in
+  `report.py` instead of reading them. Stage 2 removed that duplicate, so the report now reads
+  the columns the pipeline writes. The displayed numbers did not change. `README.md` was right
+  and there is no stage 6 fix here.
 - SCI-004, SCI-006: limitations rewritten. Plate and site confounding, normals being
   tumour-adjacent so nothing supports a diagnostic reading, composition not adjusted for,
   the enrichment universe sensitivity, no sampling distribution over splits, within-patient
@@ -461,6 +465,68 @@ resampling numbers come from it.
 changed in any of the three projects. All three dry-run to "Nothing to be done". The only
 modified files are the three report generators, three configs, one Snakefile, two markdown
 documents, three `report.html` and two `report_inputs.tsv`.
+
+**Stage 2 done on 2026-12-28**, by user decision, immediately after stage 1. Six findings:
+SCI-001, SCI-003, VIS-002 (brca), SCI-201, SCI-203 (multiclass), SCI-101 (BBB). Purely
+additive. **No existing value changed in any of the three projects**, and every new number
+reproduces the audit's check script exactly.
+
+The audit's numbers were not pasted in. Each became a rule:
+
+| Project | New rule | New outputs |
+|---|---|---|
+| brca | `baselines` (`09_baselines.R`) | `results/baselines/{baselines,single_feature_scan,top_single_features}.tsv` |
+| multiclass | `baselines` (`compute_baselines.py` + `baselines.py`) | `results/baseline_comparison.tsv`, `reports/baselines.json` |
+| BBB | `single_descriptor_baseline` | `results/descriptor_baselines.tsv` |
+
+All three new rules are deliberately leaves: only the report reads their outputs, so a
+baseline can never retrigger a model. For the same reason `baselines.py` is **not** in the
+multiclass `MODULES` list.
+
+- **SCI-001 (brca).** Measured, not asserted. The majority class gives balanced accuracy 0.500
+  with 34 errors. SPRY2 alone, one threshold chosen on training rows, reaches **0.9848** with
+  10 errors of 363, beating 4 of the 12 models on balanced accuracy while making more errors.
+  59 of 20,228 genes pass 0.95 on their own, 531 pass 0.90 and 1,559 pass 0.85. The adipose
+  marker score, hand-written and unfitted, reaches 0.9260, which also supports SCI-005. Every
+  figure matches the audit's `sci_baselines.R` exactly. The scan is over all 20,228 genes.
+- **SCI-003 / VIS-002 (brca).** Already cleared in stage 1 by the Wilson table; stage 2 only
+  changed its source to the columns `04_classification.R` writes, with identical output.
+- **SCI-201 (multiclass).** Four baselines on the frozen partitions, scored after the test
+  release: majority **0.108**, one gene with four thresholds **0.5845**, nearest centroid on
+  all 20,531 raw features **0.9861 with 2 errors**, logistic on the 10 highest-variance genes
+  **0.9500**. The centroid ties logistic regression, the SVM and PCA and beats the forest and
+  the autoencoder. Matches `baselines.py` from the audit exactly.
+- **SCI-203 (multiclass).** `model_comparison.tsv` gained `errors`, `accuracy_ci_lower` and
+  `accuracy_ci_upper`. The six models make 2, 1, 2, 3, 2 and 3 errors of 121 and every
+  accuracy interval overlaps every other, as `intervals.py` predicted. The six existing
+  columns are byte-identical.
+- **SCI-101 (BBB).** Each of the 12 FS01 descriptors used raw as a ranking score, nothing
+  fitted. **TPSA alone reaches ROC-AUC 0.7891**, against 0.8287 for the selected SVM / FS05 and
+  0.8476 for the best of the 16 nested combinations. Matches the audit exactly. Recorded in
+  `reports/decisions.md` and `reports/history.md` as that project's own rules require. The
+  holdout was not touched and `strict-svm-fs05-v1` was not refitted.
+
+Four things are worth recording against the plan:
+
+1. **The multiclass pipeline reran in full**, which stage 2 was not supposed to need. Adding
+   the `baselines:` block to `config.yaml` triggered it, because there `config.yaml` is an
+   input of every rule. **Every metric reproduced exactly**, including the autoencoder at
+   epoch 31 and macro F1 0.9728: `confusion_matrices.tsv` and `per_class_metrics.tsv` are
+   byte-identical, so no prediction of any of the six models moved. Only timestamps and two
+   `.keras` digests changed, because a `.keras` file is a zip archive that stores mtimes. This
+   is the same CPU-count condition as COD-203.
+2. **VIS-208 and VIS-011 were only half done in stage 1**, and this is unavoidable there: the
+   axis labels live in the figures, so fixing them regenerates PNGs, which stage 1 forbids.
+   The captions carry the correction; the axes are stage 5.
+3. **BBB got a separate table instead of a third row** in `baseline_metrics.tsv`. Adding a row
+   there would rerun `compare_baselines` and rewrite a released table, which stage 2 forbids.
+   A raw descriptor also has no Brier score, and that table is ranked by Brier.
+4. The brca `baselines` rule declares `config.yaml` as an input, so editing `baselines:` reruns
+   it. Every other brca rule still does not; that is COD-002 and stays stage 3.
+
+Tests: multiclass went from 114 to **118**, with `tests/test_baselines.py` covering the four
+baselines on synthetic data plus three rejection cases. All pass. All three projects dry-run to
+"Nothing to be done".
 
 Two project rules constrain the order and must not be broken:
 `multiclass_cancer_classification/CLAUDE.md` forbids changing any model configuration or

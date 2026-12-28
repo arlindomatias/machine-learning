@@ -67,6 +67,7 @@ MODULE_OUTPUTS = {
 rule all_outputs:
     input:
         "results/classification/model_comparison.tsv",
+        "results/baselines/baselines.tsv",
         *[f for m, files in MODULE_OUTPUTS.items() if enabled(m) for f in files],
         "reports/sessionInfo.txt",
         "reports/report.html",
@@ -268,6 +269,31 @@ rule copy_number:
         "08_copy_number.R"
 
 
+# ------------------------------------------------------------
+# 09: descriptive baselines. Added after the models were released, so it is deliberately
+# downstream of nothing: no rule reads its outputs except the report, and a change here can
+# never retrigger a model. config.yaml is an input, so editing `baselines:` reruns this rule.
+# ------------------------------------------------------------
+rule baselines:
+    input:
+        expression=rules.prepare.output.expression,
+        samples=rules.prepare.output.samples,
+        features=rules.prepare.output.features,
+        split=rules.split.output.split,
+        ranking=rules.split.output.ranking,
+        config="config.yaml",
+    output:
+        baselines="results/baselines/baselines.tsv",
+        scan="results/baselines/single_feature_scan.tsv",
+        top_single="results/baselines/top_single_features.tsv",
+    conda:
+        ENV
+    log:
+        "logs/baselines.log",
+    script:
+        "09_baselines.R"
+
+
 rule session_info:
     output:
         session="reports/sessionInfo.txt",
@@ -293,6 +319,9 @@ def report_input(_):
         bootstrap=rules.compare_models.output.bootstrap,
         pairwise=rules.compare_models.output.pairwise,
         errors=rules.compare_models.output.errors,
+        baselines=rules.baselines.output.baselines,
+        baseline_scan=rules.baselines.output.scan,
+        top_single=rules.baselines.output.top_single,
         confusion=expand("results/classification/{model}_confusion_matrix.tsv", model=MODELS),
         genes=expand("results/classification/{model}_genes.tsv", model=GENE_MODELS),
         contingency=expand("results/clustering/{method}_contingency.tsv", method=CLUSTERING),
@@ -315,6 +344,7 @@ def report_input(_):
             f"{SCRIPTS}/04_classification.R",
             *sorted({f"{SCRIPTS}/models/{m['method']}.R" for m in config["models"].values()}),
             f"{SCRIPTS}/05_compare_models.R",
+            f"{SCRIPTS}/09_baselines.R",
             *([f"{SCRIPTS}/06_clustering.R"] if enabled("clustering") else []),
             *([f"{SCRIPTS}/07_enrichment.R"] if enabled("enrichment") else []),
             *([f"{SCRIPTS}/08_copy_number.R"] if enabled("copy_number") else []),

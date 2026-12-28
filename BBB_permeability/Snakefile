@@ -117,6 +117,7 @@ rule all:
         expand("logs/features/{representation}.json", representation=list(MATRIX_FILES)),
         "results/baseline_metrics.tsv",
         "results/baseline_summary.tsv",
+        "results/descriptor_baselines.tsv",
         expand("plots/baseline_{design}.png", design=COMPARISON["designs"]),
         "logs/baseline_comparison.run",
         "results/paired_brier.tsv",
@@ -186,6 +187,7 @@ rule report:
             "results/feature_qc.tsv",
             "results/split_qc.tsv",
             "results/baseline_metrics.tsv",
+            "results/descriptor_baselines.tsv",
             "results/paired_brier.tsv",
             "results/nested_comparison.tsv",
             "results/model_comparison.tsv",
@@ -539,6 +541,26 @@ rule fit_baselines:
         "envs/tracking.yaml"
     script:
         "../scripts/modeling/fit_baselines.py"
+
+
+# Descriptive, added on 2026-12-28 after the repository audit (SCI-101). It fits nothing and
+# selects nothing, and only the report reads it, so it can never retrigger a model.
+rule single_descriptor_baseline:
+    input:
+        development=rules.make_splits.output.development,
+        matrix=MATRIX_FILES["FS01"],
+        dictionary="data/feature_dictionary.tsv",
+        script="../scripts/modeling/single_descriptor_baseline.py",
+    output:
+        table="results/descriptor_baselines.tsv",
+    params:
+        representation="FS01",
+    log:
+        "logs/single_descriptor_baseline.log",
+    conda:
+        "envs/bbb-comparison.yaml"
+    script:
+        "../scripts/modeling/single_descriptor_baseline.py"
 
 
 rule compare_baselines:

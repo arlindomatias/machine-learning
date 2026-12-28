@@ -7,6 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pandas as pd  # noqa: E402
+from scipy.stats import binomtest  # noqa: E402
 
 from expression_classification.predict import STAGE_MODELS  # noqa: E402
 from expression_classification.project import (  # noqa: E402
@@ -41,18 +42,32 @@ def _split_summary(manifest: dict, classes: list[str]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def _wilson(correct: int, total: int) -> tuple[float, float]:
+    """Wilson score interval, which stays inside [0, 1] and is defined at k = n."""
+    interval = binomtest(correct, total).proportion_ci(method="wilson")
+    return float(interval.low), float(interval.high)
+
+
 def _model_comparison(tests: dict[str, dict]) -> pd.DataFrame:
     rows = []
     for stage, record in tests.items():
         for model, metrics in record["metrics"].items():
+            total = int(record["test_sample_count"])
+            correct = sum(metrics["confusion_matrix"][i][i] for i in range(len(metrics["confusion_matrix"])))
+            lower, upper = _wilson(correct, total)
             rows.append(
                 {
                     "stage": stage,
                     "model": model,
                     "macro_f1": metrics["macro_f1"],
                     "accuracy": metrics["accuracy"],
-                    "test_samples": record["test_sample_count"],
+                    "test_samples": total,
                     "confirmatory": stage == "initial",
+                    # Added 2026-12-28 after the audit (SCI-203): a macro F1 on its own hides
+                    # that the models are separated by one or two misclassified samples.
+                    "errors": total - int(correct),
+                    "accuracy_ci_lower": lower,
+                    "accuracy_ci_upper": upper,
                 }
             )
     return pd.DataFrame(rows)

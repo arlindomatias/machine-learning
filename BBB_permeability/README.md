@@ -30,8 +30,15 @@ Out-of-fold results on the development set (1,473 BBB+ and 359 BBB−), with fiv
 - SVM and Extra Trees are not distinguishable: Brier difference −0.0002, 95% interval −0.0067 to +0.0064.
 - Specificity is low for every procedure. The SVM made 240 false positives and 31 false negatives.
 - Intervals are exploratory. They omit refitting and selection uncertainty.
+- **One descriptor, unfitted, reaches ROC-AUC 0.7891.** TPSA used raw as a score, with nothing
+  fitted and no threshold, on the same 1,832 development structures. The selected SVM reaches
+  0.8287 and the best of the 16 candidates 0.8476. Added on 2026-12-28 after a repository
+  audit; descriptive, fits nothing and changed no released result.
+- The ranking above is by Brier loss, which mixes discrimination and calibration. On ROC-AUC
+  alone the selected SVM is fourth of the 16 candidates.
 
 All 16 nested candidates: `results/nested_comparison.tsv`. Baselines: `results/baseline_summary.tsv`.
+Single descriptors: `results/descriptor_baselines.tsv`.
 
 ## Data
 

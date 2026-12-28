@@ -12,6 +12,7 @@ inputs:
     - results/per_class_metrics.tsv
     - results/confusion_matrices.tsv
     - results/primary_contrast.tsv
+    - results/baseline_comparison.tsv
   figures:
     - plots/model_comparison.png
     - plots/per_class_precision.png

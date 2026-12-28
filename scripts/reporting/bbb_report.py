@@ -151,6 +151,37 @@ def validation_sections(report, tables, figure, settings):
     """)
     report.table(paired[["candidate", "delta_brier", "ci_lower", "ci_upper"]],
                  "Paired baseline Brier differences versus FS07 logistic.", digits=4, collapsed=True)
+
+    # Descriptive, added 2026-12-28 after the repository audit (SCI-101). Between prevalence
+    # and a fitted model there was no reference point, so a reader could not judge the gain.
+    descriptors = tables["descriptor_baselines"]
+    best_descriptor = descriptors.iloc[0]
+    nested_all = tables["nested_comparison"]
+    selected = one(nested_all.query("model == 'svm' and representation == 'FS05'"))
+    report.md(f"""
+        **A descriptor on its own is the missing reference point.** Prevalence and a fitted
+        model were the only two rows above, so the size of the gain could not be read. Each of
+        the {len(descriptors)} FS01 descriptors was therefore used raw as a ranking score, with
+        nothing fitted, no fold and no threshold. **{best_descriptor.descriptor} alone reaches
+        ROC-AUC {best_descriptor.roc_auc:.4f}** on the same {int(best_descriptor.n):,}
+        development structures, against {selected.roc_auc:.4f} for the selected
+        {selected.model.upper()} on {selected.representation} and
+        {nested_all.roc_auc.max():.4f} for the best of the {len(nested_all)} nested
+        combinations. The sign of each descriptor was chosen so that ROC-AUC is at least 0.5,
+        which uses one bit of label information and is the most generous reading of a no-model
+        baseline.
+
+        A raw descriptor is not a probability, so it has no Brier score and cannot enter the
+        table above, which is ranked by Brier. This comparison is descriptive: it was added
+        after the comparison was released, it fits nothing and it selects nothing.
+    """)
+    report.table(
+        descriptors[["descriptor", "sign", "roc_auc", "average_precision"]].rename(
+            columns={"descriptor": "Descriptor", "sign": "Sign", "roc_auc": "ROC-AUC",
+                     "average_precision": "Average precision"}),
+        f"Each FS01 descriptor used raw as a score for BBB+, on {int(best_descriptor.n):,} "
+        f"development structures ({int(best_descriptor.n_positive):,} positive). Nothing is "
+        f"fitted. Source: `results/descriptor_baselines.tsv`.", digits=4, collapsed=True)
     figure("baseline_scaffold", "Scaffold-grouped baseline diagnostics.", code=["baseline_comparison"])
     figure("baseline_random", "Grouped random baseline diagnostics.", code=["baseline_comparison"])
 

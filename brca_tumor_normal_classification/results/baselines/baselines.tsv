@@ -1,0 +1,8 @@
+baseline	description	features	train_balanced_accuracy	sensitivity	specificity	balanced_accuracy	accuracy	errors	test_samples
+majority_class	Call every sample Tumor, the majority training class	0		1	0	0.5	0.90633608815427	34	363
+top_ranked_feature	Highest-ranked training gene (CPA1), one threshold	1	0.944876783398184	0.911854103343465	0.970588235294118	0.941221169318791	0.917355371900826	30	363
+best_single_feature	Single gene with the best training balanced accuracy (SPRY2), one threshold	1	0.98443579766537	0.969604863221885	1	0.984802431610942	0.972451790633609	10	363
+marker_score_adipose	Mean z-score of 5 adipose markers (ADIPOQ, CIDEC, FABP4, LPL, PLIN1), one threshold	5	0.867878878579268	0.88145896656535	0.970588235294118	0.926023600929734	0.889807162534435	40	363
+marker_score_proliferation	Mean z-score of 5 proliferation markers (AURKB, CCNB1, CDK1, MKI67, TOP2A), one threshold	5	0.941210216502045	0.942249240121581	0.823529411764706	0.882889325943143	0.931129476584022	25	363
+marker_score_immune	Mean z-score of 4 immune markers (CD19, CD3E, LYZ, PTPRC), one threshold	4	0.61930060860022	0.52887537993921	0.735294117647059	0.632084748793134	0.548209366391185	164	363
+marker_score_stroma	Mean z-score of 4 stroma markers (COL1A1, COL3A1, DCN, FAP), one threshold	4	0.675122218896538	0.477203647416413	0.882352941176471	0.679778294296442	0.515151515151515	176	363

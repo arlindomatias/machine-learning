@@ -1,0 +1,5 @@
+baseline	description	features	macro_f1	accuracy	errors	test_samples	detail
+majority	Predict the most frequent training class for every sample	0	0.10843373493975902	0.371900826446281	76	121	
+one_gene	One gene, 4 thresholds; the gene with the best training fit among the 200 highest ANOVA F	1	0.5845426283647903	0.7272727272727273	33	121	gene gene_7964
+centroid_all	Nearest centroid on all 20,531 raw features, nothing fitted but the class means	20531	0.986122962341858	0.9834710743801653	2	121	
+logistic_variance	Logistic regression, C = 1, on the 10 highest-variance training genes	10	0.9500460962258716	0.9504132231404959	6	121	

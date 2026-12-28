@@ -41,6 +41,10 @@ TABLES = [
     "results/primary_contrast.tsv",
 ]
 
+# Descriptive, produced after the test release. Deliberately not in MODULES: a baseline
+# must never be able to force a retrain of a released model.
+BASELINES = "results/baseline_comparison.tsv"
+
 FIGURES = (
     [f"plots/{model}_confusion.png" for model in MODELS]
     + [f"plots/probability_histogram_{label}.png" for label in CLASSES]
@@ -156,6 +160,24 @@ rule tables:
         "python {input.script} --project . > {log} 2>&1"
 
 
+rule baselines:
+    input:
+        script=f"{SCRIPTS}/compute_baselines.py",
+        module=f"{SCRIPTS}/baselines.py",
+        helpers=[f"{SCRIPTS}/data.py", f"{SCRIPTS}/project.py"],
+        config="config.yaml",
+        manifest=MANIFEST,
+    output:
+        table=BASELINES,
+        record="reports/baselines.json",
+    log:
+        "logs/baselines.log",
+    conda:
+        ENV
+    shell:
+        "python {input.script} --project . > {log} 2>&1"
+
+
 rule figures:
     input:
         script=f"{SCRIPTS}/generate_figures.py",
@@ -182,7 +204,7 @@ rule report:
         settings="config/report.yaml",
         config="config.yaml",
         workflow="Snakefile",
-        tables=TABLES,
+        tables=TABLES + [BASELINES],
         figures=FIGURES,
         figure_code=[f"{SCRIPTS}/generate_figures.py", f"{SCRIPTS}/evaluate.py"],
         documentation=[

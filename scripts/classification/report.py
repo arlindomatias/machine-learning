@@ -4,7 +4,6 @@ input -> feature selection -> classification (one section per model) -> clusteri
 Run through Snakemake (`script:` directive, rule `report`). Models, clustering methods and cutoffs come
 from the project's config.yaml; every number is computed from the tables in results/.
 """
-import math
 import os
 import sys
 
@@ -76,6 +75,8 @@ boot = read_tsv(inp.bootstrap)
 pairwise = read_tsv(inp.pairwise)
 errors = read_tsv(inp.errors)
 features = pd.read_csv(inp.features)
+baselines = read_tsv(inp.baselines)
+baseline_scan = read_tsv(inp.baseline_scan)
 reactome = read_tsv(inp.reactome) if enabled("enrichment") else pd.DataFrame()
 cn = read_tsv(inp.copy_number) if enabled("copy_number") else pd.DataFrame()
 confusion = by_stem(inp.confusion, "_confusion_matrix.tsv")
@@ -93,6 +94,12 @@ n_top = cfg["feature_selection"]["n_top"]
 # second, no pair in this comparison could have reached significance, whatever the models do.
 discordant_max = int((pairwise["only_a_correct"] + pairwise["only_b_correct"]).max()) if len(pairwise) else 0
 discordant_needed = next(n for n in range(1, 10_000) if 2 * 0.5 ** n < 0.05 / max(len(pairwise), 1))
+
+# Descriptive baselines (rule `baselines`), scored on the same test rows after the models were
+# released. `single` is the best single feature; `scan_top` is the strictest counted threshold.
+single = baselines[baselines["baseline"] == "best_single_feature"].iloc[0]
+majority = baselines[baselines["baseline"] == "majority_class"].iloc[0]
+scan_top = baseline_scan.sort_values("threshold", ascending=False).iloc[0]
 
 r = Report(prm.title, subtitle=prm.subtitle, code_files=list(inp.code))
 kpis = [
@@ -120,6 +127,12 @@ r.md(f"""
   and the most any pair disagrees on here is {discordant_max}. A result of zero differing pairs was
   therefore fixed by the design, not found by the data.
 * {n_wrong_all} of the {len(errors)} misclassified test samples are missed by every model.
+* **The contrast is strong enough that one {FEAT} separates it.** {single['description']}
+  reaches balanced accuracy {single['balanced_accuracy']:.3f} on the same test samples,
+  against {best['balanced_accuracy']:.3f} for the leading models, and
+  {int(scan_top['features_above']):,} of {int(scan_top['features_scanned']):,} {FEAT}s
+  pass {scan_top['threshold']:.2f} on their own. The models are near the ceiling because the
+  task is easy, not because of what they add.
 """)
 
 # ---- Data -----------------------------------------------------------------------------
@@ -209,27 +222,15 @@ def with_ci(model, metric, digits=3):
 
 # A bootstrap of a vector with no error returns the same value in every replicate, so its
 # interval collapses to zero width. That is a property of the resampling, not certainty. The
-# Wilson score interval is defined for k = n and is reported instead for the two rates whose
-# denominators are the class sizes.
-Z = {0.90: 1.6449, 0.95: 1.9600, 0.98: 2.3263, 0.99: 2.5758}.get(round(ev["ci_level"], 2), 1.9600)
-
-
-def wilson(k, n, digits=3):
-    if not n:
-        return "n/a"
-    centre = (k + Z * Z / 2) / (n + Z * Z)
-    half = Z / (n + Z * Z) * math.sqrt(k * (n - k) / n + Z * Z / 4)
-    return f"{k / n:.{digits}f} [{max(centre - half, 0):.{digits}f}, {min(centre + half, 1):.{digits}f}]"
-
-
-def rates(model):
-    """Sensitivity and specificity with Wilson intervals, from the confusion matrix."""
-    cm = read_tsv(confusion[model])
-    tp = int(cm.query("actual == @POS and predicted == @POS")["N"].sum())
-    fn = int(cm.query("actual == @POS and predicted == @NEG")["N"].sum())
-    tn = int(cm.query("actual == @NEG and predicted == @NEG")["N"].sum())
-    fp = int(cm.query("actual == @NEG and predicted == @POS")["N"].sum())
-    return wilson(tp, tp + fn), wilson(tn, tn + fp), tp + fn, tn + fp
+# Wilson score interval is defined for k = n, and 04_classification.R already writes it for the
+# two rates whose denominators are the class sizes, so it is read here and never recomputed.
+def rates(model, digits=3):
+    """Sensitivity and specificity with their Wilson intervals, from `model_comparison.tsv`."""
+    row = comparison[comparison["model"] == model].iloc[0]
+    def shown(name):
+        return (f"{row[name]:.{digits}f} [{row[f'{name}_wilson_lower']:.{digits}f}, "
+                f"{row[f'{name}_wilson_upper']:.{digits}f}]")
+    return shown("sensitivity"), shown("specificity")
 
 
 r.h3("Performance")
@@ -259,7 +260,9 @@ ci_metrics = {"balanced_accuracy": "balanced accuracy", "mcc": "MCC", "auc": "RO
               "npv": "NPV", "brier": "Brier score"}
 r.table(pd.DataFrame([{"model": m, **{label: with_ci(m, k) for k, label in ci_metrics.items()}} for m in models]),
         f"Point estimate [{level} {GROUP} bootstrap interval].")
-n_pos_test, n_neg_test = rates(next(iter(models)))[2:]
+cm_first = read_tsv(confusion[next(iter(models))])
+n_pos_test = int(cm_first[cm_first["actual"] == POS]["N"].sum())
+n_neg_test = int(cm_first[cm_first["actual"] == NEG]["N"].sum())
 r.table(pd.DataFrame([{"model": m, "sensitivity": rates(m)[0], "specificity": rates(m)[1]} for m in models]),
         f"Sensitivity and specificity with {level} Wilson score intervals, on {n_pos_test} {POS} and "
         f"{n_neg_test} {NEG} test samples. A model with no error on one class has an observed rate of "
@@ -270,6 +273,42 @@ r.figure(f"{P}/classification/model_comparison.png",
 # The ROC overlay is not shown: all twelve curves lie on the top left corner and on each
 # other, so only the last drawn is visible. The AUC column of the table above, with its
 # bootstrap interval, carries the same information and is readable.
+
+r.h3("How hard is the task: descriptive baselines")
+beats = comparison[comparison["balanced_accuracy"] < single["balanced_accuracy"]]
+r.md(f"""
+The comparison above has no floor, so "the models work" cannot be read from it. These
+baselines supply the floor. **Every one of them is descriptive.** They were added on
+2026-12-28 after a repository audit, they are scored on the same test {GROUP}s, and none
+competed for selection or could change a published model. Each single-{FEAT} baseline picks
+its direction and threshold on the training rows only.
+
+* Calling every sample {POS}, the majority training class, gives balanced accuracy
+  {majority['balanced_accuracy']:.3f} with {int(majority['errors'])} errors. That is the floor.
+* **One {FEAT}, {single['description'].split('(')[1].split(')')[0]}, with one threshold reaches
+  {single['balanced_accuracy']:.3f}** and makes {int(single['errors'])} errors of
+  {int(single['test_samples'])}. It beats {len(beats)} of the {len(models)} models on balanced
+  accuracy, although every model makes fewer errors: a single threshold trades errors on the
+  large class for errors on the small one, and balanced accuracy rewards that trade.
+* {int(scan_top['features_above']):,} of {int(scan_top['features_scanned']):,} {FEAT}s reach
+  {scan_top['threshold']:.2f} on their own.
+* A marker score is not a model either. The {FEAT} sets below were written by hand from
+  published tissue markers, never fitted, and the adipose score alone separates the classes
+  well. {POS} and {NEG} tissue differ in composition as well as in state, and nothing in this
+  analysis separates the two.
+
+None of this makes the released results wrong. It means the gap between no model and a tuned
+model is small here, and that a high balanced accuracy on this contrast is not evidence that a
+method is good.
+""")
+r.table(baselines[["baseline", "description", "features", "train_balanced_accuracy", "sensitivity",
+                   "specificity", "balanced_accuracy", "accuracy", "errors", "test_samples"]],
+        "Descriptive baselines on the test set. `train_balanced_accuracy` is the value the "
+        "threshold was chosen by, on training rows only. Source: `results/baselines/baselines.tsv`.",
+        digits=4)
+r.table(baseline_scan, f"Single {FEAT}s reaching a given test balanced accuracy, each with its own "
+        f"training-chosen threshold. Source: `results/baselines/single_feature_scan.tsv`. "
+        f"The top 50 are listed in `top_single_features.tsv`.", digits=4)
 
 r.h3("Pairwise comparisons")
 n_pairs = len(pairwise)
@@ -487,6 +526,9 @@ outputs = [
     ("results/classification/bootstrap_ci.tsv", f"{GROUP.capitalize()} bootstrap intervals of every metric"),
     ("results/classification/pairwise_tests.tsv", "McNemar and DeLong tests for every pair of models"),
     ("results/classification/misclassified_samples.tsv", "Test samples misclassified by at least one model"),
+    ("results/baselines/baselines.tsv", "Descriptive baselines on the same test samples"),
+    ("results/baselines/single_feature_scan.tsv", f"How many single {FEAT}s reach each balanced accuracy"),
+    ("results/baselines/top_single_features.tsv", f"The 50 best single {FEAT}s, each with one threshold"),
     *([("results/clustering/<method>_{assignments,contingency}.tsv", "Per-method clustering outputs")]
       if enabled("clustering") else []),
     *([("results/enrichment/reactome.tsv", "Reactome enrichment")] if enabled("enrichment") else []),

@@ -67,6 +67,7 @@ To add a new method, see [`../scripts/classification/README.md`](../scripts/clas
 | `clustering` (one job per method) | `06_clustering.R` | `results/clustering/<method>_{assignments,contingency}.tsv`, `plots/clustering/<method>_clusplot.png` |
 | `enrichment` | `07_enrichment.R` | `results/enrichment/reactome.tsv`, `plots/enrichment/reactome_{dotplot,emapplot}.png` |
 | `copy_number` | `08_copy_number.R` | `results/copy_number/per_sample.tsv`, `plots/copy_number/fraction_genome_altered.png` |
+| `baselines` | `09_baselines.R` | `results/baselines/{baselines,single_feature_scan,top_single_features}.tsv` |
 | `session_info`, `report` | `session_info.R`, `report.py` | `reports/sessionInfo.txt`, `reports/report.html` |
 
 Scripts are in `../scripts/classification/`. Rules are defined in its `workflow.smk`. Logs are written to `logs/`.
@@ -86,4 +87,9 @@ Scripts are in `../scripts/classification/`. Rules are defined in its `workflow.
     sensitivity and specificity.
   - Model vs. model: exact McNemar and DeLong tests for every pair, Holm-adjusted.
   - Error analysis: the test samples each model misclassifies.
+  - Baselines (`baselines:` in `config.yaml`): the majority class, the best single gene with one threshold and
+    hand-written marker scores, all on the same test patients. They measure how much of the separation needs no
+    model. SPRY2 alone, with a threshold chosen on training rows, reaches balanced accuracy 0.985, and 59 of
+    20,228 genes pass 0.95 on their own. The baselines were added on 2026-12-28 after a repository audit; they are
+    descriptive, competed for nothing and changed no published result.
 - **Descriptive steps.** The full-cohort ranking is used only by the heatmap, clustering and enrichment.

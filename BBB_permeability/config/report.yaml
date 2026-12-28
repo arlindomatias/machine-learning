@@ -11,6 +11,7 @@ inputs:
     - results/feature_qc.tsv
     - results/split_qc.tsv
     - results/baseline_metrics.tsv
+    - results/descriptor_baselines.tsv
     - results/paired_brier.tsv
     - results/nested_comparison.tsv
     - results/model_comparison.tsv

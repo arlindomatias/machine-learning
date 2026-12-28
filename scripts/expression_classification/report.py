@@ -29,19 +29,25 @@ def one(rows: pd.DataFrame) -> pd.Series:
 
 
 def comparison_table(report, rows: pd.DataFrame, caption: str) -> None:
-    shown = rows.assign(model=rows["model"].map(MODEL_NAMES))[
-        ["model", "macro_f1", "accuracy", "test_samples"]
-    ]
+    shown = rows.assign(
+        model=rows["model"].map(MODEL_NAMES),
+        accuracy_ci=rows.apply(
+            lambda row: f"[{row['accuracy_ci_lower']:.3f}, {row['accuracy_ci_upper']:.3f}]", axis=1
+        ),
+    )[["model", "macro_f1", "accuracy", "accuracy_ci", "errors", "test_samples"]]
     report.table(
         shown.rename(
             columns={
                 "model": "Model",
                 "macro_f1": "Macro F1",
                 "accuracy": "Accuracy",
+                "accuracy_ci": "95% Wilson interval",
+                "errors": "Errors",
                 "test_samples": "Test samples",
             }
         ),
-        caption,
+        caption + " The error count is the number of misclassified test samples, which is "
+        "what separates these models; the Wilson interval is what that many samples support.",
     )
 
 
@@ -296,6 +302,58 @@ def across_models(report, tables: dict[str, pd.DataFrame]) -> None:
     )
 
 
+def baselines(report, tables: dict[str, pd.DataFrame]) -> None:
+    table = tables["baseline_comparison"].set_index("baseline")
+    comparison = tables["model_comparison"]
+    worst = comparison.loc[comparison["errors"].idxmax()]
+    centroid, majority = table.loc["centroid_all"], table.loc["majority"]
+    gene, ten = table.loc["one_gene"], table.loc["logistic_variance"]
+    tied = comparison.query("errors == @centroid.errors")
+    report.h2("How hard is the task: descriptive baselines")
+    report.md(f"""
+        The released comparison never measured the floor, so "the task is easy" was asserted
+        rather than shown. These four baselines measure it. **Every one of them is descriptive.**
+        They were added on 2026-12-28 after the repository audit, they were scored on the same
+        frozen partitions after the test labels had been opened, and none of them competed for
+        selection or could change any released model. They are not preprocessed through the
+        frozen bundle: they read the raw matrix directly.
+
+        Predicting the majority class gives macro F1 {majority.macro_f1:.3f}, which is the floor.
+        A **nearest centroid on all {int(centroid.features):,} raw features**, with nothing
+        fitted but the five class means, makes {int(centroid.errors)} errors of
+        {int(centroid.test_samples)} and reaches macro F1 {centroid.macro_f1:.3f}. That matches
+        {len(tied)} of the six released pipelines
+        ({", ".join(MODEL_NAMES[name] for name in tied["model"])}) and beats
+        {MODEL_NAMES[worst['model']]}, which makes {int(worst.errors)}.
+        Logistic regression on only the {int(ten.features)} highest-variance genes reaches
+        {ten.macro_f1:.3f}, and a single gene with four thresholds reaches {gene.macro_f1:.3f}.
+
+        The reading is that almost all of the separation is available without any of the
+        modelling this project performed, and that the remaining headroom between the floor
+        and a tuned pipeline is one or two samples wide. This does not make the released
+        results wrong; it makes the comparison between them uninformative.
+    """)
+    report.table(
+        table.reset_index().assign(baseline=lambda frame: frame["baseline"].str.replace("_", " "))[
+            ["baseline", "description", "features", "macro_f1", "accuracy", "errors", "test_samples"]
+        ].rename(
+            columns={
+                "baseline": "Baseline",
+                "description": "Definition",
+                "features": "Features",
+                "macro_f1": "Macro F1",
+                "accuracy": "Accuracy",
+                "errors": "Errors",
+                "test_samples": "Test samples",
+            }
+        ),
+        "Descriptive baselines on the frozen test partition, trained on the frozen training "
+        "partition. Source: `results/baseline_comparison.tsv`, rule `baselines`. The one-gene "
+        "and ten-gene selections use training labels only, which is the most generous reading "
+        "of a baseline.",
+    )
+
+
 def limits(report, tables: dict[str, pd.DataFrame]) -> None:
     candidates = tables["validation_candidates"]
     ties = candidates.query("validation_macro_f1 == 1.0")
@@ -306,8 +364,10 @@ def limits(report, tables: dict[str, pd.DataFrame]) -> None:
         of the protocols decided every hyperparameter. Published hyperparameters from this
         project carry no evidence of being better than their alternatives.
 
-        **The task is easy.** Five tumour types of different organs differ strongly in expression.
-        Near-perfect accuracy is expected and says little about harder questions.
+        **The task is easy, and this is now measured.** Five tumour types of different organs
+        differ strongly in expression. A nearest centroid on the raw features, with nothing
+        fitted but the class means, ties most of the released pipelines; see the baseline
+        section. Near-perfect accuracy is expected and says little about harder questions.
 
         **One cohort only.** All samples come from the same source release. Patient-level or
         batch-level dependence between samples was not excluded, and no external cohort was used.
@@ -407,6 +467,7 @@ def render(report, project: Path, manifest: dict, tables, hashes, session) -> No
     initial_comparison(report, tables)
     exploratory(report, tables)
     across_models(report, tables)
+    baselines(report, tables)
     limits(report, tables)
     reproducibility(report)
     appendix(report, project, manifest, hashes, session)

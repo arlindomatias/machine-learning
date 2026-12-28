@@ -98,6 +98,14 @@ criterion could not discriminate and the tie-breaking rules of the protocols cho
 hyperparameter of all six pipelines. The published settings are defaults reached by grid
 order, not selections that beat an alternative.
 
+**The task is easy, and this is measured.** The `baselines` rule writes
+`results/baseline_comparison.tsv`, four baselines scored on the frozen partitions after the
+test release. A nearest centroid on all 20,531 raw features, with nothing fitted but the five
+class means, makes 2 errors of 121 and ties logistic regression, the SVM and PCA. Logistic
+regression on the 10 highest-variance genes reaches macro F1 0.950, one gene with four
+thresholds 0.585 and the majority class 0.108. The baselines are descriptive, never competed
+for selection and cannot change any released model.
+
 **No model difference is established.** The six models make between one and three errors on
 121 test samples. The confirmatory comparison could not have reached significance at that
 size: with logistic regression missing two samples, even a perfect model would differ on two,

@@ -1,0 +1,53 @@
+{
+  "purpose": "descriptive baselines, scored after the test release; not candidates",
+  "manifest_sha256": "2b31dea12a714a19607e25945bb99437f8c58aa7a5584ce2b213c6ec3e1cc0e2",
+  "settings": {
+    "seed": 42,
+    "one_gene_candidates": 200,
+    "one_gene_leaves": 5,
+    "n_genes": 10,
+    "logistic_c": 1
+  },
+  "baselines": [
+    {
+      "baseline": "majority",
+      "description": "Predict the most frequent training class for every sample",
+      "features": 0,
+      "macro_f1": 0.10843373493975902,
+      "accuracy": 0.371900826446281,
+      "errors": 76,
+      "test_samples": 121,
+      "detail": ""
+    },
+    {
+      "baseline": "one_gene",
+      "description": "One gene, 4 thresholds; the gene with the best training fit among the 200 highest ANOVA F",
+      "features": 1,
+      "macro_f1": 0.5845426283647903,
+      "accuracy": 0.7272727272727273,
+      "errors": 33,
+      "test_samples": 121,
+      "detail": "gene gene_7964"
+    },
+    {
+      "baseline": "centroid_all",
+      "description": "Nearest centroid on all 20,531 raw features, nothing fitted but the class means",
+      "features": 20531,
+      "macro_f1": 0.986122962341858,
+      "accuracy": 0.9834710743801653,
+      "errors": 2,
+      "test_samples": 121,
+      "detail": ""
+    },
+    {
+      "baseline": "logistic_variance",
+      "description": "Logistic regression, C = 1, on the 10 highest-variance training genes",
+      "features": 10,
+      "macro_f1": 0.9500460962258716,
+      "accuracy": 0.9504132231404959,
+      "errors": 6,
+      "test_samples": 121,
+      "detail": ""
+    }
+  ]
+}
