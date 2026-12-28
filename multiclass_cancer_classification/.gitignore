@@ -7,8 +7,6 @@
 !/artifacts/.gitkeep
 
 # Local environments and caches
-/.venv/
-/venv/
 /.conda/
 __pycache__/
 *.py[cod]

@@ -65,16 +65,19 @@ Do not access test outcomes during model selection.
 
 The [frozen protocol](reports/initial_comparison_protocol.md) defines candidate models.
 It also defines selection, test release, and uncertainty estimation.
-Create an isolated Python environment from the verified requirements:
+Create the Conda environment from the verified specification:
 
 ```sh
-python -m venv .venv
-.venv/bin/python -m pip install -r envs/requirements.txt
-.venv/bin/python -m pytest -q
+conda env create -f envs/multiclass-cancer.yaml
+conda activate multiclass-cancer
+python -m pytest -q
 ```
 
-The current local environment uses Python 3.13.9.
+The environment uses Python 3.13.9.
 Its TensorFlow version is 2.22.1.
+Conda installs scientific packages from conda-forge.
+TensorFlow and Keras come from pip inside the Conda environment.
+Exact Conda package URLs are recorded in `envs/multiclass-cancer.linux-64.pin.txt`.
 The environment stays outside Git.
 
 ## Implementation status

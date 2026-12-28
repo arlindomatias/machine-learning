@@ -42,7 +42,7 @@ Treat the split proportions, seed, and architecture as starting points. Document
 - `artifacts/` stores the Keras model, feature selector, scaler, input column order, and class mapping for each run.
 - `reports/` contains configurations, dependency versions, metrics, and figures.
 
-Keep raw data, virtual environments, and generated models out of Git. Document setup and execution commands in the README as they become available.
+Keep raw data, Conda environments, and generated models out of Git. Document setup and execution commands in the README as they become available.
 
 ## Checks Before Completing a Change
 
