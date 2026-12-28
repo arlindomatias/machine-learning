@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import importlib.util
+import os
 import platform
 from importlib.metadata import version
 from pathlib import Path
@@ -302,9 +303,9 @@ def appendix(report, project: Path, manifest: dict, hashes: pd.DataFrame, sessio
     ]
     report.appendix(
         outputs,
-        env_files=[str(project / path) for path in manifest["environments"] if path.endswith(".yaml")],
-        config_files=[str(project / path) for path in manifest["configuration"]],
-        session_file=str(project / "reports" / "session_info.txt"),
+        env_files=[path for path in manifest["environments"] if path.endswith(".yaml")],
+        config_files=list(manifest["configuration"]),
+        session_file="reports/session_info.txt",
     )
     report.h3("Input digests")
     report.table(hashes, "SHA-256 of every file this report read.", collapsed=True)
@@ -339,6 +340,8 @@ def main() -> None:
     )
     args = parser.parse_args()
     project = args.project.resolve()
+    # Figures, tables and the appendix are addressed relative to the project, as in config/report.yaml.
+    os.chdir(project)
     output = project / args.output_dir
     config = yaml.safe_load((project / "config/report.yaml").read_text(encoding="utf-8"))
     manifest = config["inputs"]
