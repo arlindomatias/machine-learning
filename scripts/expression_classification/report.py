@@ -185,14 +185,16 @@ def exploratory(report, tables: dict[str, pd.DataFrame]) -> None:
     report.md(f"""
         The two reductions differ by {int(red_errors.max() - red_errors.min())} test
         {"sample" if int(red_errors.max() - red_errors.min()) == 1 else "samples"}
-        out of {int(reduction['test_samples'].iloc[0])}, and **the autoencoder value is one
-        draw**. Three runs on 2026-12-28 gave test macro F1 0.9728, 0.9861 and 0.9728, which
-        spans the whole gap to PCA. Neither reduction can be said to be better here.
+        out of {int(reduction['test_samples'].iloc[0])}, which is not a difference either
+        reduction can be said to own. Until 2026-12-28 the autoencoder value also moved between
+        runs, from macro F1 0.9728 to 0.9861 and back, a swing as wide as the whole gap to PCA.
+        That instability has been removed rather than described: the fit now pins TensorFlow to
+        one thread in each pool and repeats bit for bit, as the Limits section records.
     """)
     comparison_table(
         report, reduction,
-        "Exploratory test results after reduction. The autoencoder row is a single run of a "
-        "fit that is not deterministic; see Limits.",
+        "Exploratory test results after reduction. The autoencoder fit is pinned to one "
+        "thread and reproduces exactly; before 2026-12-28 it did not. See Limits.",
     )
     report.figure("plots/pca_confusion.png", "PCA followed by logistic regression.")
     report.figure("plots/autoencoder_confusion.png", "Autoencoder followed by logistic regression.")
@@ -225,18 +227,19 @@ def across_models(report, tables: dict[str, pd.DataFrame]) -> None:
         {n_test} samples; see the confirmatory section for the arithmetic.
         Mixing confirmatory and exploratory models in one chart is a presentation convenience.
         The first two rows were frozen before the test labels were opened; the other four were
-        not, and the autoencoder row is one draw of a fit that is not deterministic.
+        not. The autoencoder row was a single draw of an unstable fit until 2026-12-28 and is
+        now reproducible.
     """)
     comparison_table(
         report, comparison,
         f"Test macro F1 and accuracy of every model, on {n_test} samples. "
         "Rows below the first two are exploratory, fitted after the test labels were opened. "
-        "The autoencoder row is a single run of a fit that is not deterministic.",
+        "The autoencoder fit is pinned to one thread and reproduces exactly.",
     )
     report.figure(
         "plots/model_comparison.png",
         "Macro F1 and accuracy across all six models. The first two are confirmatory; the "
-        "other four are exploratory and the autoencoder is one run of a variable fit. "
+        "other four are exploratory. "
         "The bars span a range of one or two misclassified samples. The axis uses the short "
         "model keys: `pca` and `autoencoder` are the reduction plus logistic regression "
         "pipelines named in full in the tables, not classifiers of their own.",
@@ -262,7 +265,7 @@ def across_models(report, tables: dict[str, pd.DataFrame]) -> None:
         collapsed=True,
     )
     mixed = ("Confirmatory models (logistic regression, MLP) and exploratory ones are drawn "
-             "alike; the autoencoder is one run of a variable fit. The axis uses the short "
+             "alike. The axis uses the short "
              "model keys: `pca` and `autoencoder` are the reduction plus logistic regression "
              "pipelines named in full in the tables, not classifiers of their own.")
     report.figure("plots/per_class_precision.png", f"Precision by class and model. {mixed}")
@@ -387,12 +390,17 @@ def limits(report, tables: dict[str, pd.DataFrame]) -> None:
         **Exploratory models.** SVM, forest, PCA and the autoencoder were fitted after the test
         labels had been opened. They are descriptive only.
 
-        **The autoencoder is not deterministic.** Three runs on 2026-12-28 stopped at epochs
-        36, 34 and 31 and gave test macro F1 0.9728, 0.9861 and 0.9728. The error that moves is
-        always the same COAD sample predicted as LUAD. Two of those runs used different
-        TensorFlow versions, so the swing is not a version effect. Its value here is one draw,
-        not a property of the method. The other five models reproduced their released metrics,
-        with parameter differences at floating-point noise.
+        **The autoencoder used to move between runs, and no longer does.** Three runs on
+        2026-12-28 stopped at epochs 36, 34 and 31 and gave test macro F1 0.9728, 0.9861 and
+        0.9728, always the same COAD sample predicted as LUAD. The cause was the size of the
+        TensorFlow thread pools: a different pool size changes the order in which partial sums
+        are added, floating-point addition is not associative, and the fit diverges from there.
+        Both pools are now pinned to one thread, op determinism is enabled, and the thread count
+        travels in every run record. Retrained under 8 CPUs and again under 2, the fit returns
+        the same epoch, the same reconstruction losses to the last digit and a bit-identical
+        reduced-space scaler. The published value is what those runs give. The guarantee covers
+        the thread count, not the TensorFlow build, and a saved `.keras` archive stores
+        modification times, so its digest changes on every rewrite while its contents do not.
     """)
     report.table(
         candidates.query("stage == 'initial'")[

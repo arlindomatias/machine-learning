@@ -20,8 +20,8 @@ from sklearn.utils.validation import check_is_fitted
 
 from expression_classification.data import CLASS_ORDER
 from expression_classification.models import (
-    build_autoencoder, build_forest, build_logistic, build_mlp, build_svm,
-    predict_labels, predict_probabilities,
+    TF_THREADS, _configure_tensorflow, build_autoencoder, build_forest, build_logistic,
+    build_mlp, build_svm, predict_labels, predict_probabilities,
 )
 from expression_classification.preprocessing import FeaturePreprocessor
 
@@ -84,6 +84,7 @@ class AutoencoderReducer:
             raise ValueError("Training labels must align and contain five integer classes")
         import tensorflow as tf
 
+        _configure_tensorflow(tf)
         positions = np.arange(len(training_x))
         internal_train, internal_validation = train_test_split(
             positions, test_size=0.1, stratify=training_y.to_numpy(), random_state=SEED
@@ -168,6 +169,9 @@ class AutoencoderReducer:
     def load(cls, directory: Path) -> "AutoencoderReducer":
         import tensorflow as tf
 
+        # Inference also partitions work across the pools, so the pinning applies to every
+        # path that touches TensorFlow, not only to training.
+        _configure_tensorflow(tf)
         directory = Path(directory)
         metadata = json.loads((directory / "metadata.json").read_text(encoding="utf-8"))
         reducer = cls(metadata["n_components"])
@@ -276,6 +280,7 @@ def _versions(tf=None) -> dict:
     if tf is not None:
         versions["tensorflow"] = tf.__version__
         versions["keras"] = tf.keras.__version__
+        versions["tensorflow_threads"] = TF_THREADS
     return versions
 
 
@@ -447,6 +452,7 @@ def train_mlp_candidates(
     _validate_partitions(train_x, train_y, validation_x, validation_y)
     import tensorflow as tf
 
+    _configure_tensorflow(tf)
     candidates = []
     best_model = None
     best_config = None
@@ -526,6 +532,7 @@ def load_model(directory: Path) -> tuple[TrainingResult, dict]:
     if metadata["model_type"] == "mlp":
         import tensorflow as tf
 
+        _configure_tensorflow(tf)
         model = tf.keras.models.load_model(directory / metadata["model_file"])
     elif metadata["model_type"] in {"logistic", "svm", "forest"}:
         model = joblib.load(directory / metadata["model_file"])

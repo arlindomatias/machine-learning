@@ -125,10 +125,15 @@ Reproduction on 2026-12-28, after the move:
 - Logistic regression, MLP, SVM, forest and PCA reproduced their released test metrics and the
   paired bootstrap contrast exactly. Parameter differences stay at floating-point noise,
   below 1e-13.
-- The autoencoder is **not** deterministic. Three runs stopped at epochs 36, 34 and 31 and
+- The autoencoder was **not** deterministic. Three runs stopped at epochs 36, 34 and 31 and
   gave test macro F1 0.9728, 0.9861 and 0.9728. The error that moves is always the same COAD
   sample predicted as LUAD. The last two runs used TensorFlow 2.22.1 and 2.21.0, so the swing
-  is not a version effect. Never quote its value without this note.
+  was not a version effect. **Fixed later the same day, in stage 4 of the audit remediation**:
+  the cause was the size of the TensorFlow thread pools, both are now pinned to one thread with
+  op determinism on, and the thread count is written into every run record. Retrained under
+  8 CPUs and again under 2, the fit gives epoch 31 both times with identical losses and a
+  bit-identical reduced-space scaler, so the released 0.9728 now repeats. The guarantee covers
+  the thread count, not the TensorFlow build.
 - The MLP reproduced its test metrics under both TensorFlow versions.
 
 Backups: `~/backup-multiclass-structure-20261228-112845/` (scaffold stage) and

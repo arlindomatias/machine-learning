@@ -609,6 +609,54 @@ figures in the published report were therefore drawn by code that no longer exis
 them is wrong, but they were not reproducible, and now they are. Severity Low, reproducibility,
 new in stage 3 and not in the audit's 73.
 
+**Stage 4 started on 2026-12-28**, by user decision, immediately after stage 3. Stage 0 had
+already closed three of its five items: D1 kept the clustering genes, D4 kept the SVM argmax,
+and VIS-003 was relabelled in stage 3. Two items remained, both approved.
+
+**Item 1 done, enrichment sensitivity (D2, COD-007 and SCI-005), commit `6323673`.**
+`07_enrichment.R` now runs the full grid of two universes by three directions and writes
+`results/enrichment/reactome_sensitivity.tsv` and `reactome_variants.tsv`:
+
+| Universe | Direction | Universe size | Genes | Pathways |
+|---|---|---:|---:|---:|
+| all | both | 20,531 | 100 | 23 |
+| all | up | 20,531 | 35 | 56 |
+| all | down | 20,531 | 65 | 0 |
+| detected | both | 18,634 | 100 | 13 |
+| detected | up | 18,634 | 35 | 55 |
+| detected | down | 18,634 | 65 | 0 |
+
+The audit's four figures, 23, 56, 0 and 13, reproduce exactly. The primary analysis stayed the
+published one, so `reactome.tsv` is byte-identical and the item turned out to be purely
+additive despite being filed as result-changing. The report now states that every pathway in
+the published list comes from the 35 genes higher in tumour and that the 65 lower in tumour
+enrich nothing.
+
+**Item 2 done, TensorFlow threads (D3, COD-203 and SCI-204).** Pinned to **one thread** per
+pool, the user's choice, with `enable_op_determinism()`. `TF_THREADS` and
+`_configure_tensorflow()` live in `models.py`, called by `build_mlp`, `build_autoencoder` and
+every load path, so no code can create a TensorFlow op without it. `_versions()` records
+`tensorflow_threads` in every run record and in the reducer metadata.
+
+- **The published numbers did not move.** All seven `results/*.tsv` are byte-identical,
+  including `model_comparison.tsv`, `per_class_metrics.tsv` and `confusion_matrices.tsv`. The
+  autoencoder still stops at epoch 31 with test macro F1 0.9728 and the MLP keeps its 26 and
+  77 epochs, its loss trace moving by 3e-8.
+- **The fix was verified against the audit's own cause.** Retrained under `taskset -c 0,1` and
+  compared with the 8-CPU run, `metadata.json` is equal in full, including both loss histories,
+  and `reduced_scaler.joblib` is byte-identical, so the encoder is bit-identical. Only the
+  `encoder.keras` digest differs, because a `.keras` file is a zip that stores mtimes.
+- **Eight figures changed and no number did.** `calibration.png`, `roc_curves.png`,
+  `precision_recall_curves.png` and the five probability histograms differ by 0.02 to 0.84 per
+  cent of pixels, because the two TensorFlow models' predicted probabilities moved at the last
+  decimals. Every predicted label is unchanged, which is why the confusion matrices are
+  identical. The other 14 figures are byte-identical.
+- The report, the README, `reports/reduction_comparison.md` and the project `CLAUDE.md` no
+  longer call the autoencoder non-deterministic. They record the historical swing, name the
+  cause, and state what the guarantee covers: the thread count, not the TensorFlow build.
+
+Tests stay at 121 and all three projects dry-run to "Nothing to be done".
+
 Two project rules constrain the order and must not be broken:
 `multiclass_cancer_classification/CLAUDE.md` forbids changing any model configuration or
 preprocessing step on the basis of the figures after test evaluation, and
@@ -620,8 +668,9 @@ descriptive numbers, or machinery that must reproduce the released values exactl
 
 - All multiclass validation macro F1 values saturate at 1.000, so a tie-breaking rule chose
   every hyperparameter.
-- The multiclass autoencoder is not deterministic: 0.9728, 0.9861, 0.9728 test macro F1 over
-  three runs, always the same COAD sample. Never quote its value without that note.
+- ~~The multiclass autoencoder is not deterministic: 0.9728, 0.9861, 0.9728 test macro F1 over
+  three runs, always the same COAD sample.~~ Fixed in stage 4: both TensorFlow thread pools are
+  pinned to one thread, and the fit is bit-identical under 2 and 8 CPUs at 0.9728.
 - `multiclass_cancer_classification/README.md` already admits the download date and the
   original archive checksum are undocumented. Not a new finding.
 - BBB reports development cross-validation only. The 20 per cent holdout has never been

@@ -149,10 +149,10 @@
         "selected_epoch": 31
       },
       "reducer_hashes": {
-        "encoder.keras": "2a9ad135debb548e93b99a75225fdd3b79ade4b988e3757a059511a7c813d293",
-        "metadata.json": "bc12f6539936fe5b8bf68e2d02d995cde5568e51e77fc119fd7e0bed1e211b6f"
+        "encoder.keras": "40c3027435fea89aa64be6eda3d4294a9e070d48fe45e35ac80636c3ebbaf618",
+        "metadata.json": "b2e2b22234a7a1e8918597a3963dc38ea48a2b14f85c1847c13883c29a71593d"
       },
-      "scaler_sha256": "847a2205402de94ce85badc1cd9f26a7dedf7c488fa42a9671b6751de4d4a056",
+      "scaler_sha256": "be06fafdfb42769a8cd27f5deafe2a07586d9048f524d3139490a353886a8bd9",
       "selected_config": {
         "C": 0.01,
         "penalty": "l2",
@@ -220,7 +220,7 @@
         "pandas": "2.3.3",
         "scikit-learn": "1.7.2"
       },
-      "model_sha256": "68187983085bcce8eb994e2ee8324e333da3c09ee78d8e64cfe9a5ed09929161"
+      "model_sha256": "51da2619e1a1f1f3efb43a5e9ec516660f6ee979799d0ef7562790d06f618e31"
     }
   }
 }

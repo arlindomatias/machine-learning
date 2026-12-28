@@ -8,6 +8,29 @@ from sklearn.svm import SVC
 
 from expression_classification.data import CLASS_ORDER
 
+# TensorFlow partitions work across its thread pools, and a different pool size changes the
+# order in which partial sums are added. Floating-point addition is not associative, so the
+# gradients differ and the fit diverges: the audit measured epoch 31 on 8 CPUs, epoch 30 on 2
+# and a third encoder on 1, each repeating exactly within its own CPU count. Pinning both
+# pools to one thread makes the result the same on any machine, which seeding alone and
+# `enable_op_determinism` alone do not achieve. It is slower, and that is the trade.
+TF_THREADS = 1
+
+
+def _configure_tensorflow(tf) -> None:
+    """Pin the thread pools and op determinism. Must run before the first op is created."""
+    for get, set_threads in (
+        (tf.config.threading.get_intra_op_parallelism_threads,
+         tf.config.threading.set_intra_op_parallelism_threads),
+        (tf.config.threading.get_inter_op_parallelism_threads,
+         tf.config.threading.set_inter_op_parallelism_threads),
+    ):
+        # Setting this after the runtime has started raises, which is the right outcome: a
+        # silent fallback would train with an unrecorded thread count.
+        if get() != TF_THREADS:
+            set_threads(TF_THREADS)
+    tf.config.experimental.enable_op_determinism()
+
 
 def build_logistic(c: float) -> LogisticRegression:
     return LogisticRegression(
@@ -34,6 +57,7 @@ def build_forest(max_depth: int | None, min_samples_leaf: int) -> RandomForestCl
 def build_mlp(input_dim: int, learning_rate: float):
     import tensorflow as tf
 
+    _configure_tensorflow(tf)
     model = tf.keras.Sequential(
         [
             tf.keras.layers.Input(shape=(input_dim,)),
@@ -55,6 +79,7 @@ def build_mlp(input_dim: int, learning_rate: float):
 def build_autoencoder(input_dim: int, n_components: int = 50):
     import tensorflow as tf
 
+    _configure_tensorflow(tf)
     inputs = tf.keras.Input(shape=(input_dim,))
     hidden = tf.keras.layers.Dense(256, activation="relu")(inputs)
     hidden = tf.keras.layers.Dense(128, activation="relu")(hidden)

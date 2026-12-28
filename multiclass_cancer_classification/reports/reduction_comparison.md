@@ -7,14 +7,20 @@ Release checks: `reduction_release_checks.md`.
 Machine-readable results: `../results/reduction_test_metrics.json`.
 Result SHA-256: `5d4355207566f9b84624eb6b9bd58e58f02a25fbd7bcc07ce7238ea7b387f9f2`.
 
-> **Note added 2026-12-28, after the repository audit (SCI-204, COD-203).** The autoencoder
-> value below is **one draw of a fit that is not deterministic**. Three runs on 2026-12-28
-> stopped at epochs 36, 34 and 31 and gave test macro F1 0.9728, 0.9861 and 0.9728. The error
-> that moves is always the same COAD sample predicted as LUAD, and the swing spans the whole
-> gap to PCA. Part of the variability is a dependence on the number of CPUs TensorFlow sees:
-> with a fixed CPU set the fit repeated exactly. Read "scored below PCA" below as one run out
-> of three, not as a property of the method. The numbers in the tables are unchanged and are
-> the released ones.
+> **Note added 2026-12-28, after the repository audit (SCI-204, COD-203).** When this comparison
+> was released the autoencoder value was **one draw of a fit that was not deterministic**. Three
+> runs on 2026-12-28 stopped at epochs 36, 34 and 31 and gave test macro F1 0.9728, 0.9861 and
+> 0.9728. The error that moves is always the same COAD sample predicted as LUAD, and the swing
+> spans the whole gap to PCA. Read "scored below PCA" below as one run out of three, not as a
+> property of the method.
+>
+> **Resolved the same day.** The cause was the size of the TensorFlow thread pools: a different
+> pool size changes the order in which partial sums are added, and floating-point addition is
+> not associative. Both pools are now pinned to one thread, op determinism is enabled and the
+> thread count is recorded in `reduction_validation.json`. Retrained under 8 CPUs and again
+> under 2, the fit returns epoch 31 both times, with identical reconstruction losses and a
+> bit-identical reduced-space scaler. The numbers in the tables are unchanged and are the
+> released ones; they are now reproducible rather than one of three outcomes.
 
 ## Findings
 

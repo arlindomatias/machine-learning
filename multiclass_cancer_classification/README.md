@@ -137,10 +137,16 @@ random split cannot separate a technical effect from a biological one.
 
 ## Status
 
-The pipeline runs end to end and reproduces the released numbers for five of the six models,
-including the paired bootstrap contrast.
-The autoencoder is not deterministic. Three runs on 2026-12-28 stopped at epochs 36, 34 and 31
-and gave test macro F1 0.9728, 0.9861 and 0.9728, a swing of one sample.
-Do not read its reported value as a stable property of the method.
+The pipeline runs end to end and reproduces the released numbers for all six models, including
+the paired bootstrap contrast.
+The autoencoder was the exception until 2026-12-28. Three runs stopped at epochs 36, 34 and 31
+and gave test macro F1 0.9728, 0.9861 and 0.9728, a swing of one sample, always the same COAD
+sample predicted as LUAD. The cause was the size of the TensorFlow thread pools, which changes
+the order in which partial sums are added. Both pools are now pinned to one thread, op
+determinism is enabled and the thread count is written into every run record. Retrained under
+8 CPUs and again under 2, the fit returns the same epoch, the same reconstruction losses to the
+last digit and a bit-identical reduced-space scaler, so the released value repeats. The
+guarantee covers the thread count, not the TensorFlow build; a saved `.keras` archive stores
+modification times, so its digest changes on every rewrite while its contents do not.
 Stability analyses (learning curves, alternative partitions) and external validation remain
 pending. See `CLAUDE.md` for the experimental protocol.
