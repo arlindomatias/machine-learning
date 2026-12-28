@@ -27,7 +27,17 @@ def verify_artifact(run_id, path):
 
 
 # <figure name="morgan_collisions">
-def plot_bits(top, path):
+def plot_bits(top, env, path):
+    """`env` names what each bit stands for.
+
+    The rows used to be bare feature indices, so the figure asked the reader to accept that
+    bit 0807 matters without saying what it is. A folded bit has no single meaning, so the
+    label carries the most common of the substructures folded into it, as a SMARTS fragment.
+    """
+    common = (env.sort_values(["n_structures", "identifier"], ascending=[False, True])
+                 .drop_duplicates("bit").set_index("bit"))
+    labels = [f"{feature}\n{common.example_fragment[bit]} (r={common.example_radius[bit]})"
+              for bit, feature in zip(top.index, top.feature)]
     fig, axes = plt.subplots(1, 3, figsize=(12, 6), sharey=True)
     y = np.arange(len(top))
     for ax, key, title, color in zip(
@@ -42,7 +52,7 @@ def plot_bits(top, path):
         ax.set_xticks([])
         ax.tick_params(length=0)
         ax.spines[:].set_visible(False)
-    axes[0].set_yticks(y, top.feature)
+    axes[0].set_yticks(y, labels, fontsize=8)
     axes[0].invert_yaxis()
     fig.suptitle("Logistic FS07  /  Morgan bits in strict development", weight="bold", fontsize=15)
     fig.tight_layout()
@@ -76,7 +86,7 @@ def main(sm):
             or not (env.identifier % size == env.bit).all()
             or not env.groupby("bit").identifier.nunique().reindex(top.index).eq(top.n_identifiers).all()):
         raise ValueError("Environment table does not match bit summary")
-    plot_bits(top, sm.output.plot)
+    plot_bits(top, env, sm.output.plot)
     with mlflow.start_run(run_name="development-morgan-collisions", experiment_id=exp.experiment_id,
                           tags=tags) as run:
         mlflow.log_params({**sm.params.morgan, "top_bits": cfg["top_bits"]})

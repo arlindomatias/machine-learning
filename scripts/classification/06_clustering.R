@@ -31,6 +31,18 @@ png(out$clusplot, width = 2400, height = 2400, res = 300)
 clusplot(X, cl, color = TRUE, shade = TRUE, labels = 4, lines = 0,
          col.clus = grey.colors(ccfg$k, 0.4, 0.75), col.p = CLASS_COLORS[as.character(samples$class)],
          cex = 0.5, main = sprintf("%s (k = %d), points colored by true class", method, ccfg$k))
-legend("bottomright", legend = names(CLASS_COLORS), col = CLASS_COLORS, pch = 1, bty = "n", cex = 0.8)
+# clusplot() encodes the cluster in the point shape, drawing pch 1, 2, ... in the order of
+# sort(unique(cl)), and says so nowhere. Cluster numbers carry no meaning across methods, so
+# the legend names the majority class of each one: the same triangle means opposite classes in
+# kmeans and in pam.
+shape_labels <- vapply(sort(unique(cl)), function(k) {
+  counts <- tab[as.character(k), ]
+  sprintf("cluster %s: %d of %d are %s", k, max(counts), sum(counts), names(counts)[which.max(counts)])
+}, character(1))
+legend("bottomright", legend = c(names(CLASS_COLORS), shape_labels),
+       col = c(CLASS_COLORS, rep("black", length(shape_labels))),
+       pch = c(rep(15, length(CLASS_COLORS)), seq_along(shape_labels)),
+       title = "Colour: true class    Shape: cluster", title.adj = 0,
+       bty = "n", cex = 0.8)
 invisible(dev.off())
 # </figure>

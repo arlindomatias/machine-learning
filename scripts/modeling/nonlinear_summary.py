@@ -4,6 +4,7 @@ import hashlib
 import logging
 import subprocess
 import sys
+import textwrap
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -24,8 +25,15 @@ def rank(frame, value):
 
 
 # <figure name="importance_ranks">
-def draw(comparisons, limit, path):
-    fig, axes = plt.subplots(1, 2, figsize=(10, 8))
+def draw(comparisons, limit, path, labels):
+    """`labels` maps each panel title to a bit -> row label mapping.
+
+    The rows used to be bare indices, so a reader could not tell what MACCS key 146 or Morgan
+    bit 807 stands for without opening another file. The MACCS definitions come from the
+    dictionary the project already writes; a Morgan bit has no name, so its label carries the
+    number of distinct substructures folded into it, which is the thing worth knowing.
+    """
+    fig, axes = plt.subplots(1, 2, figsize=(13, 8))
     for ax, (title, ranks) in zip(axes, comparisons.items(), strict=True):
         shown = ranks[ranks.min(axis=1) <= limit].sort_values(list(ranks.columns))
         ax.set_ylim(len(shown) - .5, -.5)
@@ -36,7 +44,7 @@ def draw(comparisons, limit, path):
                 ax.add_patch(plt.Rectangle((j-.495, i-.47), .99, .94, color=color))
                 ax.text(j, i, str(value), ha="center", va="center",
                         color="white" if value <= limit else "#26384a")
-        ax.set_yticks(range(len(shown)), shown.index)
+        ax.set_yticks(range(len(shown)), [labels[title][bit] for bit in shown.index], fontsize=8)
         ax.set_xticks([0, 1], shown.columns)
         ax.xaxis.tick_top()
         ax.tick_params(length=0, pad=6)
@@ -79,7 +87,15 @@ def main(sm):
     bit_ranks = pd.DataFrame({"SVM": rank(svm, "mean_delta_brier"),
                               "Logistic": rank(svm, "logistic_mean_abs_shap")})
     limit = cfg["top_features"]
-    draw({"MACCS key": tree_ranks, "Morgan bit": bit_ranks}, limit, sm.output.plot)
+    definitions = dict(zip(keys.bit, keys.definition))
+    folded = dict(zip(svm.bit, svm.n_identifiers))
+    labels = {
+        "MACCS key": {bit: f"{bit}  {textwrap.shorten(definitions[bit], 58, placeholder=' ...')}"
+                      for bit in tree_ranks.index},
+        "Morgan bit": {bit: f"{bit}  ({folded[bit]} substructures folded)"
+                       for bit in bit_ranks.index},
+    }
+    draw({"MACCS key": tree_ranks, "Morgan bit": bit_ranks}, limit, sm.output.plot, labels)
     replay = pd.read_csv(sm.input.replay, sep="\t")
     for model, rows in replay.groupby("model"):
         tags[f"source.{model}"] = rows.source_run.unique().item()

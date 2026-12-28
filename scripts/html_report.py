@@ -287,7 +287,10 @@ class Report:
         if code == "auto":
             code = [os.path.splitext(os.path.basename(path))[0]]
         toggle = self.code_toggle(code) if code else ""
-        self.body.append(f'{toggle}<figure><img src="data:{mime};base64,{data}" alt="{html.escape(os.path.basename(path))}"{style}>{cap}</figure>')
+        # The alt text used to be the file name, which tells a screen reader nothing. Use the
+        # caption, stripped of markdown, and fall back to the file name when there is none.
+        alt = re.sub(r"[*`_]", "", re.sub(r"\s+", " ", caption)).strip() if caption else os.path.basename(path)
+        self.body.append(f'{toggle}<figure><img src="data:{mime};base64,{data}" alt="{html.escape(alt)}"{style}>{cap}</figure>')
 
     def table(self, df, caption=None, digits=3, max_rows=None, collapsed=False, index=False):
         """Renders a pandas DataFrame. `collapsed=True` hides it behind a "Show table" toggle."""

@@ -254,7 +254,10 @@ def diagnostic_sections(report, tables, figure, negatives):
         {reliability.observed_rate:.1%} of {reliability.n:,} structures were labeled BBB+.
         These are benchmark frequencies under the selected cohort.
     """)
-    figure("reliability", "Reliability diagrams from frozen scaffold out-of-fold predictions.")
+    figure("reliability", "Reliability diagrams from frozen scaffold out-of-fold predictions. "
+                          "Circle area is the number of structures in the bin, with three "
+                          "reference sizes in the legend: a point far from the diagonal may "
+                          "rest on ten structures or on a thousand.")
 
     report.h2("Matched training expansion")
     eligible = tables["expansion_qc"].query("metric == 'expanded_only_structures' and detail == 'eligible'")
@@ -322,8 +325,16 @@ def diagnostic_sections(report, tables, figure, negatives):
         SVM permutation measures the change in calibrated Brier loss.
         These rankings do not establish causal features or transport mechanisms.
     """)
-    figure("morgan_collisions", "Logistic Morgan bit importance, prevalence and folding collisions.")
-    figure("importance_ranks", "Within-model ranks for forests, SVM and logistic regression.")
+    figure("morgan_collisions", "Logistic Morgan bit importance, prevalence and folding collisions. "
+                                "Each row names the most common substructure folded into the bit, "
+                                "as a SMARTS fragment with its radius, from "
+                                "`results/morgan_environments.tsv`. A folded bit has no single "
+                                "meaning: the third panel counts how many substructures share it.")
+    figure("importance_ranks", "Within-model ranks for forests, SVM and logistic regression. "
+                               "MACCS rows carry the key definition from "
+                               "`results/maccs_dictionary.tsv`; Morgan rows carry the number of "
+                               "substructures folded into the bit, because a Morgan bit has no "
+                               "name of its own.")
 
 
 def evidence_section(report, tables):

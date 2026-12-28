@@ -41,6 +41,18 @@ print(per_sample[, .(n = .N, median_fga = median(frac_genome_altered)), by = .(t
 per_sample[, tissue := fcase(type_code == 10, "Blood normal", type_code == 11, "Solid tissue normal",
                              type_code == 1, "Primary tumor", type_code == 6, "Metastasis",
                              default = paste("Type", type_code))]
+# Alphabetical order separated the two normal tissues, and a box drawn from seven samples
+# looked as solid as one drawn from a thousand. Group the tumour types, then the normal ones,
+# and put the group size on the axis.
+tissue_order <- c("Primary tumor", "Metastasis", "Blood normal", "Solid tissue normal")
+tissue_order <- c(intersect(tissue_order, per_sample$tissue),
+                  setdiff(sort(unique(per_sample$tissue)), tissue_order))
+sizes <- per_sample[, .N, by = tissue]
+labels <- setNames(sprintf("%s\n(n = %s)", tissue_order,
+                           formatC(sizes$N[match(tissue_order, sizes$tissue)],
+                                   big.mark = ",", format = "d")),
+                   tissue_order)
+per_sample[, tissue := factor(tissue, levels = tissue_order, labels = labels[tissue_order])]
 p <- ggplot(per_sample, aes(tissue, frac_genome_altered, fill = class)) +
   geom_boxplot(outlier.shape = NA, alpha = 0.7) +
   geom_jitter(width = 0.2, size = 0.3, alpha = 0.3) +

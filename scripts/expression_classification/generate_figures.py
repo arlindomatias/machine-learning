@@ -72,7 +72,7 @@ def main() -> None:
             index=pd.Index(classes, name="true"),
             columns=pd.Index(classes, name="predicted"),
         )
-        figure = plot_confusion_matrix(matrix)
+        figure = plot_confusion_matrix(matrix, model_name=name)
         figure.savefig(plots / f"{name}_confusion.png", dpi=150)
         # </figure>
         plt.close(figure)

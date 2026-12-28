@@ -80,8 +80,11 @@ message("Primary (all features, both directions), adjusted p < ", ecfg$padj_cuto
 
 # <figure name="reactome_dotplot">
 if (nrow(res) >= 1) {
-  save_plot(out$dotplot, dotplot(ora, showCategory = 20) + ggtitle("Reactome over-representation"),
-            width = 8, height = 7)
+  # The default wrap of 30 characters printed the longer pathway names over each other, so
+  # about eight of 20 rows could not be read. Wrap wider and give each row more height.
+  save_plot(out$dotplot,
+            dotplot(ora, showCategory = 20, label_format = 60) + ggtitle("Reactome over-representation"),
+            width = 9.5, height = 9)
 }
 # </figure>
 

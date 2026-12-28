@@ -657,6 +657,63 @@ every load path, so no code can create a TensorFlow op without it. `_versions()`
 
 Tests stay at 121 and all three projects dry-run to "Nothing to be done".
 
+**Stage 5 done on 2026-12-28**, by user decision, immediately after stage 4. Fourteen findings,
+display only. **All 103 `results/*.tsv` of the three projects are byte-identical**, and every
+dry-run reports nothing to be done. Backup of the BBB state before it: `~/backup-stage5-2026-12-28/`.
+
+brca, five findings:
+
+- **VIS-004.** The heatmap has a colour key. `heatmap()` draws none, so a strip is placed with
+  `par(fig=)`, which ignores the layout the function set up. The caption names the ordering as
+  the `heatmap()` defaults, Euclidean distance and complete linkage.
+- **VIS-007.** The clusplot legend says that colour is the class and shape is the cluster, and
+  names the majority class of each cluster: cluster numbers mean nothing across methods, so the
+  same triangle stood for opposite classes in kmeans and pam. Reordering the clusters would have
+  changed `*_assignments.tsv`, which stage 5 forbids, so the legend carries the information.
+- **VIS-011.** The copy-number axis carries the group size and the tumour types come first, so
+  the two normal tissues are adjacent: Primary tumor 1,080, Metastasis 7, Blood normal 979,
+  Solid tissue normal 133.
+- **VIS-005.** The Reactome dotplot wraps at 60 characters in a taller panel. All 20 rows are
+  readable; about eight used to print over each other. The enrichment map stayed dropped from
+  stage 1.
+- **VIS-013.** Facet labels no longer collide: three breaks, `check_overlap`, and wider panel
+  spacing, because the collisions were between the last label of one panel and the first of the
+  next. The x title says every panel is on its own zoomed scale. The misclassified tiles are
+  purple and grey, not red, since red is the positive class everywhere else.
+
+multiclass, five findings:
+
+- **VIS-201.** The probability histograms are one panel per model with a logarithmic count axis.
+  Six filled histograms on one pair of axes hid every model under the next; logistic regression
+  was invisible in all five figures. All six are now visible.
+- **VIS-202.** The calibration points are unconnected and their area is the bin support, with a
+  three-point size legend and the bin count on the figure. The lines across empty bins had drawn
+  structure that 121 samples cannot support.
+- **VIS-205.** Each confusion matrix has a title with the model name, the class size on the row
+  label, a colour bar, and white text on dark cells.
+- **VIS-206.** The MLP loss axis is logarithmic and the annotation sits above the curves. The
+  losses span 0.37 to 1.6e-05, so on a linear axis everything after the first epoch lay flat on
+  zero and the selected epoch could not be seen.
+- **VIS-207.** Every figure has its "Show code" block: 22 of 22, against 10 before, because the
+  sibling figures of a loop now pass the block name explicitly.
+
+BBB, two findings, with the MLflow server started as `reports/tracking.md` documents and stopped
+afterwards. The `onstart` guards require one rule per invocation, so `calibration`,
+`nonlinear_summary` and `track_morgan_audit` were replayed separately and the report alone.
+
+- **VIS-102.** `reliability.png` carries three reference circles, 10, 100 and 1,000 structures,
+  drawn with the same area rule as the data.
+- **VIS-103.** `importance_ranks.png` prints the MACCS definition beside each key and the number
+  of folded substructures beside each Morgan bit; `morgan_collisions.png` labels each bit with
+  its most common folded fragment as SMARTS with its radius. Every label comes from
+  `maccs_dictionary.tsv` or `morgan_environments.tsv`, which the project already wrote.
+
+Shared, all three reports: the figure `alt` text in `scripts/html_report.py` is the caption
+instead of the file name, which was the accessibility half of VIS-013.
+
+Recorded in `BBB_permeability/reports/decisions.md` and `reports/history.md`, as that project's
+rules require.
+
 Two project rules constrain the order and must not be broken:
 `multiclass_cancer_classification/CLAUDE.md` forbids changing any model configuration or
 preprocessing step on the basis of the figures after test evaluation, and

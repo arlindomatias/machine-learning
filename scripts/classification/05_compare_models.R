@@ -114,9 +114,15 @@ p <- ggplot(d, aes(estimate, model)) +
   geom_errorbar(aes(xmin = lower, xmax = upper), width = 0.3, orientation = "y", color = "grey45") +
   geom_point(color = "#08519c", size = 1.8) +
   facet_wrap(~metric, ncol = 4, scales = "free_x") +
-  labs(x = sprintf("Test-set value (%.0f%% %s bootstrap interval)", 100 * ev$ci_level, GROUP_NAME), y = NULL,
+  # Free x axes zoom each panel to its own range, which is what makes small differences
+  # visible, and four breaks of five digits collided into strings like "1.000.900".
+  scale_x_continuous(n.breaks = 3, guide = guide_axis(check.overlap = TRUE)) +
+  labs(x = sprintf("Test-set value (%.0f%% %s bootstrap interval), each panel on its own zoomed scale",
+                   100 * ev$ci_level, GROUP_NAME), y = NULL,
        title = "Model comparison") +
-  theme(strip.text = element_text(size = 9))
+  # check_overlap only thins labels inside one panel; the collisions were between the last
+  # label of a panel and the first of the next, so the panels also need room.
+  theme(strip.text = element_text(size = 9), panel.spacing.x = grid::unit(1.1, "lines"))
 save_plot(out$comparison_plot, p, width = 11, height = 6)
 # </figure>
 
@@ -165,7 +171,9 @@ if (nrow(errors) > 0) {
   p <- ggplot(tiles, aes(model, sample, fill = correct)) +
     geom_tile(color = "white") +
     geom_text(aes(label = sprintf("%.2f", prob_positive)), size = 2.6) +
-    scale_fill_manual(values = c(`TRUE` = "#e5f0e5", `FALSE` = "#f4a6a6"),
+    # Not red: red is the colour of the positive class everywhere else in the report, and a
+    # red cell here means a wrong prediction, not a tumour.
+    scale_fill_manual(values = c(`TRUE` = "#f0f0f0", `FALSE` = "#b2abd2"),
                       labels = c(`TRUE` = "Correct", `FALSE` = "Wrong"), name = NULL) +
     labs(x = NULL, y = NULL, title = "Test samples misclassified by at least one model",
          subtitle = sprintf("Cell label: predicted P(%s)", pos)) +

@@ -44,6 +44,16 @@ def reliability(summary, bins, cfg, output):
     fig.text(.04, .963, "BBB+ probability calibration", fontsize=21, weight="bold")
     fig.text(.04, .937, "Scaffold CV  /  Development only     •     Circle area reflects bin size"
              "     •     Dashed line: perfect calibration", fontsize=12)
+    # Circle area carried the bin size with nothing to read it against, so a reader could not
+    # tell a point built on three structures from one built on sixty. Three reference circles,
+    # drawn with the same rule as the data, make the scale legible.
+    references = [10, 100, 1000]
+    fig.legend(handles=[plt.scatter([], [], s=5 + .31 * n, color="#116c87", alpha=.8,
+                                    linewidth=.5, edgecolor="white", label=f"{n:,} structures")
+                        for n in references],
+               title="Bin size", loc="upper right", bbox_to_anchor=(.995, 1.0), ncol=3,
+               fontsize=10, title_fontsize=10, columnspacing=1.6, borderpad=.7,
+               handletextpad=1.2, frameon=False)
     for i, model in enumerate(models):
         for j, rep in enumerate(reps):
             ax = axes[i, j]

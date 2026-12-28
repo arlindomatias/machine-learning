@@ -144,10 +144,13 @@ def initial_comparison(report, tables: dict[str, pd.DataFrame]) -> None:
         "Confirmatory test results. Selection never used these numbers.",
     )
     report.figure("plots/logistic_confusion.png", "Logistic regression on the test partition.")
-    report.figure("plots/mlp_confusion.png", "MLP on the test partition.")
+    report.figure("plots/mlp_confusion.png", "MLP on the test partition.",
+                  code=["logistic_confusion"])
     report.figure(
         "plots/mlp_training_history.png",
-        "Training and validation loss of the selected MLP. Early stopping restored the best epoch.",
+        "Training and validation loss of the selected MLP. Early stopping restored the best "
+        "epoch. The loss axis is logarithmic because the two curves span four orders of "
+        "magnitude, and on a linear axis the first epoch set the scale and flattened the rest.",
     )
 
 
@@ -169,8 +172,10 @@ def exploratory(report, tables: dict[str, pd.DataFrame]) -> None:
     comparison_table(
         report, comparison.query("stage == 'extension'"), "Exploratory test results."
     )
-    report.figure("plots/svm_confusion.png", "SVM on the test partition.")
-    report.figure("plots/forest_confusion.png", "Random forest on the test partition.")
+    report.figure("plots/svm_confusion.png", "SVM on the test partition.",
+                  code=["logistic_confusion"])
+    report.figure("plots/forest_confusion.png", "Random forest on the test partition.",
+                  code=["logistic_confusion"])
 
     report.h3("Dimensionality reduction")
     report.md("""
@@ -196,8 +201,10 @@ def exploratory(report, tables: dict[str, pd.DataFrame]) -> None:
         "Exploratory test results after reduction. The autoencoder fit is pinned to one "
         "thread and reproduces exactly; before 2026-12-28 it did not. See Limits.",
     )
-    report.figure("plots/pca_confusion.png", "PCA followed by logistic regression.")
-    report.figure("plots/autoencoder_confusion.png", "Autoencoder followed by logistic regression.")
+    report.figure("plots/pca_confusion.png", "PCA followed by logistic regression.",
+                  code=["logistic_confusion"])
+    report.figure("plots/autoencoder_confusion.png", "Autoencoder followed by logistic regression.",
+                  code=["logistic_confusion"])
     report.figure(
         "plots/pca_scree.png",
         "Explained variance of the 50 principal components fitted on the training partition.",
@@ -268,8 +275,10 @@ def across_models(report, tables: dict[str, pd.DataFrame]) -> None:
              "alike. The axis uses the short "
              "model keys: `pca` and `autoencoder` are the reduction plus logistic regression "
              "pipelines named in full in the tables, not classifiers of their own.")
-    report.figure("plots/per_class_precision.png", f"Precision by class and model. {mixed}")
-    report.figure("plots/per_class_recall.png", f"Recall by class and model. {mixed}")
+    report.figure("plots/per_class_precision.png", f"Precision by class and model. {mixed}",
+                  code=["per_class_f1"])
+    report.figure("plots/per_class_recall.png", f"Recall by class and model. {mixed}",
+                  code=["per_class_f1"])
     report.figure("plots/per_class_f1.png", f"F1 by class and model. {mixed}")
     curve_note = ("Every curve lies on the frame and on the others, so only the last one drawn "
                   "is visible. Read the per-class values from the legend, not from the lines.")
@@ -285,16 +294,18 @@ def across_models(report, tables: dict[str, pd.DataFrame]) -> None:
     """)
     report.figure(
         "plots/calibration.png",
-        "Reliability diagrams per class, 10 uniform bins over 121 test samples. Most bins hold "
-        "one or two samples, and the lines join them across empty bins, so the apparent "
-        "structure is an artefact of the bin count and not miscalibration. Judge calibration "
-        "from the macro F1 and accuracy table instead.",
+        "Reliability diagrams per class, 10 uniform bins over 121 test samples. Marker area is "
+        "the number of samples in the bin and the points are deliberately not joined: most "
+        "bins hold one or two samples, and lines across them drew structure the data cannot "
+        "support. A small marker far from the diagonal is one sample, not miscalibration.",
     )
     for name in ("BRCA", "COAD", "KIRC", "LUAD", "PRAD"):
         report.figure(
             f"plots/probability_histogram_{name}.png",
-            f"Predicted probability of {name} across models.",
-            code=None,
+            f"Predicted probability of {name}, one panel per model, 20 bins, logarithmic "
+            f"count axis. The six models used to be drawn filled on one pair of axes, where "
+            f"each covered the ones before it and logistic regression was invisible.",
+            code=["probability_histogram_BRCA"],
         )
     report.figure(
         "plots/top_features_variance.png",

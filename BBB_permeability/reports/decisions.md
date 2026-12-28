@@ -396,3 +396,19 @@ It uses the frozen development partition only; the holdout is untouched.
 Nothing was fitted, selected, tuned or promoted, and `strict-svm-fs05-v1` was not refitted.
 No released table, figure or metric changed.
 This decision does not reopen selection and does not authorize phase 7.
+
+### Figure legibility after the repository audit
+
+The user approved stage 5 of the audit remediation plan on 2026-12-28.
+Stage 5 changes how existing results are drawn and nothing else.
+Finding VIS-102: circle area carried bin size with no size legend and no counts.
+`plots/reliability.png` now carries three reference circles at 10, 100 and 1,000 structures.
+Finding VIS-103: both interpretation figures named features by bare index.
+`plots/importance_ranks.png` now prints the MACCS definition beside each key.
+Morgan rows carry the number of distinct substructures folded into the bit.
+`plots/morgan_collisions.png` labels each bit with its most common folded fragment.
+Every label comes from `results/maccs_dictionary.tsv` or `results/morgan_environments.tsv`.
+Rerunning the figures replays nine frozen rules, one invocation each, as the guards require.
+Acceptance: every `results/*.tsv` stays byte-identical, and all of them did.
+Nothing was fitted, selected, tuned or promoted, and `strict-svm-fs05-v1` was not refitted.
+The holdout was not touched and no metric changed.

@@ -39,5 +39,14 @@ heatmap(mat, scale = "none", col = hcl.colors(100, "Blue-Red 3"), zlim = c(-3, 3
         ColSideColors = CLASS_COLORS[as.character(samples$class[idx])],
         labCol = FALSE, cexRow = 0.45, main = sprintf("Top %d BSS/WSS %ss", n_top, cfg$feature_name %||% "feature"))
 legend("topright", legend = names(CLASS_COLORS), fill = CLASS_COLORS, border = NA, bty = "n", cex = 0.8)
+# heatmap() draws no colour key, so a reader cannot tell which end of the scale is high.
+# par(fig=) places the strip in device coordinates and ignores the layout heatmap() set up.
+op <- par(fig = c(0.03, 0.26, 0.885, 0.925), new = TRUE, mar = c(1.1, 0, 0.9, 0))
+image(matrix(seq(-3, 3, length.out = 100), ncol = 1), col = hcl.colors(100, "Blue-Red 3"),
+      zlim = c(-3, 3), axes = FALSE)
+box(lwd = 0.6)
+axis(1, at = c(0, 0.5, 1), labels = c("-3", "0", "+3"), tick = FALSE, line = -1.25, cex.axis = 0.55)
+mtext("Row z-score", side = 3, line = -0.1, cex = 0.55)
+par(op)
 invisible(dev.off())
 # </figure>

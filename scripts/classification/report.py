@@ -188,7 +188,8 @@ r.md(f"""
 """)
 r.figure(f"{P}/feature_selection/heatmap_top_genes.png",
          f"Top {n_top} {FEAT}s. Columns: every {small} sample plus an equal number of random {big} samples. "
-         "Values: row z-scores clipped to ±3. "
+         "Values: row z-scores clipped to ±3, blue low and red high, as the key at the top left shows. "
+         "Rows and columns are ordered by the `heatmap()` defaults: Euclidean distance and complete linkage. "
          f"{FEAT.capitalize()}s selected using the class labels; separation is expected by construction.")
 cols = ["rank", "symbol", "bss_wss", "log2_fold_change"]
 r.table(top[cols], f"Top {n_top} {FEAT}s on the full cohort. Positive log2FC = higher in {POS}.",
@@ -270,7 +271,9 @@ r.table(pd.DataFrame([{"model": m, "sensitivity": rates(m)[0], "specificity": ra
         f"1.000, and the bootstrap interval for it collapses to zero width; the Wilson interval is the "
         f"honest statement of what {n_neg_test} samples can support.")
 r.figure(f"{P}/classification/model_comparison.png",
-         f"Test-set metrics per model with {level} {GROUP} bootstrap intervals.")
+         f"Test-set metrics per model with {level} {GROUP} bootstrap intervals. Every panel has "
+         "its own zoomed x range, so a bar that looks long in one panel is not comparable with "
+         "one in another; read the numbers in the table above for cross-metric comparison.")
 # The ROC overlay is not shown: all twelve curves lie on the top left corner and on each
 # other, so only the last drawn is visible. The AUC column of the table above, with its
 # bootstrap interval, carries the same information and is readable.
@@ -432,8 +435,11 @@ if enabled("clustering"):
                  f"on {FEAT}s selected using those same labels.")
         r.table(wide, f"`{method}` clusters vs. class.", index=True)
         r.figure(f"{P}/clustering/{method}_clusplot.png",
-                 f"`{method}` clusters on the first two principal components, points colored by true class. "
-                 f"{FEAT.capitalize()}s selected using the class labels; separation is expected by construction.",
+                 f"`{method}` clusters on the first two principal components. Colour is the true class and "
+                 "point shape is the cluster; the legend names the majority class of each cluster, because "
+                 "cluster numbers mean nothing across methods and the same shape can stand for opposite "
+                 f"classes. {FEAT.capitalize()}s selected using the class labels; separation is expected "
+                 "by construction.",
                  width="620px", code=["clusplot"])
 
 # ---- Enrichment --------------------------------------------------------------------------------
@@ -512,11 +518,10 @@ if enabled("copy_number"):
         f"{tissue_names.get(int(code), f'Type {int(code)}')} n = {n:,}"
         for code, n in cn["type_code"].value_counts().items()) if "type_code" in cn.columns else ""
     r.figure(f"{P}/copy_number/fraction_genome_altered.png",
-             "Fraction of genome altered by tissue type. The boxes do not show how many samples "
-             "they summarise, and the groups differ by more than two orders of magnitude: "
-             f"{sizes}. A box drawn from a handful of samples looks as solid as one drawn from "
-             "a thousand. The groups are in alphabetical order, so the two normal tissue types "
-             "are not adjacent.")
+             "Fraction of genome altered by tissue type. Each group carries its size on the "
+             f"axis, because they differ by more than two orders of magnitude: {sizes}. A box "
+             "drawn from a handful of samples looks as solid as one drawn from a thousand. "
+             "Tumour types come first, then the two normal ones.")
 
 # ---- Limitations ---------------------------------------------------------------------------------
 r.h2("Limitations")

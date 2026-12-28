@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-from sklearn.calibration import calibration_curve
 from sklearn.decomposition import PCA
 from sklearn.metrics import (
     auc,
@@ -27,25 +26,38 @@ _COLORS = {
 }
 
 
-def plot_confusion_matrix(matrix: pd.DataFrame):
-    """Return a figure displaying the five-class confusion matrix."""
+def plot_confusion_matrix(matrix: pd.DataFrame, model_name: str | None = None):
+    """Return a figure displaying the five-class confusion matrix.
+
+    The row labels carry the class size, because the colour encodes raw counts and therefore
+    mostly shows how many samples each class has. Cell text switches to white on the dark end
+    of the colour map, where black was unreadable.
+    """
     if not isinstance(matrix, pd.DataFrame) or matrix.index.tolist() != list(CLASS_ORDER) or matrix.columns.tolist() != list(CLASS_ORDER):
         raise ValueError("Confusion matrix must have CLASS_ORDER on both axes")
     import matplotlib.pyplot as plt
 
-    figure, axis = plt.subplots(figsize=(5.5, 5))
-    axis.imshow(matrix.to_numpy(), cmap="Blues")
+    counts = matrix.to_numpy()
+    row_totals = counts.sum(axis=1)
+    figure, axis = plt.subplots(figsize=(5.8, 5.2))
+    image = axis.imshow(counts, cmap="Blues")
     axis.set(
         xticks=np.arange(len(CLASS_ORDER)),
         yticks=np.arange(len(CLASS_ORDER)),
         xticklabels=CLASS_ORDER,
-        yticklabels=CLASS_ORDER,
+        yticklabels=[f"{name} (n={total})" for name, total in zip(CLASS_ORDER, row_totals)],
         xlabel="Predicted class",
         ylabel="True class",
     )
+    title = "Confusion matrix" if model_name is None else f"{model_name}: confusion matrix"
+    axis.set_title(f"{title}, {int(counts.sum())} test samples")
+    threshold = counts.max() / 2 if counts.max() else 0
     for row in range(len(CLASS_ORDER)):
         for column in range(len(CLASS_ORDER)):
-            axis.text(column, row, str(matrix.iat[row, column]), ha="center", va="center")
+            value = counts[row, column]
+            axis.text(column, row, str(value), ha="center", va="center",
+                      color="white" if value > threshold else "black")
+    figure.colorbar(image, ax=axis, shrink=0.8, label="Samples")
     figure.tight_layout()
     return figure
 
@@ -146,16 +158,22 @@ def plot_training_history(history: dict[str, list[float]], model_name: str = "ml
         axis.plot(epochs, history["val_loss"], label="validation loss", linestyle="--", color="#7f7f7f", linewidth=1.5)
         best_epoch = int(np.argmin(history["val_loss"])) + 1
         axis.axvline(best_epoch, color="#7f7f7f", linestyle=":", linewidth=1)
+        # The annotation goes above the axes, not at the maximum validation loss, where its own
+        # line used to cross it.
         axis.annotate(
             f"best epoch {best_epoch}",
             xy=(best_epoch, history["val_loss"][best_epoch - 1]),
-            xytext=(best_epoch, max(history["val_loss"])),
+            xytext=(best_epoch, 0.94), textcoords=("data", "axes fraction"),
             arrowprops=dict(arrowstyle="->", color="#7f7f7f", lw=0.8),
             fontsize=8,
             ha="center",
         )
+    # The losses span four orders of magnitude, from 0.37 to 1.6e-05. On a linear axis the
+    # first epoch sets the scale and everything after it lies flat on zero, so the selected
+    # epoch cannot be seen.
+    axis.set_yscale("log")
     axis.set_xlabel("Epoch")
-    axis.set_ylabel("Loss")
+    axis.set_ylabel("Loss (log scale)")
     axis.set_title(f"{model_name.upper()} training history")
     axis.legend(fontsize=9)
     figure.tight_layout()
@@ -224,7 +242,13 @@ def plot_per_class_metrics(metrics_by_model: dict[str, dict], metric: str = "f1"
 
 
 def plot_calibration(labels: pd.Series, probabilities_by_model: dict[str, pd.DataFrame], n_bins: int = 10):
-    """Return reliability diagrams (calibration curves) per class."""
+    """Return reliability diagrams per class, as unconnected points sized by bin support.
+
+    Lines are deliberately absent. With 121 test samples in 10 uniform bins most bins hold one
+    or two samples, and joining their points across empty bins drew structure the data cannot
+    support. Marker area is proportional to the number of samples in the bin, so a point built
+    on one sample is visibly not a point built on a hundred.
+    """
     import matplotlib.pyplot as plt
 
     if not probabilities_by_model:
@@ -237,6 +261,8 @@ def plot_calibration(labels: pd.Series, probabilities_by_model: dict[str, pd.Dat
     nrows = int(np.ceil(n_classes / ncols))
     figure, axes = plt.subplots(nrows, ncols, figsize=(4 * ncols, 3.5 * nrows), squeeze=False)
     axes = axes.flatten()
+    edges = np.linspace(0, 1, n_bins + 1)
+    area_per_sample = 12.0
 
     for index, name in enumerate(CLASS_ORDER):
         axis = axes[index]
@@ -248,25 +274,63 @@ def plot_calibration(labels: pd.Series, probabilities_by_model: dict[str, pd.Dat
             _validate_probabilities(labels, probabilities)
             scores = probabilities[name].to_numpy(dtype=np.float64)
             binary = (encoded == index).astype(int)
-            fraction_of_positives, mean_predicted_value = calibration_curve(
-                binary, scores, n_bins=n_bins, strategy="uniform"
+            assigned = np.clip(np.digitize(scores, edges[1:-1], right=False), 0, n_bins - 1)
+            means, fractions, supports = [], [], []
+            for bin_index in range(n_bins):
+                selected = assigned == bin_index
+                if not selected.any():
+                    continue
+                means.append(scores[selected].mean())
+                fractions.append(binary[selected].mean())
+                supports.append(int(selected.sum()))
+            axis.scatter(
+                means, fractions, s=[area_per_sample * count for count in supports],
+                label=model_name, color=_COLORS.get(model_name), alpha=0.65,
+                edgecolor="black", linewidth=0.4,
             )
-            axis.plot(
-                mean_predicted_value, fraction_of_positives, marker="o", markersize=4,
-                label=model_name, color=_COLORS.get(model_name), linewidth=1.5,
-            )
-        axis.legend(fontsize=7, loc="lower right")
-        axis.set_xlim(0, 1)
-        axis.set_ylim(0, 1)
+        # Proxy handles at a fixed size: a scatter legend copies the marker area, and the
+        # largest bins would fill the panel.
+        axis.legend(
+            handles=[
+                plt.Line2D([], [], marker="o", linestyle="none", markersize=5,
+                           markerfacecolor=_COLORS.get(model_name), markeredgecolor="black",
+                           markeredgewidth=0.4, label=model_name)
+                for model_name in probabilities_by_model
+            ],
+            fontsize=7, loc="lower right",
+        )
+        axis.set_xlim(-0.02, 1.02)
+        axis.set_ylim(-0.02, 1.02)
     for spare in range(index + 1, len(axes)):
         axes[spare].set_visible(False)
-    figure.suptitle("Calibration (reliability) diagrams by class", fontsize=12)
-    figure.tight_layout(rect=(0, 0.03, 1, 0.97))
+    size_handles = [
+        plt.scatter([], [], s=area_per_sample * count, color="gray", alpha=0.65,
+                    edgecolor="black", linewidth=0.4, label=f"{count} sample"
+                    + ("" if count == 1 else "s"))
+        for count in (1, 10, 50)
+    ]
+    figure.legend(handles=size_handles, title="Samples in bin", loc="lower right",
+                  bbox_to_anchor=(0.98, 0.06), fontsize=8, title_fontsize=8,
+                  labelspacing=1.4, borderpad=1.0, frameon=True)
+    figure.suptitle(
+        f"Calibration (reliability) diagrams by class\n"
+        f"{n_bins} uniform bins over {len(labels)} test samples; marker area is bin support, "
+        f"and points are not joined",
+        fontsize=11,
+    )
+    figure.tight_layout(rect=(0, 0.03, 1, 0.94))
     return figure
 
 
 def plot_probability_histogram(probabilities_by_model: dict[str, pd.DataFrame], class_name: str):
-    """Return histogram of predicted probabilities for one class across models."""
+    """Return one histogram panel per model of the predicted probabilities for one class.
+
+    The models had been drawn filled on one pair of axes, where each model covered the ones
+    before it: logistic regression, the baseline of the confirmatory comparison, was invisible
+    in every class, and the overlaps produced colours that no legend explained. One panel per
+    model shows all of them. The count axis is logarithmic because almost every sample falls in
+    the first or the last bin, which on a linear axis flattens everything between them.
+    """
     import matplotlib.pyplot as plt
 
     if class_name not in CLASS_ORDER:
@@ -274,21 +338,36 @@ def plot_probability_histogram(probabilities_by_model: dict[str, pd.DataFrame], 
     if not probabilities_by_model:
         raise ValueError("probabilities_by_model must be nonempty")
 
-    figure, axis = plt.subplots(figsize=(6, 4))
-    for model_name, probabilities in probabilities_by_model.items():
+    model_names = list(probabilities_by_model)
+    ncols = min(3, len(model_names))
+    nrows = int(np.ceil(len(model_names) / ncols))
+    figure, axes = plt.subplots(nrows, ncols, figsize=(3.4 * ncols, 2.8 * nrows),
+                                squeeze=False, sharex=True, sharey=True)
+    axes = axes.flatten()
+    for index, model_name in enumerate(model_names):
+        probabilities = probabilities_by_model[model_name]
         if probabilities.columns.tolist() != list(CLASS_ORDER):
             raise ValueError("Probability columns must match CLASS_ORDER exactly")
         scores = probabilities[class_name].to_numpy(dtype=np.float64)
         if not np.isfinite(scores).all() or (scores < 0).any() or (scores > 1).any():
             raise ValueError("Probabilities must be finite within [0, 1]")
-        axis.hist(scores, bins=20, range=(0, 1), alpha=0.6, label=model_name,
-                  color=_COLORS.get(model_name), edgecolor="black", linewidth=0.5)
-    axis.set_xlabel(f"Predicted probability of {class_name}")
-    axis.set_ylabel("Sample count")
-    axis.set_title(f"Predicted-probability histogram for {class_name}")
-    axis.legend(fontsize=8)
-    axis.grid(axis="y", linestyle=":", alpha=0.6)
-    figure.tight_layout()
+        axis = axes[index]
+        axis.hist(scores, bins=20, range=(0, 1), color=_COLORS.get(model_name),
+                  edgecolor="black", linewidth=0.5)
+        axis.set_yscale("log")
+        axis.set_title(model_name, fontsize=10)
+        axis.grid(axis="y", linestyle=":", alpha=0.6)
+        if index % ncols == 0:
+            axis.set_ylabel("Sample count (log)")
+        if index >= len(model_names) - ncols:
+            axis.set_xlabel(f"Predicted probability of {class_name}")
+    for spare in range(len(model_names), len(axes)):
+        axes[spare].set_visible(False)
+    figure.suptitle(
+        f"Predicted-probability histograms for {class_name}, 20 bins, one panel per model",
+        fontsize=11,
+    )
+    figure.tight_layout(rect=(0, 0, 1, 0.95))
     return figure
 
 
