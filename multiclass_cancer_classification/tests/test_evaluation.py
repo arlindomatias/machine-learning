@@ -3,8 +3,8 @@ import pandas as pd
 import pytest
 from pandas.testing import assert_frame_equal
 
-from src.data import CLASS_ORDER
-from src.evaluation import evaluate_model, paired_stratified_bootstrap
+from expression_classification.data import CLASS_ORDER
+from expression_classification.evaluation import evaluate_model, paired_stratified_bootstrap
 
 
 @pytest.fixture
@@ -129,7 +129,7 @@ def test_bootstrap_deterministic_and_paired(predictions):
 def test_bootstrap_preserves_each_class_count(predictions, monkeypatch):
     labels, probabilities = predictions
     observed = []
-    import src.evaluation as evaluation
+    import expression_classification.evaluation as evaluation
 
     original = evaluation.f1_score
 
@@ -147,7 +147,7 @@ def test_bootstrap_preserves_each_class_count(predictions, monkeypatch):
 
 def test_labeled_figure(predictions):
     plt = pytest.importorskip("matplotlib.pyplot")
-    from src.figures import plot_confusion_matrix
+    from expression_classification.figures import plot_confusion_matrix
 
     figure = plot_confusion_matrix(evaluate_model(*predictions)["confusion_matrix"])
     axis = figure.axes[0]

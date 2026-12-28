@@ -15,7 +15,7 @@ from sklearn.metrics import (
     roc_curve,
 )
 
-from src.data import CLASS_ORDER
+from expression_classification.data import CLASS_ORDER
 
 _COLORS = {
     "logistic": "#1f77b4",

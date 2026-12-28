@@ -1,0 +1,54 @@
+# Multiclass tumor classification from RNA-seq expression (UCI dataset 401).
+# Dataset-specific values of the shared scripts/expression_classification/ modules.
+# The protocols in reports/ froze every setting below before training.
+
+dataset:
+  directory: multiclass_cancer_classification   # folder under $DATA
+  checksums: data/raw_checksums.sha256
+  expected_shape: [801, 20531]
+  classes: [BRCA, COAD, KIRC, LUAD, PRAD]
+
+split:
+  seed: 42
+  fractions: [0.70, 0.15, 0.15]                 # train, validation, test
+  manifest: data/split_manifest.json
+
+preprocessing:
+  n_features: 1000                              # highest training variance
+
+# Candidate grids, in the order the protocols fixed. Exact ties take the first entry.
+candidates:
+  logistic_c: [0.01, 0.1, 1, 10]
+  mlp_learning_rate: [0.001, 0.0003]
+  svm:
+    - [linear, 0.01]
+    - [linear, 0.1]
+    - [linear, 1]
+    - [linear, 10]
+    - [rbf, 0.1]
+    - [rbf, 1]
+    - [rbf, 10]
+  forest:
+    - [20, 5]
+    - [20, 2]
+    - [20, 1]
+    - [null, 5]
+    - [null, 2]
+    - [null, 1]
+
+reduction:
+  n_components: 50                              # PCA components and autoencoder bottleneck
+
+contrast:
+  n_resamples: 2000                             # paired class-stratified bootstrap
+  seed: 42
+
+# Hashes recorded when the frozen artifacts were first produced. Every training rule
+# verifies them, so a changed split or preprocessing bundle stops the run.
+# The preprocessing digest changed on 2026-12-28 because joblib stores the class module
+# path, which moved from src.preprocessing to expression_classification.preprocessing.
+# Selected columns, indices and scaler statistics were verified bit-identical.
+# The protocols in reports/ quote the earlier digest 42a8835640889093dbcc691f63a1d8b1879fcba646e478bc6124601c13c5ca12.
+frozen:
+  manifest_sha256: 2b31dea12a714a19607e25945bb99437f8c58aa7a5584ce2b213c6ec3e1cc0e2
+  preprocessing_sha256: d7759b9b3f1cb8986394bddc3164bd9af9ee1baa978f5597b61482ee1465517c

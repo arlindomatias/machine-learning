@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precision_recall_fscore_support
 
-from src.data import CLASS_ORDER
+from expression_classification.data import CLASS_ORDER
 
 
 def _validate_inputs(labels: pd.Series, probabilities: pd.DataFrame) -> np.ndarray:

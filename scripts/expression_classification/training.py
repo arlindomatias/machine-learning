@@ -18,12 +18,12 @@ from sklearn.metrics import f1_score
 from sklearn.model_selection import train_test_split
 from sklearn.utils.validation import check_is_fitted
 
-from src.data import CLASS_ORDER
-from src.models import (
+from expression_classification.data import CLASS_ORDER
+from expression_classification.models import (
     build_autoencoder, build_forest, build_logistic, build_mlp, build_svm,
     predict_labels, predict_probabilities,
 )
-from src.preprocessing import FeaturePreprocessor
+from expression_classification.preprocessing import FeaturePreprocessor
 
 
 LOGISTIC_C = (0.01, 0.1, 1, 10)
@@ -320,13 +320,15 @@ def train_logistic_candidates(
     train_y: pd.Series,
     validation_x: pd.DataFrame,
     validation_y: pd.Series,
+    *,
+    grid: tuple = LOGISTIC_C,
 ) -> TrainingResult:
     _validate_partitions(train_x, train_y, validation_x, validation_y)
     candidates = []
     best_model = None
     best_config = None
     best_score = -1.0
-    for c in LOGISTIC_C:
+    for c in grid:
         config = {"C": c, "penalty": "l2", "solver": "lbfgs", "max_iter": 2000, "seed": SEED}
         record = {"config": config}
         try:
@@ -352,13 +354,15 @@ def train_svm_candidates(
     train_y: pd.Series,
     validation_x: pd.DataFrame,
     validation_y: pd.Series,
+    *,
+    grid: tuple = SVM_CANDIDATES,
 ) -> TrainingResult:
     _validate_partitions(train_x, train_y, validation_x, validation_y)
     candidates = []
     best_model = None
     best_config = None
     best_score = -1.0
-    for kernel, c in SVM_CANDIDATES:
+    for kernel, c in grid:
         config = {"kernel": kernel, "C": c, "probability": True, "seed": SEED}
         if kernel == "rbf":
             config["gamma"] = "scale"
@@ -387,13 +391,15 @@ def train_forest_candidates(
     train_y: pd.Series,
     validation_x: pd.DataFrame,
     validation_y: pd.Series,
+    *,
+    grid: tuple = FOREST_CANDIDATES,
 ) -> TrainingResult:
     _validate_partitions(train_x, train_y, validation_x, validation_y)
     candidates = []
     best_model = None
     best_config = None
     best_score = -1.0
-    for depth, leaf in FOREST_CANDIDATES:
+    for depth, leaf in grid:
         config = {
             "n_estimators": 500, "max_features": "sqrt", "max_depth": depth,
             "min_samples_leaf": leaf, "seed": SEED, "n_jobs": 1,
@@ -423,6 +429,8 @@ def train_mlp_candidates(
     train_y: pd.Series,
     validation_x: pd.DataFrame,
     validation_y: pd.Series,
+    *,
+    grid: tuple = MLP_LEARNING_RATES,
 ) -> TrainingResult:
     _validate_partitions(train_x, train_y, validation_x, validation_y)
     import tensorflow as tf
@@ -431,7 +439,7 @@ def train_mlp_candidates(
     best_model = None
     best_config = None
     best_score = -1.0
-    for rate in MLP_LEARNING_RATES:
+    for rate in grid:
         config = {
             "learning_rate": rate, "hidden_units": [256, 128, 64],
             "dropout": [0.4, 0.3], "batch_size": 32, "max_epochs": 100,

@@ -6,6 +6,7 @@ Snakemake + R workflows applying machine learning to public cancer genomics data
 |---|---|---|
 | [`brca_tumor_normal_classification/`](brca_tumor_normal_classification) | TCGA-BRCA | Tumor vs. normal classification from RNA-seq (12 models: kNN, random forest, LASSO/elastic net, SVM, nearest shrunken centroids, xgboost, DLDA), clustering, Reactome enrichment, copy number ([report](https://arlindomatias.github.io/machine-learning/brca_tumor_normal_classification/reports/report.html)) |
 | [`BBB_permeability/`](BBB_permeability) | B3DB | BBB+ versus BBB− benchmark from structure; frozen SVM/FS05, Phase 6 evidence reviews ([report](https://arlindomatias.github.io/machine-learning/BBB_permeability/reports/report.html)) |
+| [`multiclass_cancer_classification/`](multiclass_cancer_classification) | UCI RNA-Seq 401 | Five tumour types from expression (MLP against logistic regression, SVM, forest, PCA, autoencoder), macro F1 as primary metric ([report](multiclass_cancer_classification/reports/report.html)) |
 
 ## Layout
 
@@ -19,13 +20,14 @@ Projects follow the same layout as the `bulk-rna-seq` repository:
 | `<project>/reports/` | Self-contained `report.html` (built in Python), session information, and the protocol, decision and review documents of the project |
 | `<project>/envs/` | Conda environments (`envs/<name>.yaml` with `name: <name>`, plus `<name>.linux-64.pin.txt`) |
 | `<project>/logs/`, `cache/` | Rule logs and downloaded annotation (not versioned) |
-| `scripts/` | Shared scripts: `html_report.py` (copied from `bulk-rna-seq/scripts/`, keep identical) and one folder per pipeline. `scripts/classification/` holds the shared workflow (`workflow.smk`), its scripts and its conda environments (`envs/<name>.yaml` with `name: <name>`, plus `<name>.linux-64.pin.txt`). See its README. |
+| `scripts/` | Shared scripts: `html_report.py` (copied from `bulk-rna-seq/scripts/`, keep identical) and one folder per pipeline. `scripts/classification/` holds the shared workflow (`workflow.smk`), its scripts and its conda environments (`envs/<name>.yaml` with `name: <name>`, plus `<name>.linux-64.pin.txt`). See its README. `scripts/expression_classification/` holds the Python modules and entry points of `multiclass_cancer_classification`. |
 
 - **Heavy raw files never go into the repository:** they live under `$DATA/<dataset>/`, with
   `DATA` set to your datasets folder. Snakefiles read the path from the environment.
 - Dataset-specific values (inputs, classes, models, cutoffs, seed) go in each project's `config.yaml` and `config/`.
   `brca_tumor_normal_classification` keeps a short `Snakefile` that includes the shared workflow.
-  `BBB_permeability` keeps one complete `Snakefile`, as the standard asks.
+  `BBB_permeability` and `multiclass_cancer_classification` each keep one complete `Snakefile`,
+  as the standard asks.
 - Every rule has a `log:`.
 - Reports are versioned and published with GitHub Pages (branch `main`, root, `.nojekyll`):
   `https://arlindomatias.github.io/machine-learning/<project>/reports/report.html`.

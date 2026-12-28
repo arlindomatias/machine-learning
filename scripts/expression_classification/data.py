@@ -14,7 +14,8 @@ from sklearn.model_selection import train_test_split
 
 CLASS_ORDER = ("BRCA", "COAD", "KIRC", "LUAD", "PRAD")
 _INPUT_FILES = ("data.csv", "labels.csv")
-_CHECKSUM_FILE = Path(__file__).resolve().parents[1] / "data" / "raw_checksums.sha256"
+# Relative to the project directory, which is the working directory of every rule.
+_CHECKSUM_FILE = Path("data") / "raw_checksums.sha256"
 
 
 def _header(path: Path) -> list[str]:
@@ -39,9 +40,10 @@ def _read_ids(frame: pd.DataFrame, filename: str) -> None:
     frame.index.name = "sample_id"
 
 
-def _recorded_checksums() -> dict[str, str]:
+def recorded_checksums(checksum_file: Path | None = None) -> dict[str, str]:
     checksums = {}
-    for line in _CHECKSUM_FILE.read_text(encoding="utf-8").splitlines():
+    path = Path(checksum_file) if checksum_file is not None else _CHECKSUM_FILE
+    for line in path.read_text(encoding="utf-8").splitlines():
         parts = line.split()
         if len(parts) != 2 or len(parts[0]) != 64:
             raise ValueError(f"Invalid checksum record: {line!r}")
@@ -69,19 +71,23 @@ def _file_sha256(path: Path) -> str:
 def load_dataset(
     data_dir: Path | None = None,
     *,
+    dataset: str | None = None,
     expected_shape: tuple[int, int] = (801, 20531),
     verify_checksums: bool = True,
+    checksum_file: Path | None = None,
 ) -> tuple[pd.DataFrame, pd.Series]:
     if data_dir is None:
         root = os.environ.get("DATA")
         if not root:
             raise ValueError("Set DATA or provide data_dir")
-        data_dir = Path(root) / "multiclass_cancer_classification"
+        if not dataset:
+            raise ValueError("Name the dataset directory under DATA")
+        data_dir = Path(root) / dataset
     else:
         data_dir = Path(data_dir)
 
     if verify_checksums:
-        for filename, expected in _recorded_checksums().items():
+        for filename, expected in recorded_checksums(checksum_file).items():
             actual = _file_sha256(data_dir / filename)
             if actual != expected:
                 raise ValueError(f"{filename}: checksum mismatch")

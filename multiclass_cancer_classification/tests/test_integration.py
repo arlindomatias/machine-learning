@@ -1,9 +1,9 @@
 import numpy as np
 import pandas as pd
 
-from src.data import CLASS_ORDER, split_dataset
-from src.evaluation import evaluate_model, paired_stratified_bootstrap
-from src.preprocessing import FeaturePreprocessor
+from expression_classification.data import CLASS_ORDER, split_dataset
+from expression_classification.evaluation import evaluate_model, paired_stratified_bootstrap
+from expression_classification.preprocessing import FeaturePreprocessor
 
 
 def test_synthetic_split_preprocessing_and_evaluation():

@@ -6,7 +6,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.svm import SVC
 
-from src.data import CLASS_ORDER
+from expression_classification.data import CLASS_ORDER
 
 
 def build_logistic(c: float) -> LogisticRegression:

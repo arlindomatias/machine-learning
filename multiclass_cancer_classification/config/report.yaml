@@ -1,0 +1,64 @@
+# All paths are relative to multiclass_cancer_classification/.
+date: '2026-12-28'
+inputs:
+  renderer:
+    - config/report.yaml
+    - ../scripts/expression_classification/report.py
+    - ../scripts/html_report.py
+  tables:
+    - results/split_summary.tsv
+    - results/validation_candidates.tsv
+    - results/model_comparison.tsv
+    - results/per_class_metrics.tsv
+    - results/confusion_matrices.tsv
+    - results/primary_contrast.tsv
+  figures:
+    - plots/model_comparison.png
+    - plots/per_class_precision.png
+    - plots/per_class_recall.png
+    - plots/per_class_f1.png
+    - plots/logistic_confusion.png
+    - plots/mlp_confusion.png
+    - plots/svm_confusion.png
+    - plots/forest_confusion.png
+    - plots/pca_confusion.png
+    - plots/autoencoder_confusion.png
+    - plots/roc_curves.png
+    - plots/precision_recall_curves.png
+    - plots/calibration.png
+    - plots/probability_histogram_BRCA.png
+    - plots/probability_histogram_COAD.png
+    - plots/probability_histogram_KIRC.png
+    - plots/probability_histogram_LUAD.png
+    - plots/probability_histogram_PRAD.png
+    - plots/mlp_training_history.png
+    - plots/pca_scree.png
+    - plots/pca_component_loadings.png
+    - plots/top_features_variance.png
+  figure_code:
+    - ../scripts/expression_classification/generate_figures.py
+    - ../scripts/expression_classification/evaluate.py
+  documentation:
+    - README.md
+    - reports/agent_contracts.md
+    - reports/data_validation.md
+    - reports/preprocessing.md
+    - reports/initial_comparison_protocol.md
+    - reports/initial_training.md
+    - reports/initial_comparison.md
+    - reports/svm_forest_protocol.md
+    - reports/extension_training.md
+    - reports/extension_comparison.md
+    - reports/reduction_protocol.md
+    - reports/reduction_training.md
+    - reports/reduction_comparison.md
+    - reports/reduction_release_checks.md
+  configuration:
+    - config.yaml
+    - config/report.yaml
+    - Snakefile
+  environments:
+    - envs/multiclass-cancer.yaml
+    - envs/multiclass-cancer.linux-64.pin.txt
+    - envs/multiclass-report.yaml
+    - envs/multiclass-report.linux-64.pin.txt

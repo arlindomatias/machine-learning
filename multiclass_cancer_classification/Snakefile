@@ -1,0 +1,219 @@
+# Multiclass tumour classification from RNA-seq expression (UCI dataset 401).
+# Five tumour types, macro F1 as the primary metric, MLP against logistic regression.
+# Everything specific to this dataset is in config.yaml; the modules are shared
+# (../scripts/expression_classification/).
+#
+# The raw matrix is read from $DATA/multiclass_cancer_classification/ and never enters git.
+# Requires Snakemake 9. Usage (from this folder):
+#   conda activate genomic-variants        # Snakemake 9
+#   export DATA=/path/to/datasets
+#   snakemake -n --use-conda               # dry-run
+#   snakemake --use-conda --cores 2
+
+configfile: "config.yaml"
+
+SCRIPTS = "../scripts/expression_classification"
+ENV = "envs/multiclass-cancer.yaml"
+MANIFEST = config["split"]["manifest"]
+PREPROCESSING = "artifacts/preprocessing.joblib"
+CLASSES = config["dataset"]["classes"]
+STAGES = ["initial", "extension", "reduction"]
+MODELS = ["logistic", "mlp", "svm", "forest", "pca", "autoencoder"]
+
+MODULES = [
+    f"{SCRIPTS}/__init__.py",
+    f"{SCRIPTS}/data.py",
+    f"{SCRIPTS}/evaluation.py",
+    f"{SCRIPTS}/figures.py",
+    f"{SCRIPTS}/models.py",
+    f"{SCRIPTS}/predict.py",
+    f"{SCRIPTS}/preprocessing.py",
+    f"{SCRIPTS}/project.py",
+    f"{SCRIPTS}/training.py",
+]
+
+TABLES = [
+    "results/split_summary.tsv",
+    "results/validation_candidates.tsv",
+    "results/model_comparison.tsv",
+    "results/per_class_metrics.tsv",
+    "results/confusion_matrices.tsv",
+    "results/primary_contrast.tsv",
+]
+
+FIGURES = (
+    [f"plots/{model}_confusion.png" for model in MODELS]
+    + [f"plots/probability_histogram_{label}.png" for label in CLASSES]
+    + [
+        "plots/roc_curves.png",
+        "plots/precision_recall_curves.png",
+        "plots/calibration.png",
+        "plots/model_comparison.png",
+        "plots/per_class_precision.png",
+        "plots/per_class_recall.png",
+        "plots/per_class_f1.png",
+        "plots/mlp_training_history.png",
+        "plots/pca_scree.png",
+        "plots/pca_component_loadings.png",
+        "plots/top_features_variance.png",
+    ]
+)
+
+
+rule all:
+    input:
+        "reports/report.html",
+
+
+rule split:
+    input:
+        script=f"{SCRIPTS}/make_splits.py",
+        modules=MODULES,
+        config="config.yaml",
+        checksums=config["dataset"]["checksums"],
+    output:
+        manifest=MANIFEST,
+    log:
+        "logs/split.log",
+    conda:
+        ENV
+    shell:
+        "python {input.script} --project . > {log} 2>&1"
+
+
+rule preprocess:
+    input:
+        script=f"{SCRIPTS}/fit_preprocessing.py",
+        modules=MODULES,
+        config="config.yaml",
+        manifest=MANIFEST,
+    output:
+        bundle=PREPROCESSING,
+    log:
+        "logs/preprocess.log",
+    conda:
+        ENV
+    shell:
+        "python {input.script} --project . > {log} 2>&1"
+
+
+rule train:
+    input:
+        script=f"{SCRIPTS}/train.py",
+        modules=MODULES,
+        config="config.yaml",
+        manifest=MANIFEST,
+        bundle=PREPROCESSING,
+    output:
+        artifacts=directory("artifacts/{stage}"),
+        validation="reports/{stage}_validation.json",
+    wildcard_constraints:
+        stage="|".join(STAGES),
+    log:
+        "logs/train_{stage}.log",
+    conda:
+        ENV
+    shell:
+        "python {input.script} --project . --stage {wildcards.stage} > {log} 2>&1"
+
+
+rule evaluate:
+    input:
+        script=f"{SCRIPTS}/evaluate.py",
+        modules=MODULES,
+        config="config.yaml",
+        manifest=MANIFEST,
+        bundle=PREPROCESSING,
+        artifacts="artifacts/{stage}",
+        validation="reports/{stage}_validation.json",
+    output:
+        metrics="reports/{stage}_test_metrics.json",
+    wildcard_constraints:
+        stage="|".join(STAGES),
+    log:
+        "logs/evaluate_{stage}.log",
+    conda:
+        ENV
+    shell:
+        "python {input.script} --project . --stage {wildcards.stage} > {log} 2>&1"
+
+
+rule tables:
+    input:
+        script=f"{SCRIPTS}/export_tables.py",
+        modules=MODULES,
+        config="config.yaml",
+        manifest=MANIFEST,
+        validation=expand("reports/{stage}_validation.json", stage=STAGES),
+        metrics=expand("reports/{stage}_test_metrics.json", stage=STAGES),
+    output:
+        tables=TABLES,
+    log:
+        "logs/tables.log",
+    conda:
+        ENV
+    shell:
+        "python {input.script} --project . > {log} 2>&1"
+
+
+rule figures:
+    input:
+        script=f"{SCRIPTS}/generate_figures.py",
+        modules=MODULES,
+        config="config.yaml",
+        manifest=MANIFEST,
+        bundle=PREPROCESSING,
+        artifacts=expand("artifacts/{stage}", stage=STAGES),
+        metrics=expand("reports/{stage}_test_metrics.json", stage=STAGES),
+    output:
+        figures=FIGURES,
+    log:
+        "logs/figures.log",
+    conda:
+        ENV
+    shell:
+        "python {input.script} --project . > {log} 2>&1"
+
+
+rule report:
+    input:
+        renderer=f"{SCRIPTS}/report.py",
+        helper="../scripts/html_report.py",
+        settings="config/report.yaml",
+        config="config.yaml",
+        workflow="Snakefile",
+        tables=TABLES,
+        figures=FIGURES,
+        figure_code=[f"{SCRIPTS}/generate_figures.py", f"{SCRIPTS}/evaluate.py"],
+        documentation=[
+            "README.md",
+            "reports/agent_contracts.md",
+            "reports/data_validation.md",
+            "reports/preprocessing.md",
+            "reports/initial_comparison_protocol.md",
+            "reports/initial_training.md",
+            "reports/initial_comparison.md",
+            "reports/svm_forest_protocol.md",
+            "reports/extension_training.md",
+            "reports/extension_comparison.md",
+            "reports/reduction_protocol.md",
+            "reports/reduction_training.md",
+            "reports/reduction_comparison.md",
+            "reports/reduction_release_checks.md",
+        ],
+        environments=[
+            "envs/multiclass-cancer.yaml",
+            "envs/multiclass-cancer.linux-64.pin.txt",
+            "envs/multiclass-report.yaml",
+            "envs/multiclass-report.linux-64.pin.txt",
+        ],
+    output:
+        html="reports/report.html",
+        inputs="reports/report_inputs.tsv",
+        session="reports/session_info.txt",
+    log:
+        "logs/report.log",
+    conda:
+        "envs/multiclass-report.yaml"
+    shell:
+        "python {input.renderer} --project . > {log} 2>&1"

@@ -1,0 +1,383 @@
+"""Render the project report from the released tables and figures."""
+
+import argparse
+import hashlib
+import importlib.util
+import platform
+from importlib.metadata import version
+from pathlib import Path
+
+import pandas as pd
+import yaml
+
+MODEL_NAMES = {
+    "logistic": "Logistic regression",
+    "mlp": "MLP",
+    "svm": "SVM",
+    "forest": "Random forest",
+    "pca": "PCA + logistic",
+    "autoencoder": "Autoencoder + logistic",
+}
+
+
+def one(rows: pd.DataFrame) -> pd.Series:
+    if len(rows) != 1:
+        raise ValueError(f"Expected one row, found {len(rows)}")
+    return rows.iloc[0]
+
+
+def comparison_table(report, rows: pd.DataFrame, caption: str) -> None:
+    shown = rows.assign(model=rows["model"].map(MODEL_NAMES))[
+        ["model", "macro_f1", "accuracy", "test_samples"]
+    ]
+    report.table(
+        shown.rename(
+            columns={
+                "model": "Model",
+                "macro_f1": "Macro F1",
+                "accuracy": "Accuracy",
+                "test_samples": "Test samples",
+            }
+        ),
+        caption,
+    )
+
+
+def aim_and_data(report, tables: dict[str, pd.DataFrame]) -> None:
+    splits = tables["split_summary"]
+    totals = splits.query("`class` == 'all_classes'").set_index("partition")["samples"]
+    report.h2("Aim, data and splits")
+    report.md(f"""
+        Five tumour types are classified from bulk RNA-seq expression.
+        The question is whether a neural network beats regularized logistic regression.
+        Macro F1 is the primary metric, so every class carries equal weight.
+        All samples are tumours, so this is not a screening or diagnostic study.
+
+        The UCI gene expression cancer RNA-Seq dataset supplies 801 samples and 20,531 features.
+        Sample identifiers were verified unique and aligned between matrix and labels.
+        No duplicate expression profile was found.
+        Splits are stratified by class with seed 42:
+        {int(totals['train'])} training, {int(totals['validation'])} validation
+        and {int(totals['test'])} test samples.
+        The frozen sample identifiers live in `data/split_manifest.json`.
+    """)
+    report.table(
+        splits.query("`class` != 'all_classes'").pivot(
+            index="class", columns="partition", values="samples"
+        )[["train", "validation", "test"]].reset_index().rename(columns={"class": "Class"}),
+        "Samples per class and partition. The proportions are 70, 15 and 15 percent.",
+    )
+    report.md("""
+        The 1,000 highest-variance features were selected on the training partition alone.
+        `StandardScaler` was fitted on the same partition and applied unchanged elsewhere.
+        Every training rule verifies the SHA-256 of the manifest and of the preprocessing bundle.
+    """)
+
+
+def initial_comparison(report, tables: dict[str, pd.DataFrame]) -> None:
+    comparison = tables["model_comparison"]
+    contrast = one(tables["primary_contrast"])
+    logistic = one(comparison.query("model == 'logistic'"))
+    mlp = one(comparison.query("model == 'mlp'"))
+    report.h2("Confirmatory comparison: MLP against logistic regression")
+    report.kpis(
+        [
+            (f"{mlp['macro_f1']:.3f}", "MLP macro F1"),
+            (f"{logistic['macro_f1']:.3f}", "Logistic macro F1"),
+            (f"{contrast['point_difference']:+.3f}", "Difference in macro F1"),
+            (
+                f"[{contrast['ci_lower']:.3f}, {contrast['ci_upper']:.3f}]",
+                "95% bootstrap interval",
+            ),
+        ]
+    )
+    report.md(f"""
+        Both models used the same transformed features and the same frozen partitions.
+        Candidate selection used validation macro F1 only; test labels stayed closed until both
+        models were frozen. Every candidate of both models reached validation macro F1 1.000,
+        so the tie-breaking rules of the protocol decided: `C` = 0.01 for logistic regression
+        and learning rate 0.001 for the MLP.
+
+        On the {int(mlp['test_samples'])} test samples the MLP missed one sample and logistic
+        regression missed two. The paired class-stratified bootstrap with
+        {int(contrast['n_resamples']):,} replicates gives
+        {contrast['point_difference']:+.4f} macro F1 for the MLP, interval
+        [{contrast['ci_lower']:.4f}, {contrast['ci_upper']:.4f}].
+        The lower bound touches zero, so the advantage is not established.
+        The interval is conditional on these fitted models and is not an equivalence claim.
+    """)
+    comparison_table(
+        report,
+        comparison.query("stage == 'initial'"),
+        "Confirmatory test results. Selection never used these numbers.",
+    )
+    report.figure("plots/logistic_confusion.png", "Logistic regression on the test partition.")
+    report.figure("plots/mlp_confusion.png", "MLP on the test partition.")
+    report.figure(
+        "plots/mlp_training_history.png",
+        "Training and validation loss of the selected MLP. Early stopping restored the best epoch.",
+    )
+
+
+def exploratory(report, tables: dict[str, pd.DataFrame]) -> None:
+    comparison = tables["model_comparison"]
+    report.h2("Exploratory models")
+    report.md("""
+        The test partition had already been opened for the confirmatory comparison.
+        Everything in this section is therefore descriptive. It cannot confirm anything,
+        and no candidate was changed after these numbers were seen.
+    """)
+    report.h3("SVM and random forest")
+    report.md("""
+        Both reuse the frozen partitions, the same 1,000 features and the same class encoding.
+        The SVM selected a linear kernel with `C` = 0.01; four linear candidates tied at
+        validation macro F1 1.000 and the first listed one was taken.
+        The forest selected depth 20 with five samples per leaf, again a tie among six candidates.
+    """)
+    comparison_table(
+        report, comparison.query("stage == 'extension'"), "Exploratory test results."
+    )
+    report.figure("plots/svm_confusion.png", "SVM on the test partition.")
+    report.figure("plots/forest_confusion.png", "Random forest on the test partition.")
+
+    report.h3("Dimensionality reduction")
+    report.md("""
+        PCA and an autoencoder both reduce the 1,000 standardized features to 50, fitted on the
+        training partition alone. A `StandardScaler` on the reduced training features prevents an
+        unfair regularization comparison. A logistic classifier follows either reduction.
+        The autoencoder reserved 10 percent of training samples for reconstruction validation
+        and never used the outer validation partition for early stopping.
+    """)
+    comparison_table(
+        report, comparison.query("stage == 'reduction'"), "Exploratory test results after reduction."
+    )
+    report.figure("plots/pca_confusion.png", "PCA followed by logistic regression.")
+    report.figure("plots/autoencoder_confusion.png", "Autoencoder followed by logistic regression.")
+    report.figure(
+        "plots/pca_scree.png",
+        "Explained variance of the 50 principal components fitted on the training partition.",
+    )
+    report.figure(
+        "plots/pca_component_loadings.png",
+        "Features with the largest absolute loading on the first two components. "
+        "Loadings explain the projection, not biology.",
+    )
+
+
+def across_models(report, tables: dict[str, pd.DataFrame]) -> None:
+    comparison = tables["model_comparison"]
+    per_class = tables["per_class_metrics"]
+    report.h2("All six models side by side")
+    best = comparison.sort_values("macro_f1", ascending=False).iloc[0]
+    report.md(f"""
+        Every model exceeds macro F1 0.97 on the test partition, and
+        {MODEL_NAMES[best['model']]} leads with {best['macro_f1']:.3f}.
+        Differences of one or two samples separate them, so the ranking carries little weight.
+        Mixing confirmatory and exploratory models in one chart is a presentation convenience.
+    """)
+    comparison_table(report, comparison, "Test macro F1 and accuracy of every model.")
+    report.figure("plots/model_comparison.png", "Macro F1 and accuracy across all six models.")
+    report.md("""
+        Per-class metrics show where the errors sit. COAD has the fewest test samples,
+        so a single error moves its recall by eight percentage points.
+    """)
+    report.table(
+        per_class.assign(model=per_class["model"].map(MODEL_NAMES))[
+            ["model", "class", "precision", "recall", "f1", "support"]
+        ].rename(
+            columns={
+                "model": "Model",
+                "class": "Class",
+                "precision": "Precision",
+                "recall": "Recall",
+                "f1": "F1",
+                "support": "Samples",
+            }
+        ),
+        "Per-class precision, recall and F1 on the test partition.",
+        collapsed=True,
+    )
+    report.figure("plots/per_class_precision.png", "Precision by class and model.")
+    report.figure("plots/per_class_recall.png", "Recall by class and model.")
+    report.figure("plots/per_class_f1.png", "F1 by class and model.")
+    report.figure("plots/roc_curves.png", "One-vs-rest ROC curves with AUC per class.")
+    report.figure(
+        "plots/precision_recall_curves.png",
+        "Precision-recall curves with average precision per class.",
+    )
+    report.md("""
+        An AUC of 1.000 in the legend is rounded and can coexist with a misclassified sample,
+        because the ranking of one class against the rest can be perfect while the arg-max is not.
+    """)
+    report.figure(
+        "plots/calibration.png",
+        "Reliability diagrams per class. Few test samples per bin make these curves unstable.",
+    )
+    for name in ("BRCA", "COAD", "KIRC", "LUAD", "PRAD"):
+        report.figure(
+            f"plots/probability_histogram_{name}.png",
+            f"Predicted probability of {name} across models.",
+            code=None,
+        )
+    report.figure(
+        "plots/top_features_variance.png",
+        "Genes with the highest training-set variance. Variance is a selection filter, "
+        "not evidence of biological importance.",
+    )
+
+
+def limits(report, tables: dict[str, pd.DataFrame]) -> None:
+    candidates = tables["validation_candidates"]
+    ties = candidates.query("validation_macro_f1 == 1.0")
+    report.h2("Limits")
+    report.md(f"""
+        **Validation saturated.** {len(ties)} of {len(candidates)} candidates reached
+        validation macro F1 1.000. Selection could not discriminate, so the tie-breaking rules
+        of the protocols decided every hyperparameter. Published hyperparameters from this
+        project carry no evidence of being better than their alternatives.
+
+        **The task is easy.** Five tumour types of different organs differ strongly in expression.
+        Near-perfect accuracy is expected and says little about harder questions.
+
+        **One cohort only.** All samples come from the same source release. Patient-level or
+        batch-level dependence between samples was not excluded, and no external cohort was used.
+        Nothing here validates a biomarker or a clinical method.
+
+        **Exploratory models.** SVM, forest, PCA and the autoencoder were fitted after the test
+        labels had been opened. They are descriptive only.
+
+        **The autoencoder is not deterministic.** Retraining it on 2026-12-28 selected epoch 34
+        instead of 36 and moved its test macro F1 from 0.9728 to 0.9861, one sample.
+        The other five models reproduced their parameters to floating-point noise.
+    """)
+    report.table(
+        candidates.query("stage == 'initial'")[
+            ["model", "position", "configuration", "validation_macro_f1", "selected"]
+        ].rename(
+            columns={
+                "model": "Model",
+                "position": "Order",
+                "configuration": "Configuration",
+                "validation_macro_f1": "Validation macro F1",
+                "selected": "Selected",
+            }
+        ),
+        "Every confirmatory candidate and its validation score.",
+        collapsed=True,
+    )
+
+
+def reproducibility(report) -> None:
+    report.h2("How to reproduce it")
+    report.md("""
+        The raw matrix stays outside the repository, under `$DATA/multiclass_cancer_classification/`,
+        and `data/raw_checksums.sha256` records its digests. The pipeline reads the path from the
+        environment.
+
+        ```bash
+        conda activate genomic-variants     # Snakemake 9
+        cd multiclass_cancer_classification
+        export DATA=/path/to/datasets
+        snakemake -n --use-conda            # dry-run
+        snakemake --use-conda --cores 2
+        ```
+
+        Each rule writes to `logs/`. The split and preprocessing rules compare their output against
+        the digests in `config.yaml` and stop the run when either changes.
+    """)
+
+
+def appendix(report, project: Path, manifest: dict, hashes: pd.DataFrame, session: str) -> None:
+    outputs = [
+        ("results/model_comparison.tsv", "Test macro F1 and accuracy of every model"),
+        ("results/per_class_metrics.tsv", "Per-class precision, recall, F1 and sample counts"),
+        ("results/confusion_matrices.tsv", "Confusion matrices in long form"),
+        ("results/validation_candidates.tsv", "Every candidate and its validation macro F1"),
+        ("results/primary_contrast.tsv", "Paired bootstrap contrast of MLP minus logistic"),
+        ("results/split_summary.tsv", "Samples per class and partition"),
+        ("reports/*_validation.json", "Selection records with model digests"),
+        ("reports/*_test_metrics.json", "Released test metrics with input digests"),
+        ("data/split_manifest.json", "Frozen train, validation and test sample identifiers"),
+        ("plots/", "Every figure of this report"),
+    ]
+    report.appendix(
+        outputs,
+        env_files=[str(project / path) for path in manifest["environments"] if path.endswith(".yaml")],
+        config_files=[str(project / path) for path in manifest["configuration"]],
+        session_file=str(project / "reports" / "session_info.txt"),
+    )
+    report.h3("Input digests")
+    report.table(hashes, "SHA-256 of every file this report read.", collapsed=True)
+    report.h3("Documents")
+    rows = "\n".join(
+        f"| [`{path}`]({path.replace('reports/', '')}) | protocol, training or review record |"
+        for path in manifest["documentation"]
+        if path.startswith("reports/")
+    )
+    report.md(f"| Document | Contents |\n|---|---|\n{rows}")
+    report.code(session, collapsed=True, summary="Show the renderer session")
+
+
+def render(report, project: Path, manifest: dict, tables, hashes, session) -> None:
+    aim_and_data(report, tables)
+    initial_comparison(report, tables)
+    exploratory(report, tables)
+    across_models(report, tables)
+    limits(report, tables)
+    reproducibility(report)
+    appendix(report, project, manifest, hashes, session)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Render the multiclass tumour report.")
+    parser.add_argument("--project", required=True, type=Path)
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path("reports"),
+        help="Absolute path or path relative to the project (default: reports).",
+    )
+    args = parser.parse_args()
+    project = args.project.resolve()
+    output = project / args.output_dir
+    config = yaml.safe_load((project / "config/report.yaml").read_text(encoding="utf-8"))
+    manifest = config["inputs"]
+
+    rows = []
+    for role, paths in manifest.items():
+        for path in paths:
+            with (project / path).open("rb") as file:
+                digest = hashlib.file_digest(file, "sha256").hexdigest()
+            rows.append({"role": role, "path": path, "sha256": digest})
+    hashes = pd.DataFrame(rows)
+
+    helper = next(path for path in manifest["renderer"] if Path(path).name == "html_report.py")
+    spec = importlib.util.spec_from_file_location("html_report", project / helper)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    report = module.Report(
+        "Multiclass tumour classification from RNA-seq",
+        subtitle="Neural network against regularized logistic regression on five tumour types",
+        date=config["date"],
+        code_files=[project / path for path in manifest["figure_code"]],
+    )
+    tables = {
+        Path(path).stem: pd.read_csv(project / path, sep="\t") for path in manifest["tables"]
+    }
+    session = "\n".join(
+        [
+            f"Python: {platform.python_implementation()} {platform.python_version()}",
+            f"Platform: {platform.system()} {platform.machine()}",
+            *(f"{package}: {version(package)}" for package in ("pandas", "Markdown", "PyYAML")),
+        ]
+    ) + "\n"
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "session_info.txt").write_text(session, encoding="utf-8")
+    render(report, project, manifest, tables, hashes, session)
+    report.write(output / "report.html")
+    hashes.to_csv(output / "report_inputs.tsv", sep="\t", index=False)
+    print(f"{(output / 'report.html').relative_to(project)}: {len(hashes)} inputs")
+
+
+if __name__ == "__main__":
+    main()

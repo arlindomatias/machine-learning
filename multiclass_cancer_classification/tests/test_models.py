@@ -5,10 +5,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.data import CLASS_ORDER
-from src.models import build_autoencoder, build_mlp, predict_labels, predict_probabilities
-from src.preprocessing import FeaturePreprocessor
-from src.training import (
+from expression_classification.data import CLASS_ORDER
+from expression_classification.models import build_autoencoder, build_mlp, predict_labels, predict_probabilities
+from expression_classification.preprocessing import FeaturePreprocessor
+from expression_classification.training import (
     AutoencoderReducer,
     FOREST_CANDIDATES,
     LOGISTIC_C,
@@ -22,7 +22,7 @@ from src.training import (
     train_svm_candidates,
     verify_frozen_inputs,
 )
-import src.training as training
+import expression_classification.training as training
 
 
 @pytest.fixture

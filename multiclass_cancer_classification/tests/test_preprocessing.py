@@ -4,7 +4,7 @@ import pytest
 from pandas.testing import assert_frame_equal
 from sklearn.exceptions import NotFittedError
 
-from src.preprocessing import FeaturePreprocessor, PCAReducer
+from expression_classification.preprocessing import FeaturePreprocessor, PCAReducer
 
 
 @pytest.fixture

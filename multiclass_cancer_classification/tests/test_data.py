@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src import data
+from expression_classification import data
 
 
 _CHECKSUMS = {"data.csv": "a" * 64, "labels.csv": "B" * 64}
@@ -156,7 +156,9 @@ def test_default_data_directory(dataset, tmp_path, monkeypatch):
         (nested / name).write_bytes((directory / name).read_bytes())
     monkeypatch.setenv("DATA", str(parent))
     features, labels = data.load_dataset(
-        expected_shape=(100, 3), verify_checksums=False
+        dataset="multiclass_cancer_classification",
+        expected_shape=(100, 3),
+        verify_checksums=False,
     )
     assert features.shape == (100, 3)
     assert len(labels) == 100
