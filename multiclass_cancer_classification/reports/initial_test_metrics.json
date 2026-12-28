@@ -1,9 +1,13 @@
 {
-  "evaluated_at_utc": "2026-12-28T16:17:43.434556+00:00",
-  "exploratory_only": true,
-  "validation_record_sha256": "653a2aeef6ce9cb421d18d1d68a2f54d78472b5a602fb4816db038be978f18cd",
+  "evaluated_at_utc": "2026-12-28T19:39:39.706739+00:00",
   "manifest_sha256": "2b31dea12a714a19607e25945bb99437f8c58aa7a5584ce2b213c6ec3e1cc0e2",
-  "preprocessing_sha256": "42a8835640889093dbcc691f63a1d8b1879fcba646e478bc6124601c13c5ca12",
+  "preprocessing_sha256": "d7759b9b3f1cb8986394bddc3164bd9af9ee1baa978f5597b61482ee1465517c",
+  "validation_record_sha256": "ebd598fea6dad6bbd212ef26b6d3e934d2d5e80f645cd9e3dbc1de3bef349aed",
+  "model_sha256": {
+    "logistic": "7099c1bcc56e515e59df3bd54b7d4110fb8d2a27c49e20bb3b5f7ca8297df986",
+    "mlp": "95d68293914244189af4221e20df7dbf74017f89639f660a9a0095a70bed1679"
+  },
+  "test_sample_count": 121,
   "class_order": [
     "BRCA",
     "COAD",
@@ -11,9 +15,8 @@
     "LUAD",
     "PRAD"
   ],
-  "test_sample_count": 121,
   "metrics": {
-    "pca": {
+    "logistic": {
       "accuracy": 0.9834710743801653,
       "macro_f1": 0.986122962341858,
       "per_class": {
@@ -87,32 +90,32 @@
         ]
       ]
     },
-    "autoencoder": {
-      "accuracy": 0.9752066115702479,
-      "macro_f1": 0.9727815494246232,
+    "mlp": {
+      "accuracy": 0.9917355371900827,
+      "macro_f1": 0.99292414902171,
       "per_class": {
         "BRCA": {
-          "precision": 0.9574468085106383,
+          "precision": 0.9782608695652174,
           "recall": 1.0,
-          "f1": 0.9782608695652174,
+          "f1": 0.989010989010989,
           "support": 45
         },
         "COAD": {
           "precision": 1.0,
-          "recall": 0.9166666666666666,
-          "f1": 0.9565217391304348,
+          "recall": 1.0,
+          "f1": 1.0,
           "support": 12
         },
         "KIRC": {
           "precision": 1.0,
-          "recall": 0.9545454545454546,
-          "f1": 0.9767441860465116,
+          "recall": 1.0,
+          "f1": 1.0,
           "support": 22
         },
         "LUAD": {
-          "precision": 0.9523809523809523,
+          "precision": 1.0,
           "recall": 0.9523809523809523,
-          "f1": 0.9523809523809523,
+          "f1": 0.975609756097561,
           "support": 21
         },
         "PRAD": {
@@ -133,15 +136,15 @@
         ],
         [
           0,
-          11,
+          12,
           0,
-          1,
+          0,
           0
         ],
         [
-          1,
           0,
-          21,
+          0,
+          22,
           0,
           0
         ],
@@ -161,5 +164,13 @@
         ]
       ]
     }
+  },
+  "primary_contrast": {
+    "point_difference": 0.006801186679851967,
+    "ci_lower": 0.0,
+    "ci_upper": 0.02108575924468925,
+    "n_resamples": 2000,
+    "seed": 42,
+    "method": "paired class-stratified percentile bootstrap; conditional on fixed models"
   }
 }

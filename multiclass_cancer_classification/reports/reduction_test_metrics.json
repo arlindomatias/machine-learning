@@ -1,9 +1,13 @@
 {
-  "evaluated_at_utc": "2026-12-28T16:00:55.110533+00:00",
-  "exploratory_only": true,
-  "validation_record_sha256": "ac0c6c9055013bb8998d22bbf5e5d2a6567c7a321bbc8b384019670e39f20e89",
+  "evaluated_at_utc": "2026-12-28T19:39:28.137531+00:00",
   "manifest_sha256": "2b31dea12a714a19607e25945bb99437f8c58aa7a5584ce2b213c6ec3e1cc0e2",
-  "preprocessing_sha256": "42a8835640889093dbcc691f63a1d8b1879fcba646e478bc6124601c13c5ca12",
+  "preprocessing_sha256": "d7759b9b3f1cb8986394bddc3164bd9af9ee1baa978f5597b61482ee1465517c",
+  "validation_record_sha256": "e7ebb2d7c5c431d71ca38963fbe68d1082ca67a52296cc37aff71e0ec1ab6170",
+  "model_sha256": {
+    "pca": "fb23c1b669b0fcc563cdd09c3fbe00132c6ffd415b7248432dd2ece5f87a629f",
+    "autoencoder": "f583c0bdd0f01becd8f849c218c03801c15e0c054dee881500d8e6d9737b0f24"
+  },
+  "test_sample_count": 121,
   "class_order": [
     "BRCA",
     "COAD",
@@ -11,13 +15,8 @@
     "LUAD",
     "PRAD"
   ],
-  "test_sample_count": 121,
-  "model_sha256": {
-    "svm": "68908acb459a105077d2fc8e8be841cb82bb0c17ecdcfaa21942ab42852c8be6",
-    "forest": "03a883d0917bf1e784da2b2e07b1530d6abddbe91c3deac94e3aab23b0582d00"
-  },
   "metrics": {
-    "svm": {
+    "pca": {
       "accuracy": 0.9834710743801653,
       "macro_f1": 0.986122962341858,
       "per_class": {
@@ -91,14 +90,14 @@
         ]
       ]
     },
-    "forest": {
-      "accuracy": 0.9752066115702479,
-      "macro_f1": 0.9788972243060765,
+    "autoencoder": {
+      "accuracy": 0.9834710743801653,
+      "macro_f1": 0.986122962341858,
       "per_class": {
         "BRCA": {
-          "precision": 0.9375,
+          "precision": 0.9574468085106383,
           "recall": 1.0,
-          "f1": 0.967741935483871,
+          "f1": 0.9782608695652174,
           "support": 45
         },
         "COAD": {
@@ -115,8 +114,8 @@
         },
         "LUAD": {
           "precision": 1.0,
-          "recall": 0.9047619047619048,
-          "f1": 0.95,
+          "recall": 0.9523809523809523,
+          "f1": 0.975609756097561,
           "support": 21
         },
         "PRAD": {
@@ -150,10 +149,10 @@
           0
         ],
         [
-          2,
+          1,
           0,
           0,
-          19,
+          20,
           0
         ],
         [
@@ -165,5 +164,6 @@
         ]
       ]
     }
-  }
+  },
+  "exploratory_only": true
 }

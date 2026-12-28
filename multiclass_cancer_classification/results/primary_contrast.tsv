@@ -1,0 +1,2 @@
+contrast	metric	point_difference	ci_lower	ci_upper	n_resamples	seed	method
+mlp minus logistic	macro_f1	0.006801186679851967	0.0	0.02108575924468925	2000	42	paired class-stratified percentile bootstrap; conditional on fixed models

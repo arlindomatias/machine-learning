@@ -1,0 +1,28 @@
+stage	model	position	configuration	status	validation_macro_f1	selected
+initial	logistic	1	"{""C"": 0.01, ""max_iter"": 2000, ""penalty"": ""l2"", ""seed"": 42, ""solver"": ""lbfgs""}"	ok	1.0	True
+initial	logistic	2	"{""C"": 0.1, ""max_iter"": 2000, ""penalty"": ""l2"", ""seed"": 42, ""solver"": ""lbfgs""}"	ok	1.0	False
+initial	logistic	3	"{""C"": 1, ""max_iter"": 2000, ""penalty"": ""l2"", ""seed"": 42, ""solver"": ""lbfgs""}"	ok	1.0	False
+initial	logistic	4	"{""C"": 10, ""max_iter"": 2000, ""penalty"": ""l2"", ""seed"": 42, ""solver"": ""lbfgs""}"	ok	1.0	False
+initial	mlp	1	"{""batch_size"": 32, ""dropout"": [0.4, 0.3], ""hidden_units"": [256, 128, 64], ""input_dim"": 1000, ""learning_rate"": 0.001, ""max_epochs"": 100, ""patience"": 12, ""seed"": 42}"	ok	1.0	True
+initial	mlp	2	"{""batch_size"": 32, ""dropout"": [0.4, 0.3], ""hidden_units"": [256, 128, 64], ""input_dim"": 1000, ""learning_rate"": 0.0003, ""max_epochs"": 100, ""patience"": 12, ""seed"": 42}"	ok	1.0	False
+extension	svm	1	"{""C"": 0.01, ""kernel"": ""linear"", ""probability"": true, ""seed"": 42}"	ok	1.0	True
+extension	svm	2	"{""C"": 0.1, ""kernel"": ""linear"", ""probability"": true, ""seed"": 42}"	ok	1.0	False
+extension	svm	3	"{""C"": 1, ""kernel"": ""linear"", ""probability"": true, ""seed"": 42}"	ok	1.0	False
+extension	svm	4	"{""C"": 10, ""kernel"": ""linear"", ""probability"": true, ""seed"": 42}"	ok	1.0	False
+extension	svm	5	"{""C"": 0.1, ""gamma"": ""scale"", ""kernel"": ""rbf"", ""probability"": true, ""seed"": 42}"	ok	0.9798042200468894	False
+extension	svm	6	"{""C"": 1, ""gamma"": ""scale"", ""kernel"": ""rbf"", ""probability"": true, ""seed"": 42}"	ok	0.9906976744186047	False
+extension	svm	7	"{""C"": 10, ""gamma"": ""scale"", ""kernel"": ""rbf"", ""probability"": true, ""seed"": 42}"	ok	0.9906976744186047	False
+extension	forest	1	"{""max_depth"": 20, ""max_features"": ""sqrt"", ""min_samples_leaf"": 5, ""n_estimators"": 500, ""n_jobs"": 1, ""seed"": 42}"	ok	1.0	True
+extension	forest	2	"{""max_depth"": 20, ""max_features"": ""sqrt"", ""min_samples_leaf"": 2, ""n_estimators"": 500, ""n_jobs"": 1, ""seed"": 42}"	ok	1.0	False
+extension	forest	3	"{""max_depth"": 20, ""max_features"": ""sqrt"", ""min_samples_leaf"": 1, ""n_estimators"": 500, ""n_jobs"": 1, ""seed"": 42}"	ok	1.0	False
+extension	forest	4	"{""max_depth"": null, ""max_features"": ""sqrt"", ""min_samples_leaf"": 5, ""n_estimators"": 500, ""n_jobs"": 1, ""seed"": 42}"	ok	1.0	False
+extension	forest	5	"{""max_depth"": null, ""max_features"": ""sqrt"", ""min_samples_leaf"": 2, ""n_estimators"": 500, ""n_jobs"": 1, ""seed"": 42}"	ok	1.0	False
+extension	forest	6	"{""max_depth"": null, ""max_features"": ""sqrt"", ""min_samples_leaf"": 1, ""n_estimators"": 500, ""n_jobs"": 1, ""seed"": 42}"	ok	1.0	False
+reduction	pca	1	"{""C"": 0.01, ""max_iter"": 2000, ""penalty"": ""l2"", ""seed"": 42, ""solver"": ""lbfgs""}"	ok	1.0	True
+reduction	pca	2	"{""C"": 0.1, ""max_iter"": 2000, ""penalty"": ""l2"", ""seed"": 42, ""solver"": ""lbfgs""}"	ok	1.0	False
+reduction	pca	3	"{""C"": 1, ""max_iter"": 2000, ""penalty"": ""l2"", ""seed"": 42, ""solver"": ""lbfgs""}"	ok	1.0	False
+reduction	pca	4	"{""C"": 10, ""max_iter"": 2000, ""penalty"": ""l2"", ""seed"": 42, ""solver"": ""lbfgs""}"	ok	1.0	False
+reduction	autoencoder	1	"{""C"": 0.01, ""max_iter"": 2000, ""penalty"": ""l2"", ""seed"": 42, ""solver"": ""lbfgs""}"	ok	1.0	True
+reduction	autoencoder	2	"{""C"": 0.1, ""max_iter"": 2000, ""penalty"": ""l2"", ""seed"": 42, ""solver"": ""lbfgs""}"	ok	1.0	False
+reduction	autoencoder	3	"{""C"": 1, ""max_iter"": 2000, ""penalty"": ""l2"", ""seed"": 42, ""solver"": ""lbfgs""}"	ok	1.0	False
+reduction	autoencoder	4	"{""C"": 10, ""max_iter"": 2000, ""penalty"": ""l2"", ""seed"": 42, ""solver"": ""lbfgs""}"	ok	1.0	False

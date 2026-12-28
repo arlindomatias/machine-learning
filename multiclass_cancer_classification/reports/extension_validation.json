@@ -1,6 +1,7 @@
 {
   "manifest_sha256": "2b31dea12a714a19607e25945bb99437f8c58aa7a5584ce2b213c6ec3e1cc0e2",
-  "preprocessing_sha256": "42a8835640889093dbcc691f63a1d8b1879fcba646e478bc6124601c13c5ca12",
+  "preprocessing_sha256": "d7759b9b3f1cb8986394bddc3164bd9af9ee1baa978f5597b61482ee1465517c",
+  "exploratory_test_only": true,
   "models": {
     "svm": {
       "selected_config": {
@@ -104,7 +105,7 @@
         "pandas": "2.3.3",
         "scikit-learn": "1.7.2"
       },
-      "model_sha256": "68908acb459a105077d2fc8e8be841cb82bb0c17ecdcfaa21942ab42852c8be6"
+      "model_sha256": "1183618a9c7b72e787d99eab4a1b123eb90e11d17a495aa29809f1494f78c231"
     },
     "forest": {
       "selected_config": {
@@ -209,6 +210,5 @@
       },
       "model_sha256": "03a883d0917bf1e784da2b2e07b1530d6abddbe91c3deac94e3aab23b0582d00"
     }
-  },
-  "exploratory_test_only": true
+  }
 }
