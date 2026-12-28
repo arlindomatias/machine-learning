@@ -185,6 +185,7 @@ def main():
 
     # 10. PCA component loadings (top contributing features to first components)
     loadings = pd.DataFrame(
+        pca_reducer.pca_.components_,
         index=[f"PC{i+1}" for i in range(pca_reducer.pca_.n_components_)],
         columns=pca_reducer.input_columns_,
     )
