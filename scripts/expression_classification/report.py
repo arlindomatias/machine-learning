@@ -247,9 +247,12 @@ def limits(report, tables: dict[str, pd.DataFrame]) -> None:
         **Exploratory models.** SVM, forest, PCA and the autoencoder were fitted after the test
         labels had been opened. They are descriptive only.
 
-        **The autoencoder is not deterministic.** Retraining it on 2026-12-28 selected epoch 34
-        instead of 36 and moved its test macro F1 from 0.9728 to 0.9861, one sample.
-        The other five models reproduced their parameters to floating-point noise.
+        **The autoencoder is not deterministic.** Three runs on 2026-12-28 stopped at epochs
+        36, 34 and 31 and gave test macro F1 0.9728, 0.9861 and 0.9728. The error that moves is
+        always the same COAD sample predicted as LUAD. Two of those runs used different
+        TensorFlow versions, so the swing is not a version effect. Its value here is one draw,
+        not a property of the method. The other five models reproduced their released metrics,
+        with parameter differences at floating-point noise.
     """)
     report.table(
         candidates.query("stage == 'initial'")[

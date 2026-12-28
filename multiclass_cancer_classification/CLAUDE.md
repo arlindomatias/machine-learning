@@ -109,8 +109,10 @@ Standardized on 2026-12-28, second session. The earlier decision to keep reusabl
 - `results/` holds six `.tsv` tables. The selection and test records moved to `reports/`
   as JSON, because `results/` takes tables only.
 - The empty `notebooks/` folder was removed.
-- `envs/multiclass-cancer.post-deploy.sh` installs TensorFlow and Keras after the pin file,
-  which cannot record pip packages. A new `multiclass-report` environment renders the report.
+- Every package of `multiclass-cancer` comes from conda-forge, so its pin file is complete.
+  TensorFlow moved from pip 2.22.1 to conda-forge 2.21.0 and Keras from 3.16.0 to 3.15.1,
+  because conda-forge offers no 2.22. The models were retrained in that environment.
+  The report uses the shared `../scripts/envs/report.yaml`.
 
 Reproduction on 2026-12-28, after the move:
 
@@ -123,9 +125,11 @@ Reproduction on 2026-12-28, after the move:
 - Logistic regression, MLP, SVM, forest and PCA reproduced their released test metrics and the
   paired bootstrap contrast exactly. Parameter differences stay at floating-point noise,
   below 1e-13.
-- The autoencoder is **not** deterministic: the rerun selected epoch 34 instead of 36 and
-  moved its test macro F1 from 0.9728 to 0.9861, one COAD sample. Never quote the earlier
-  number without this note.
+- The autoencoder is **not** deterministic. Three runs stopped at epochs 36, 34 and 31 and
+  gave test macro F1 0.9728, 0.9861 and 0.9728. The error that moves is always the same COAD
+  sample predicted as LUAD. The last two runs used TensorFlow 2.22.1 and 2.21.0, so the swing
+  is not a version effect. Never quote its value without this note.
+- The MLP reproduced its test metrics under both TensorFlow versions.
 
 Backups: `~/backup-multiclass-structure-20261228-112845/` (scaffold stage) and
 `~/backup-standardize-2026-12-28/` (this stage, with `before.json`, a git bundle of all

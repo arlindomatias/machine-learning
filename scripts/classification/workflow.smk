@@ -17,7 +17,8 @@
 import os
 
 ENV = "envs/ml.yaml"
-ENV_REPORT = "envs/report.yaml"
+# The report environment is shared by every project of the repository.
+ENV_REPORT = "../envs/report.yaml"
 RAW = os.path.join(os.environ["DATA"], config["input"]["dir"])
 
 MODELS = list(config["models"])
@@ -307,7 +308,7 @@ def report_input(_):
         ],
         session=rules.session_info.output.session,
         config=["config.yaml"],
-        envs=[f"{SCRIPTS}/envs/ml.yaml", f"{SCRIPTS}/envs/report.yaml"],
+        envs=[f"{SCRIPTS}/envs/ml.yaml", f"{SCRIPTS}/../envs/report.yaml"],
         scripts=[f"{SCRIPTS}/report.py", f"{SCRIPTS}/../html_report.py"],
         code=[
             f"{SCRIPTS}/03_feature_selection.R",

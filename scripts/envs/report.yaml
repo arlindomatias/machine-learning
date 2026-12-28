@@ -1,0 +1,14 @@
+# Shared report environment of every project in this repository.
+# It renders reports/report.html from the tables and figures a pipeline already produced.
+# It never fits a model, so its versions do not affect any result.
+name: report
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.13.9
+  - pandas=2.3.3
+  - numpy=2.3.5
+  - matplotlib-base=3.10.6
+  - markdown=3.9
+  - pyyaml=6.0.5

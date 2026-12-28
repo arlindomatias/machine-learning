@@ -146,13 +146,13 @@
           "sample_435",
           "sample_178"
         ],
-        "selected_epoch": 34
+        "selected_epoch": 31
       },
       "reducer_hashes": {
-        "encoder.keras": "b3352ed062e85804ef4e6d1c270a709b80b8642f19baf70930f77e4e8de37599",
-        "metadata.json": "af4bf813c94b01512ab34bcb7cd9fae34308ed3148639313c4d8e101d2590091"
+        "encoder.keras": "04812f1d47c19b115daa80e3d7c1962a3335e8ef5da035d1cd790ff87ef7241f",
+        "metadata.json": "bc12f6539936fe5b8bf68e2d02d995cde5568e51e77fc119fd7e0bed1e211b6f"
       },
-      "scaler_sha256": "4cbb6ed9ab02eef50819229008db949fad44c7a96d0ecf3a558ec2925d41479c",
+      "scaler_sha256": "847a2205402de94ce85badc1cd9f26a7dedf7c488fa42a9671b6751de4d4a056",
       "selected_config": {
         "C": 0.01,
         "penalty": "l2",
@@ -220,7 +220,7 @@
         "pandas": "2.3.3",
         "scikit-learn": "1.7.2"
       },
-      "model_sha256": "f583c0bdd0f01becd8f849c218c03801c15e0c054dee881500d8e6d9737b0f24"
+      "model_sha256": "68187983085bcce8eb994e2ee8324e333da3c09ee78d8e64cfe9a5ed09929161"
     }
   }
 }

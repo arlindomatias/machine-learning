@@ -81,5 +81,5 @@ inputs:
     - envs/bbb-comparison.linux-64.pin.txt
     - envs/tracking.yaml
     - envs/tracking.linux-64.pin.txt
-    - envs/bbb-report.yaml
-    - envs/bbb-report.linux-64.pin.txt
+    - ../scripts/envs/report.yaml
+    - ../scripts/envs/report.linux-64.pin.txt

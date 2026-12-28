@@ -19,6 +19,7 @@ Projects follow the same layout as the `bulk-rna-seq` repository:
 | `<project>/plots/` | All figures |
 | `<project>/reports/` | Self-contained `report.html` (built in Python), session information, and the protocol, decision and review documents of the project |
 | `<project>/envs/` | Conda environments (`envs/<name>.yaml` with `name: <name>`, plus `<name>.linux-64.pin.txt`) |
+| `scripts/envs/` | Environments shared by every project. `report.yaml` renders every `reports/report.html` |
 | `<project>/logs/`, `cache/` | Rule logs and downloaded annotation (not versioned) |
 | `scripts/` | Shared scripts: `html_report.py` (copied from `bulk-rna-seq/scripts/`, keep identical) and one folder per pipeline. `scripts/classification/` holds the shared workflow (`workflow.smk`), its scripts and its conda environments (`envs/<name>.yaml` with `name: <name>`, plus `<name>.linux-64.pin.txt`). See its README. `scripts/expression_classification/` holds the Python modules and entry points of `multiclass_cancer_classification`. |
 

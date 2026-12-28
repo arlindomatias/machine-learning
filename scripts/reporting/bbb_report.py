@@ -334,7 +334,7 @@ def appendix(report, project, manifest, hashes, session, frozen):
     report.h2("Appendix: reproducibility")
     report.h3("Outputs and render command")
     report.md("""
-        From `BBB_permeability/`, using the `bbb-report` environment, run:
+        From `BBB_permeability/`, using the shared `report` environment, run:
 
         ```sh
         python ../scripts/reporting/bbb_report.py --project .

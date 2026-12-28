@@ -1,11 +1,11 @@
 {
-  "evaluated_at_utc": "2026-12-28T19:39:39.706739+00:00",
+  "evaluated_at_utc": "2026-12-28T20:01:51.325908+00:00",
   "manifest_sha256": "2b31dea12a714a19607e25945bb99437f8c58aa7a5584ce2b213c6ec3e1cc0e2",
   "preprocessing_sha256": "d7759b9b3f1cb8986394bddc3164bd9af9ee1baa978f5597b61482ee1465517c",
-  "validation_record_sha256": "ebd598fea6dad6bbd212ef26b6d3e934d2d5e80f645cd9e3dbc1de3bef349aed",
+  "validation_record_sha256": "cba92ec809ff6c27e96fe6cfb5a7f1b14209fcb435066b9e9655c0ddb05e6517",
   "model_sha256": {
     "logistic": "7099c1bcc56e515e59df3bd54b7d4110fb8d2a27c49e20bb3b5f7ca8297df986",
-    "mlp": "95d68293914244189af4221e20df7dbf74017f89639f660a9a0095a70bed1679"
+    "mlp": "da11c12cf4eac89873f5adf78bb5ba5dea98610d69b5f166789a359ddd3c6e6c"
   },
   "test_sample_count": 121,
   "class_order": [

@@ -130,9 +130,9 @@ reduction	autoencoder	BRCA	KIRC	0
 reduction	autoencoder	BRCA	LUAD	0
 reduction	autoencoder	BRCA	PRAD	0
 reduction	autoencoder	COAD	BRCA	0
-reduction	autoencoder	COAD	COAD	12
+reduction	autoencoder	COAD	COAD	11
 reduction	autoencoder	COAD	KIRC	0
-reduction	autoencoder	COAD	LUAD	0
+reduction	autoencoder	COAD	LUAD	1
 reduction	autoencoder	COAD	PRAD	0
 reduction	autoencoder	KIRC	BRCA	1
 reduction	autoencoder	KIRC	COAD	0

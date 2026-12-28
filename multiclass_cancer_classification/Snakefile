@@ -204,8 +204,8 @@ rule report:
         environments=[
             "envs/multiclass-cancer.yaml",
             "envs/multiclass-cancer.linux-64.pin.txt",
-            "envs/multiclass-report.yaml",
-            "envs/multiclass-report.linux-64.pin.txt",
+            "../scripts/envs/report.yaml",
+            "../scripts/envs/report.linux-64.pin.txt",
         ],
     output:
         html="reports/report.html",
@@ -214,6 +214,6 @@ rule report:
     log:
         "logs/report.log",
     conda:
-        "envs/multiclass-report.yaml"
+        "../scripts/envs/report.yaml"
     shell:
         "python {input.renderer} --project . > {log} 2>&1"

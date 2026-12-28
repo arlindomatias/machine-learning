@@ -1,11 +1,11 @@
 {
-  "evaluated_at_utc": "2026-12-28T19:39:28.137531+00:00",
+  "evaluated_at_utc": "2026-12-28T20:01:39.147724+00:00",
   "manifest_sha256": "2b31dea12a714a19607e25945bb99437f8c58aa7a5584ce2b213c6ec3e1cc0e2",
   "preprocessing_sha256": "d7759b9b3f1cb8986394bddc3164bd9af9ee1baa978f5597b61482ee1465517c",
-  "validation_record_sha256": "e7ebb2d7c5c431d71ca38963fbe68d1082ca67a52296cc37aff71e0ec1ab6170",
+  "validation_record_sha256": "96e35a6a72edc94dc2f9f654dedb41989f01fdf40a1e62baddb28bb8a7cf506a",
   "model_sha256": {
     "pca": "fb23c1b669b0fcc563cdd09c3fbe00132c6ffd415b7248432dd2ece5f87a629f",
-    "autoencoder": "f583c0bdd0f01becd8f849c218c03801c15e0c054dee881500d8e6d9737b0f24"
+    "autoencoder": "68187983085bcce8eb994e2ee8324e333da3c09ee78d8e64cfe9a5ed09929161"
   },
   "test_sample_count": 121,
   "class_order": [
@@ -91,8 +91,8 @@
       ]
     },
     "autoencoder": {
-      "accuracy": 0.9834710743801653,
-      "macro_f1": 0.986122962341858,
+      "accuracy": 0.9752066115702479,
+      "macro_f1": 0.9727815494246232,
       "per_class": {
         "BRCA": {
           "precision": 0.9574468085106383,
@@ -102,8 +102,8 @@
         },
         "COAD": {
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0,
+          "recall": 0.9166666666666666,
+          "f1": 0.9565217391304348,
           "support": 12
         },
         "KIRC": {
@@ -113,9 +113,9 @@
           "support": 22
         },
         "LUAD": {
-          "precision": 1.0,
+          "precision": 0.9523809523809523,
           "recall": 0.9523809523809523,
-          "f1": 0.975609756097561,
+          "f1": 0.9523809523809523,
           "support": 21
         },
         "PRAD": {
@@ -136,9 +136,9 @@
         ],
         [
           0,
-          12,
+          11,
           0,
-          0,
+          1,
           0
         ],
         [

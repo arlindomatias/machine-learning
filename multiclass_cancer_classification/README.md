@@ -58,13 +58,13 @@ snakemake --use-conda --cores 2
 The `split` and `preprocess` rules compare their output against the SHA-256 values in
 `config.yaml` and stop the run when either changes.
 
-`conda list --explicit` cannot record pip packages, so
-`envs/multiclass-cancer.linux-64.pin.txt` pins the conda half of the analysis environment and
-`envs/multiclass-cancer.post-deploy.sh` adds TensorFlow 2.22.1 and Keras 3.16.0.
-Snakemake runs that script when it creates the environment.
-The environment uses Python 3.13.9 and scikit-learn 1.7.2.
-`envs/multiclass-report.yaml` holds the report environment; its lock comes from a fresh
-installation on 2026-12-28, not from the environment that produced the results.
+`envs/multiclass-cancer.yaml` takes every package from conda-forge, so
+`envs/multiclass-cancer.linux-64.pin.txt` records all 168 of them and nothing comes from pip.
+The environment uses Python 3.13.9, scikit-learn 1.7.2, TensorFlow 2.21.0 and Keras 3.15.1.
+conda-forge offers no TensorFlow 2.22, so the earlier pip installation of 2.22.1 was dropped
+on 2026-12-28 and the models were retrained.
+The report is rendered by the shared [`../scripts/envs/report.yaml`](../scripts/envs/report.yaml),
+whose lock comes from a fresh installation on 2026-12-28.
 
 Tests run from this directory and need no dataset:
 
@@ -93,8 +93,10 @@ confirmatory models were frozen. Everything after the initial comparison is expl
 
 ## Status
 
-The pipeline runs end to end and reproduces the released numbers for five of the six models.
-The autoencoder is not deterministic: retraining on 2026-12-28 selected epoch 34 instead of 36
-and moved its test macro F1 from 0.9728 to 0.9861, a single sample.
+The pipeline runs end to end and reproduces the released numbers for five of the six models,
+including the paired bootstrap contrast.
+The autoencoder is not deterministic. Three runs on 2026-12-28 stopped at epochs 36, 34 and 31
+and gave test macro F1 0.9728, 0.9861 and 0.9728, a swing of one sample.
+Do not read its reported value as a stable property of the method.
 Stability analyses (learning curves, alternative partitions) and external validation remain
 pending. See `CLAUDE.md` for the experimental protocol.
