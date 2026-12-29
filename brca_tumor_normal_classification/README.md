@@ -90,6 +90,7 @@ To add a new method, see [`../scripts/classification/README.md`](../scripts/clas
 | `enrichment` | `07_enrichment.R` | `results/enrichment/reactome{,_sensitivity,_variants}.tsv`, `plots/enrichment/reactome_{dotplot,emapplot}.png` |
 | `copy_number` | `08_copy_number.R` | `results/copy_number/per_sample.tsv`, `plots/copy_number/fraction_genome_altered.png` |
 | `baselines` | `09_baselines.R` | `results/baselines/{baselines,single_feature_scan,top_single_features}.tsv` |
+| `design` | `10_design.R` | `results/design/{covariate_confounding,mixed_level_models}.tsv` |
 | `session_info`, `report` | `session_info.R`, `report.py` | `reports/sessionInfo.txt`, `reports/report.html` |
 
 Scripts are in `../scripts/classification/`. Rules are defined in its `workflow.smk`. Logs are written to `logs/`.
@@ -114,6 +115,14 @@ Scripts are in `../scripts/classification/`. Rules are defined in its `workflow.
     model. SPRY2 alone, with a threshold chosen on training rows, reaches balanced accuracy 0.985, and 59 of
     20,228 genes pass 0.95 on their own. The baselines were added on 2026-12-28 after a repository audit; they are
     descriptive, competed for nothing and changed no published result.
+- **Technical confounding, measured** (`modules.design` in `config.yaml`). Plate and tissue source site are
+  unbalanced between the classes: 26 of 43 plates hold no normal sample and carry 609 tumours, and 34 of 40
+  source sites hold no normal and carry 701. Each covariate is therefore scored as a classifier on its own, with
+  no expression value at all: the plate reaches balanced accuracy 0.760 and the source site 0.807, against 0.982
+  to 0.998 for the models. On the test samples whose plate holds both classes (158 tumour, 31 normal) the twelve
+  models keep 0.978 to 0.997, so **the confounding does not explain the result**. A technical difference that
+  follows the tissue type itself is not excluded and cannot be here, because every normal is adjacent tissue.
+  Added on 2026-12-28 after a repository audit; it reads the saved predictions and refits nothing.
 - **Descriptive steps.** The full-cohort ranking is used only by the heatmap, clustering and enrichment.
 - **Enrichment sensitivity.** The pathway list depends on two choices, and both are published in
   `results/enrichment/reactome_sensitivity.tsv`. Universe: 23 pathways over all 20,531 annotated genes against 13

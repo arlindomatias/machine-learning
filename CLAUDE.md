@@ -778,7 +778,7 @@ What is left, with the effort measured against this machine's timings:
 
 | # | Analysis | Project | Estimated cost | Risk |
 |---|---|---|---|---|
-| A | Plate and source-site confounding, measured | brca | about 2 minutes | none, a leaf rule |
+| A | ~~Plate and source-site confounding, measured~~ **done, see below** | brca | — | — |
 | B | Repeated patient-grouped splits, 20 seeds | brca | about 2 hours | none, separate outputs |
 | C | Composition or purity adjustment | brca | about 1 hour plus decisions | medium, the method is not prescribed |
 | D | Repeated stratified partitions, 30 | multiclass | about 2 hours | none, never replaces the frozen partition |
@@ -809,6 +809,33 @@ What is left, with the effort measured against this machine's timings:
 
 The audit's own "not worth doing" list stands: more models, larger grids, finer pairwise tests,
 label permutation and SHAP. The task is at the ceiling and the validation set saturates.
+
+**Item A done on 2026-12-28**, by user decision, immediately after the stage 7 plan was
+recorded. It closes the last unpublished part of SCI-004 and publishes the DAT-002 counts.
+**No table, figure or model of any project changed**; the only new files are the two the new
+rule writes. All three projects dry-run to "Nothing to be done" and the 121 multiclass tests
+pass.
+
+- New optional module `design` in the shared workflow: `10_design.R`, rule `design`, outputs
+  `results/design/{covariate_confounding,mixed_level_models}.tsv`. It is a leaf, like
+  `baselines`: only the report reads it, so it can never retrigger a model. Measured
+  afterwards, editing `modules.design` reruns `design` and `report` and nothing else.
+- Nothing dataset-specific is in the script. A covariate is a 1-based field of the sample id,
+  split on a separator, both from `config.yaml`. For brca, field 6 is the plate and field 2 the
+  tissue source site.
+- **Every number reproduces the audit exactly.** Plate alone, with no expression value, reaches
+  balanced accuracy 0.760 and source site 0.807, against 0.982 to 0.998 for the twelve models.
+  On the 189 test samples from plates holding both classes, 158 tumour and 31 normal, the
+  models keep 0.978 to 0.997. The DAT-002 counts come out of the same table: 26 of 43 plates
+  hold no normal and carry 609 tumours, and 34 of 40 source sites hold no normal and carry 701.
+- The largest fall any model shows between the whole test set and the subset where the
+  covariate carries no information is **0.005** balanced accuracy, derived in the report rather
+  than typed. The report section, the limitation bullet and the README all say the same thing:
+  the confounding is real, it is large enough to classify on its own, and **it does not explain
+  the result**. None of them claims it excludes a technical difference that follows the tissue
+  type, which this cohort cannot separate.
+- The disabled path was tested too: with `modules.design.enabled: false` the section disappears
+  and the limitation falls back to saying that nothing here measures it.
 
 Two project rules constrain the order and must not be broken:
 `multiclass_cancer_classification/CLAUDE.md` forbids changing any model configuration or

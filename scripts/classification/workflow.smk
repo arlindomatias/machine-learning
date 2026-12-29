@@ -83,6 +83,7 @@ MODULE_OUTPUTS = {
     "clustering": expand("results/clustering/{method}_assignments.tsv", method=CLUSTERING),
     "enrichment": ["results/enrichment/reactome.tsv"],
     "copy_number": ["results/copy_number/per_sample.tsv"],
+    "design": ["results/design/covariate_confounding.tsv"],
 }
 
 
@@ -355,6 +356,30 @@ rule baselines:
         "09_baselines.R"
 
 
+# ------------------------------------------------------------
+# 10: technical confounding. Reads the saved predictions and the covariates encoded in the
+# sample id; fits nothing. A leaf: only the report reads its outputs, so it can never change
+# a model or a split.
+# ------------------------------------------------------------
+rule design:
+    input:
+        samples=rules.prepare.output.samples,
+        split=rules.split.output.split,
+        predictions=expand("results/classification/{model}_predictions.tsv", model=MODELS),
+        common=COMMON,
+    output:
+        covariates="results/design/covariate_confounding.tsv",
+        mixed="results/design/mixed_level_models.tsv",
+    params:
+        settings={**settings("classes"), **module_settings("design")},
+    conda:
+        ENV
+    log:
+        "logs/design.log",
+    script:
+        "10_design.R"
+
+
 rule session_info:
     input:
         common=COMMON,
@@ -411,6 +436,7 @@ def report_input(_):
             *sorted({f"{SCRIPTS}/models/{m['method']}.R" for m in config["models"].values()}),
             f"{SCRIPTS}/05_compare_models.R",
             f"{SCRIPTS}/09_baselines.R",
+            *([f"{SCRIPTS}/10_design.R"] if enabled("design") else []),
             *([f"{SCRIPTS}/06_clustering.R"] if enabled("clustering") else []),
             *([f"{SCRIPTS}/07_enrichment.R"] if enabled("enrichment") else []),
             *([f"{SCRIPTS}/08_copy_number.R"] if enabled("copy_number") else []),
@@ -423,6 +449,9 @@ def report_input(_):
     if enabled("copy_number"):
         d["copy_number"] = rules.copy_number.output.per_sample
         d["plots"] += [rules.copy_number.output.fga_plot]
+    if enabled("design"):
+        d["design_covariates"] = rules.design.output.covariates
+        d["design_mixed"] = rules.design.output.mixed
     return d
 
 

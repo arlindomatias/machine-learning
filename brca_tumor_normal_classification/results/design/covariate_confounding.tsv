@@ -1,0 +1,3 @@
+covariate	description	id_field	levels	levels_mixed	levels_positive_only	levels_negative_only	positive_on_positive_only_levels	rule_sensitivity	rule_specificity	rule_balanced_accuracy	rule_auc	test_samples
+plate	Plate the sample was processed on (TCGA barcode field 6)	6	43	15	26	2	609	0.519756838905775	1	0.759878419452888	0.84578937958162	363
+source_site	Tissue source site that contributed the sample (TCGA barcode field 2)	2	40	6	34	0	701	0.613981762917933	1	0.806990881458967	0.86469694260683	363

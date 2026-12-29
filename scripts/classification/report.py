@@ -80,6 +80,8 @@ baseline_scan = read_tsv(inp.baseline_scan)
 reactome = read_tsv(inp.reactome) if enabled("enrichment") else pd.DataFrame()
 enrich_sens = read_tsv(inp.enrichment_sensitivity) if enabled("enrichment") else pd.DataFrame()
 cn = read_tsv(inp.copy_number) if enabled("copy_number") else pd.DataFrame()
+design_cov = read_tsv(inp.design_covariates) if enabled("design") else pd.DataFrame()
+design_mixed = read_tsv(inp.design_mixed) if enabled("design") else pd.DataFrame()
 confusion = by_stem(inp.confusion, "_confusion_matrix.tsv")
 gene_tables = by_stem(inp.genes, "_genes.tsv")
 contingency = by_stem(inp.contingency, "_contingency.tsv")
@@ -314,6 +316,51 @@ r.table(baseline_scan, f"Single {FEAT}s reaching a given test balanced accuracy,
         f"training-chosen threshold. Source: `results/baselines/single_feature_scan.tsv`. "
         f"The top 50 are listed in `top_single_features.tsv`.", digits=4)
 
+if enabled("design"):
+    r.h3("Is the separation technical? Processing covariates")
+    bullets = []
+    for _, c in design_cov.iterrows():
+        m = design_mixed[design_mixed["covariate"] == c["covariate"]]
+        bullets.append(
+            f"* **{c['description']}.** {int(c['levels'])} levels, of which "
+            f"{int(c['levels_positive_only'])} hold no {NEG} sample at all and carry "
+            f"{int(c['positive_on_positive_only_levels']):,} {POS} samples; only "
+            f"{int(c['levels_mixed'])} hold both classes. **Used alone as a classifier, with no "
+            f"{FEAT} value whatsoever, it reaches balanced accuracy "
+            f"{c['rule_balanced_accuracy']:.3f}** (ranking AUC {c['rule_auc']:.3f}) on the same "
+            f"test samples. On the {int(m['mixed_samples'].iloc[0])} test samples that come "
+            f"from levels holding both classes ({int(m['mixed_positive'].iloc[0])} {POS}, "
+            f"{int(m['mixed_negative'].iloc[0])} {NEG}), where the covariate cannot tell the "
+            f"classes apart, **the {len(m)} models keep "
+            f"{m['mixed_balanced_accuracy'].min():.3f} to "
+            f"{m['mixed_balanced_accuracy'].max():.3f}**, against "
+            f"{m['balanced_accuracy'].min():.3f} to {m['balanced_accuracy'].max():.3f} on the "
+            f"whole test set.")
+    worst_drop = float((design_mixed["balanced_accuracy"]
+                        - design_mixed["mixed_balanced_accuracy"]).max())
+    r.md(f"""
+The Limitations list the imbalance between class and processing covariates. This section
+measures it, so the reader does not have to take either side of it on trust. Like the
+baselines above, it is **descriptive**: it reads the predictions the models already wrote,
+refits nothing, and was added on 2026-12-28 after a repository audit.
+
+{chr(10).join(bullets)}
+
+So the confounding is real and large enough to classify on its own, and it is still far below
+every model. More to the point, taking it away changes almost nothing: over every model and
+every covariate, the largest fall from the whole test set to the subset where the covariate
+carries no information is {worst_drop:.3f} balanced accuracy. **The measured confounding does
+not explain the result.** What this cannot rule out is a technical difference
+that follows the tissue type itself rather than the batch, which no split of this cohort can
+separate.
+""")
+    r.table(design_cov, "Each processing covariate used alone, with no expression value: how "
+            "unbalanced its levels are, and what a rule that calls "
+            f"{NEG} on every level that held a training {NEG} reaches on the test set. "
+            "Source: `results/design/covariate_confounding.tsv`.", digits=4)
+    r.table(design_mixed, "Every model scored again on the test samples whose covariate level "
+            "holds both classes. Source: `results/design/mixed_level_models.tsv`.", digits=4)
+
 r.h3("Pairwise comparisons")
 n_pairs = len(pairwise)
 sig_m = int((pairwise["mcnemar_p_holm"] < 0.05).sum())
@@ -524,6 +571,26 @@ if enabled("copy_number"):
              "Tumour types come first, then the two normal ones.")
 
 # ---- Limitations ---------------------------------------------------------------------------------
+# The confounding bullet carries the measured numbers when the `design` module ran, so the
+# limitation and the section above cannot drift apart.
+if enabled("design"):
+    worst = design_cov.sort_values("rule_balanced_accuracy", ascending=False).iloc[0]
+    worst_mixed = design_mixed[design_mixed["covariate"] == worst["covariate"]]
+    confounding_limitation = (
+        f"* **Processing batch is confounded with class**, and the imbalance is measured above "
+        f"rather than only described: {int(worst['levels_positive_only'])} of "
+        f"{int(worst['levels'])} {worst['covariate'].replace('_', ' ')} levels hold no {NEG} "
+        f"sample. Used alone, that covariate reaches balanced accuracy "
+        f"{worst['rule_balanced_accuracy']:.3f}. On the test samples where it cannot separate "
+        f"the classes the models keep "
+        f"{worst_mixed['mixed_balanced_accuracy'].min():.3f} to "
+        f"{worst_mixed['mixed_balanced_accuracy'].max():.3f}, so the confounding does not "
+        f"explain the result. A technical difference that follows the tissue type itself is "
+        f"not excluded by this and cannot be, in a cohort where every {NEG} sample is adjacent "
+        f"tissue.")
+else:
+    confounding_limitation = (
+        f"* **Processing batch may be confounded with class.** Nothing here measures it.")
 r.h2("Limitations")
 r.md(f"""
 * Results come from one cohort and one train/test split. There is no external validation set here.
@@ -535,9 +602,7 @@ r.md(f"""
 * **The heatmap, the clustering and the enrichment all use a {FEAT} ranking computed with the
   class labels on the full cohort.** They are descriptive and they are not independent of the
   labels.
-* **Processing batch is confounded with class.** Plate and tissue source site are not balanced
-  between {POS} and {NEG}, so part of the separation these models achieve could be technical
-  rather than biological, and a random split cannot separate the two.
+{confounding_limitation}
 * **Every {NEG} sample is tissue adjacent to a tumour**, not tissue from a person without
   cancer. Nothing here supports a diagnostic or screening interpretation.
 * Differential expression between bulk {POS} and adjacent {NEG} tissue reflects cell
@@ -573,6 +638,9 @@ outputs = [
         "Pathway counts and pathways under each universe and direction")]
       if enabled("enrichment") else []),
     *([("results/copy_number/per_sample.tsv", "Per-sample copy-number summary")] if enabled("copy_number") else []),
+    *([("results/design/covariate_confounding.tsv", "Each processing covariate used alone as a classifier"),
+       ("results/design/mixed_level_models.tsv", "Every model on the samples where the covariate cannot help")]
+      if enabled("design") else []),
     ("data/models/<model>.rds", "Fitted model objects, not versioned"),
 ]
 r.appendix(outputs, env_files=list(inp.envs), config_files=list(inp.config), session_file=inp.session)

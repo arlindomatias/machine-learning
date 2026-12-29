@@ -162,5 +162,19 @@ modules:
     sha256: ec2cb80391d8b428ea2ea4fd330fbebfc8f6b5c6d2d5e1a05d01cd323451a982   # measured 2026-12-28
     gain_loss_threshold: 0.2      # |log2 ratio| above this counts as gained / lost
     example_sample: TCGA-A8-A06R-01A-11D-A011-01
+  design:                   # Technical confounding, measured. Added 2026-12-28 after the audit
+                            # (SCI-004, DAT-002). Descriptive: it reads the saved predictions
+                            # and refits nothing. Each covariate is a 1-based field of the
+                            # sample id, split on `separator`. For TCGA-A8-A06R-01A-11D-A011-01
+                            # field 2 is the tissue source site and field 6 the plate.
+    enabled: true
+    separator: "-"
+    covariates:
+      plate:
+        field: 6
+        description: Plate the sample was processed on (TCGA barcode field 6)
+      source_site:
+        field: 2
+        description: Tissue source site that contributed the sample (TCGA barcode field 2)
 
 seed: 33
