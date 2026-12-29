@@ -183,5 +183,14 @@ modules:
     enabled: true
     n_splits: 20
     seed_start: 1000        # seeds 1000-1019; the released split keeps seed 33
+  composition:              # Does the separation survive without the composition axis? Added
+                            # 2026-12-29 after the audit: bulk tissue differs between the classes
+                            # in what it is made of as well as in cell state, and the adipose
+                            # marker score alone already classifies well. Each axis is regressed
+                            # out of every feature with training coefficients, then the ranking
+                            # and all models are refitted. Descriptive, a leaf, nothing tuned.
+    enabled: true
+    axes: [adipose, stroma, immune, proliferation]   # keys of baselines.marker_sets
+    combined: true          # also remove all four axes at once
 
 seed: 33

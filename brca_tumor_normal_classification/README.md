@@ -92,6 +92,7 @@ To add a new method, see [`../scripts/classification/README.md`](../scripts/clas
 | `baselines` | `09_baselines.R` | `results/baselines/{baselines,single_feature_scan,top_single_features}.tsv` |
 | `design` | `10_design.R` | `results/design/{covariate_confounding,mixed_level_models}.tsv` |
 | `repeated_splits` | `11_repeated_splits.R` | `results/repeated_splits/{per_split,summary}.tsv`, `plots/repeated_splits/balanced_accuracy.png` |
+| `composition` | `12_composition.R` | `results/composition/{performance,axis_summary}.tsv`, `plots/composition/balanced_accuracy.png` |
 | `session_info`, `report` | `session_info.R`, `report.py` | `reports/sessionInfo.txt`, `reports/report.html` |
 
 Scripts are in `../scripts/classification/`. Rules are defined in its `workflow.smk`. Logs are written to `logs/`.
@@ -132,6 +133,14 @@ Scripts are in `../scripts/classification/`. Rules are defined in its `workflow.
   separated on this task**, which is what the pairwise tests on the released split already implied. The released
   split is not among the replicates and keeps every published number. Added on 2026-12-29 after a repository
   audit; descriptive, a leaf rule, nothing tuned.
+- **Is it composition?** (`modules.composition` in `config.yaml`). Bulk tumour and adjacent normal tissue differ
+  in what they are made of as well as in cell state, and a hand-written adipose marker score alone reaches 0.926
+  balanced accuracy. The `composition` rule scores each marker axis, regresses it out of every gene with
+  training-set coefficients, recomputes the ranking and refits all 12 models. With all four axes removed at once,
+  AUC still runs 0.888 to 0.998 for 10 of the 12 models, so **the separation is not reducible to these axes**. Two
+  penalized fits degenerate to the majority rule, which the report names as a fitting outcome rather than a merging
+  of the classes. The `none` variant must return the released metrics and the rule stops if it does not. Added on
+  2026-12-29 after a repository audit; descriptive, a leaf rule, nothing tuned, and it is not a purity correction.
 - **Descriptive steps.** The full-cohort ranking is used only by the heatmap, clustering and enrichment.
 - **Enrichment sensitivity.** The pathway list depends on two choices, and both are published in
   `results/enrichment/reactome_sensitivity.tsv`. Universe: 23 pathways over all 20,531 annotated genes against 13

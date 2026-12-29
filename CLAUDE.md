@@ -780,7 +780,7 @@ What is left, with the effort measured against this machine's timings:
 |---|---|---|---|---|
 | A | ~~Plate and source-site confounding, measured~~ **done, see below** | brca | — | — |
 | B | ~~Repeated patient-grouped splits, 20 seeds~~ **done, see below** | brca | — | — |
-| C | Composition or purity adjustment | brca | about 1 hour plus decisions | medium, the method is not prescribed |
+| C | ~~Composition or purity adjustment~~ **done, see below** | brca | — | — |
 | D | ~~Repeated stratified partitions, 30~~ **done, see below** | multiclass | — | — |
 | E | ~~Training seeds for the MLP and the autoencoder~~ **done** | multiclass | — | — |
 | F | ~~Learning curves and fewer genes~~ **done** | multiclass | — | — |
@@ -795,9 +795,9 @@ What is left, with the effort measured against this machine's timings:
   the saved predictions and the TCGA barcode is enough; nothing refits.
 - **B** repeats the patient-grouped split over 20 seeds and refits the twelve models in each.
   The statistics reviewer expects the ties to remain.
-- **C** is the open one. The adipose marker score alone reaches 0.9260, measured in stage 2.
-  The audit does not prescribe an adjustment method, so a proposal has to be approved before
-  anything runs.
+- **C** had no prescribed method, so one was proposed and approved before anything ran: regress
+  the marker score out and refit, rather than describe the composition or evaluate on a matched
+  subset. See the item C entry below.
 - **D** and **E** are items 3 and 4 of the multiclass list. D gives a spread over partitions;
   E gives a spread over training seeds, which is what the one-sample MLP advantage has never
   had. With the threads pinned in stage 4, E now measures the seed alone.
@@ -894,6 +894,41 @@ byte-for-byte on a second run. Runtime about 70 minutes.
 - The report's first limitation bullet is now derived: it names the repeated-split section as
   the only part of the report with a sampling distribution behind it, and says that every
   other difference quoted is a difference on one split.
+
+**Item C done on 2026-12-29**, by user decision, immediately after item B. The audit prescribed
+no method, so one was chosen first: **regress the composition score out of every gene and refit**,
+in preference to only describing the composition or scoring the saved models on a
+composition-matched subset. A new optional module `composition` in the shared workflow:
+`12_composition.R`, outputs `results/composition/{performance,axis_summary}.tsv` and
+`plots/composition/balanced_accuracy.png`. **All 59 released `results/*.tsv` and all 30 released
+figures are byte-identical**; only the report and the new files moved. Runtime about 20 minutes
+for 6 adjustments x 12 models.
+
+- Each of the four marker sets already in `baselines.marker_sets` becomes an axis, scored as a
+  mean z-score standardized on the training rows only. Every gene is regressed on that score
+  over the training rows and the **training** coefficients residualize training and test alike;
+  gene means are added back. The ranking is then recomputed on the adjusted training rows and
+  all 12 models are refitted with their released settings. Five variants plus all four at once.
+- **The control is what makes it readable.** The `none` variant runs the same code with no
+  adjustment and the rule stops unless it returns every released balanced accuracy and AUC
+  exactly. It did, to 1e-12, so the differences measure the adjustment and not a second code
+  path. The check runs as soon as that variant finishes, before the adjusted fits cost anything.
+- **The separation is not reducible to these axes.** With all four removed, AUC still runs
+  0.888 to 0.998 for 10 of the 12 models, median 0.982, and balanced accuracy 0.868 to 0.973.
+  The worst change among the usable fits is **-0.337** (`elastic_net`, proliferation removed).
+  Median change per axis: adipose -0.049, proliferation -0.036, immune -0.008, stroma +0.000.
+- **Four of the 60 adjusted fits degenerate**, both glmnet models under `adipose` and under all
+  four axes. Each calls every sample Tumor, so its 0.500 is the majority rule by construction.
+  This is reported as a **fitting** outcome, not a merging of the classes: `lasso` keeps AUC
+  0.983, so only the 0.5 cut-off moved, while `elastic_net` returns a constant probability
+  (AUC 0.500), an essentially empty penalized model. They are ringed in the figure and excluded
+  from the quoted ranges. The report also says the adjusted fits reuse settings chosen on the
+  unadjusted data, so a model that falls here was not retuned.
+- The strongest axis is proliferation, Cohen's d +2.95 and test AUC 0.969 with nothing fitted;
+  adipose is -2.29 and 0.022, which is the same separation read the other way round.
+- **It is not a purity correction and the report says so**: the markers are a crude proxy, the
+  adjustment is linear, no gene is orthogonal to composition, and the enrichment is not adjusted
+  at all. The composition limitation bullet is now derived from the table.
 
 Two project rules constrain the order and must not be broken:
 `multiclass_cancer_classification/CLAUDE.md` forbids changing any model configuration or

@@ -85,6 +85,7 @@ MODULE_OUTPUTS = {
     "copy_number": ["results/copy_number/per_sample.tsv"],
     "design": ["results/design/covariate_confounding.tsv"],
     "repeated_splits": ["results/repeated_splits/per_split.tsv"],
+    "composition": ["results/composition/performance.tsv"],
 }
 
 
@@ -391,6 +392,38 @@ rule repeated_splits:
 # sample id; fits nothing. A leaf: only the report reads its outputs, so it can never change
 # a model or a split.
 # ------------------------------------------------------------
+# ------------------------------------------------------------
+# 12: composition adjustment. Each marker-set axis is regressed out of every feature with
+# training-set coefficients, then the ranking and all models are refitted on the adjusted data.
+# A leaf, like the two rules above: only the report reads it. The `none` variant must return the
+# released metrics, and the script stops if it does not.
+# ------------------------------------------------------------
+rule composition:
+    input:
+        expression=rules.prepare.output.expression,
+        samples=rules.prepare.output.samples,
+        features=rules.prepare.output.features,
+        split=rules.split.output.split,
+        comparison=rules.compare_models.output.comparison,
+        methods=sorted({f"{SCRIPTS}/models/{m['method']}.R" for m in config["models"].values()}),
+        common=COMMON,
+    output:
+        performance="results/composition/performance.tsv",
+        axis_summary="results/composition/axis_summary.tsv",
+        plot="plots/composition/balanced_accuracy.png",
+    params:
+        settings={
+            **settings("models", "classes", "evaluation", "baselines", "seed"),
+            **module_settings("composition"),
+        },
+    conda:
+        ENV
+    log:
+        "logs/composition.log",
+    script:
+        "12_composition.R"
+
+
 rule design:
     input:
         samples=rules.prepare.output.samples,
@@ -468,6 +501,7 @@ def report_input(_):
             f"{SCRIPTS}/09_baselines.R",
             *([f"{SCRIPTS}/10_design.R"] if enabled("design") else []),
             *([f"{SCRIPTS}/11_repeated_splits.R"] if enabled("repeated_splits") else []),
+            *([f"{SCRIPTS}/12_composition.R"] if enabled("composition") else []),
             *([f"{SCRIPTS}/06_clustering.R"] if enabled("clustering") else []),
             *([f"{SCRIPTS}/07_enrichment.R"] if enabled("enrichment") else []),
             *([f"{SCRIPTS}/08_copy_number.R"] if enabled("copy_number") else []),
@@ -487,6 +521,10 @@ def report_input(_):
         d["repeated_per_split"] = rules.repeated_splits.output.per_split
         d["repeated_summary"] = rules.repeated_splits.output.summary
         d["plots"] += [rules.repeated_splits.output.plot]
+    if enabled("composition"):
+        d["composition_performance"] = rules.composition.output.performance
+        d["composition_axes"] = rules.composition.output.axis_summary
+        d["plots"] += [rules.composition.output.plot]
     return d
 
 

@@ -82,6 +82,8 @@ enrich_sens = read_tsv(inp.enrichment_sensitivity) if enabled("enrichment") else
 cn = read_tsv(inp.copy_number) if enabled("copy_number") else pd.DataFrame()
 repeated = read_tsv(inp.repeated_per_split) if enabled("repeated_splits") else pd.DataFrame()
 repeated_summary = read_tsv(inp.repeated_summary) if enabled("repeated_splits") else pd.DataFrame()
+composition = read_tsv(inp.composition_performance) if enabled("composition") else pd.DataFrame()
+composition_axes = read_tsv(inp.composition_axes) if enabled("composition") else pd.DataFrame()
 design_cov = read_tsv(inp.design_covariates) if enabled("design") else pd.DataFrame()
 design_mixed = read_tsv(inp.design_mixed) if enabled("design") else pd.DataFrame()
 confusion = by_stem(inp.confusion, "_confusion_matrix.tsv")
@@ -302,8 +304,10 @@ its direction and threshold on the training rows only.
   {scan_top['threshold']:.2f} on their own.
 * A marker score is not a model either. The {FEAT} sets below were written by hand from
   published tissue markers, never fitted, and the adipose score alone separates the classes
-  well. {POS} and {NEG} tissue differ in composition as well as in state, and nothing in this
-  analysis separates the two.
+  well. {POS} and {NEG} tissue differ in composition as well as in state.
+  {"The composition section below removes each of these axes and refits every model."
+   if enabled("composition") else
+   "Nothing in this analysis separates the two."}
 
 None of this makes the released results wrong. It means the gap between no model and a tuned
 model is small here, and that a high balanced accuracy on this contrast is not evidence that a
@@ -407,6 +411,85 @@ being drawn again.
     r.table(repeated_summary, f"Spread of every model over the {n_splits} splits. "
             "`perfect_specificity_splits` counts the splits where the model made no error on "
             f"the {NEG} samples. Source: `results/repeated_splits/summary.tsv`.", digits=4)
+
+if enabled("composition"):
+    adjusted = composition[composition["adjustment"] != "none"]
+    # A model that calls every sample POS has specificity 0: it fell back to the majority rule
+    # and its balanced accuracy is 0.5 by construction, so it is reported apart from the rest.
+    degenerate = adjusted[adjusted["specificity"] == 0].sort_values(["model", "adjustment"])
+    degenerate_auc = degenerate.groupby("model")["auc"].max().sort_values(ascending=False)
+    healthy = adjusted[adjusted["specificity"] > 0]
+    single_axis = adjusted[adjusted["axes_removed"] == 1].groupby("adjustment")["change"]
+    worst_model = healthy.loc[healthy["change"].idxmin()]
+    hardest = composition[composition["axes_removed"] == composition["axes_removed"].max()]
+    hardest_name = str(hardest["adjustment"].iloc[0])
+    hardest_ok = hardest[hardest["specificity"] > 0]
+    axis_rank = composition_axes.sort_values("cohens_d", key=abs, ascending=False)
+    strongest = axis_rank.iloc[0]
+    score_rows = baselines[baselines["baseline"].isin(
+        "marker_score_" + composition_axes["axis"])].sort_values("balanced_accuracy")
+    loudest = score_rows.iloc[-1]
+    r.h3("Is it composition? Removing a marker axis and refitting")
+    r.md(f"""
+Bulk tissue differs between the classes in **what it is made of** as well as in cell state, and
+the hand-written {loudest["baseline"].replace("marker_score_", "")} marker score alone already
+reaches {float(loudest["balanced_accuracy"]):.3f} balanced accuracy above, with nothing fitted.
+This asks whether the separation survives without such an axis. Each
+axis is scored as the mean z-score of its marker set, standardized on the training rows only;
+every {FEAT} is then regressed on that score over the training rows and the **training**
+coefficients residualize training and test alike; finally the BSS/WSS ranking is recomputed on
+the adjusted training rows and all {len(models)} models are refitted with their released
+settings and scored on the same test samples.
+
+The `none` variant runs the same code with no adjustment, and the rule **stops** unless it
+returns every released balanced accuracy and AUC exactly. That control is what makes the
+differences below readable as an effect of the adjustment rather than of a second code path.
+
+* **The separation is not reducible to these axes.** With all
+  {int(hardest["axes_removed"].iloc[0])} axes removed at once (`{hardest_name}`), AUC still runs
+  from {hardest_ok["auc"].min():.3f} to {hardest_ok["auc"].max():.3f} for
+  {len(hardest_ok)} of the {len(models)} models, median {hardest["auc"].median():.3f}, and
+  balanced accuracy from {hardest_ok["balanced_accuracy"].min():.3f} to
+  {hardest_ok["balanced_accuracy"].max():.3f}.
+* **It does cost something.** The worst change among the fits that stayed usable is
+  {float(worst_model["change"]):+.3f} balanced accuracy ({worst_model["model"]} with
+  `{worst_model["adjustment"]}` removed). Per axis the median change over the
+  {len(models)} models is
+  {", ".join(f"`{name}` {value:+.3f}" for name, value in single_axis.median().items())}.
+* **{len(degenerate)} of the {len(adjusted)} adjusted fits degenerated**
+  ({", ".join(f"{row.model} / {row.adjustment}" for row in degenerate.itertuples())}). Each
+  calls every sample {POS}, which is the majority rule and gives balanced accuracy 0.500 by
+  construction. That is a **fitting** outcome and not a merging of the classes. Their best AUC
+  under the adjustment is
+  {", ".join(f"**{name}** {value:.3f}" for name, value in degenerate_auc.items())}: a high
+  value means the probabilities still rank the test samples almost perfectly and only the 0.5
+  cut-off moved, a value at 0.5 means the penalized model is essentially empty and returns a
+  constant probability. Both are in the table below and both are excluded from the ranges
+  quoted here.
+* The strongest axis by itself is **{strongest["axis"]}**, Cohen's d
+  {float(strongest["cohens_d"]):+.2f} between the training classes and test AUC
+  {float(strongest["test_auc"]):.3f} with nothing fitted.
+* This is **not** a purity correction. A marker score is a crude proxy, the adjustment is
+  linear, and no {FEAT} is orthogonal to composition: whatever part of the class difference is
+  composition and is *not* linear in these markers stays in the data. Nor is it a model
+  comparison: the adjusted fits reuse the released settings, which were chosen on the
+  unadjusted data, so a model that falls here was not retuned for the new regime.
+""")
+    r.figure("plots/composition/balanced_accuracy.png",
+             "Balanced accuracy of every model after each composition axis is regressed out of "
+             "every " + FEAT + ". Grey triangles are the released, unadjusted fits, which the "
+             "rule verifies against `results/classification/model_comparison.tsv`. A ringed "
+             f"point is a fit that called every sample {POS}: its 0.500 is the majority rule "
+             "by construction, and two such fits overlap at each ring. Source: "
+             "`results/composition/performance.tsv`.")
+    r.table(composition_axes.drop(columns=["symbols"]),
+            "What each axis is before any model sees it: how far apart the training classes sit "
+            "on the marker score, and what the raw score alone reaches on the test samples. "
+            "Source: `results/composition/axis_summary.tsv`.", digits=4)
+    r.table(composition[["adjustment", "model", "balanced_accuracy", "auc", "errors", "change"]],
+            "Every model under every adjustment. `change` is the difference from the released, "
+            "unadjusted fit of the same model. Source: `results/composition/performance.tsv`.",
+            digits=4)
 
 r.h3("Pairwise comparisons")
 n_pairs = len(pairwise)
@@ -654,6 +737,26 @@ if enabled("design"):
 else:
     confounding_limitation = (
         f"* **Processing batch may be confounded with class.** Nothing here measures it.")
+
+# Same pattern for composition: with the module enabled the bullet carries what removing an
+# axis actually cost, and it still says what the adjustment cannot do.
+if enabled("composition"):
+    hardest_rows = composition[composition["axes_removed"] == composition["axes_removed"].max()]
+    hardest_rows = hardest_rows[hardest_rows["specificity"] > 0]
+    composition_limitation = (
+        f"* Differential expression between bulk {POS} and adjacent {NEG} tissue reflects cell "
+        f"composition as well as cell state, and a marker score alone classifies well here. "
+        f"Removing every marker axis from every {FEAT} and refitting still leaves AUC "
+        f"{hardest_rows['auc'].min():.3f} to {hardest_rows['auc'].max():.3f} for "
+        f"{len(hardest_rows)} of the {len(models)} models, so the separation is **not reducible "
+        f"to these axes**. It is not a purity correction: the adjustment is linear, the markers "
+        f"are a crude proxy, and composition that is not linear in them stays in the data. Two "
+        f"penalized fits degenerate to the majority rule under the adjustment, which is a "
+        f"fitting outcome and is reported as such. The enrichment is not adjusted at all.")
+else:
+    composition_limitation = (
+        f"* Differential expression between bulk {POS} and adjacent {NEG} tissue reflects cell "
+        f"composition as well as cell state. Nothing here adjusts for composition.")
 r.h2("Limitations")
 r.md(f"""
 {split_limitation}
@@ -667,8 +770,7 @@ r.md(f"""
 {confounding_limitation}
 * **Every {NEG} sample is tissue adjacent to a tumour**, not tissue from a person without
   cancer. Nothing here supports a diagnostic or screening interpretation.
-* Differential expression between bulk {POS} and adjacent {NEG} tissue reflects cell
-  composition as well as cell state. The enrichment below does not adjust for composition.
+{composition_limitation}
 * The enrichment universe includes {FEAT}s that are undetected across the cohort, and the
   result is sensitive to that choice.
 * The pairwise tests treat every sample as independent. A few {GROUP}s contribute more than
@@ -706,6 +808,9 @@ outputs = [
     *([("results/repeated_splits/per_split.tsv", f"Every model on every repeated {GROUP}-level split"),
        ("results/repeated_splits/summary.tsv", "Spread of each model over the repeated splits")]
       if enabled("repeated_splits") else []),
+    *([("results/composition/performance.tsv", "Every model under every composition adjustment"),
+       ("results/composition/axis_summary.tsv", "What each composition axis is, before any model")]
+      if enabled("composition") else []),
     ("data/models/<model>.rds", "Fitted model objects, not versioned"),
 ]
 r.appendix(outputs, env_files=list(inp.envs), config_files=list(inp.config), session_file=inp.session)
