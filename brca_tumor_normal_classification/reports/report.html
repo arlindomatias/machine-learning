@@ -1249,6 +1249,12 @@ input:
   format: firehose_rsem     # firehose_rsem | matrix
   transform: log2p1         # log2p1 | none
   expression: BRCA.rnaseqv2__illuminahiseq_rnaseqv2__unc_edu__Level_3__RSEM_genes_normalized__data.data.txt
+  # Digest of the file every published result was computed from, measured on 2026-12-28 after
+  # a repository audit (DAT-001). `prepare` stops when the file on disk does not match, because
+  # the raw data live outside the repository and the split depends on the input order. A
+  # project that records no digest is accepted, and then a different release is read silently.
+  sha256:
+    expression: 9a87176da671143a4669a4da2e5dd96e2f5d1fda1ca6fef571ecc54d31e0ac35
 
 # The firehose_rsem adapter assigns the class from the TCGA sample-type code: &lt; 10 positive, &gt;= 10 negative.
 classes:
@@ -1370,6 +1376,7 @@ modules:
   copy_number:              # TCGA Firehose segments only
     enabled: true
     file: BRCA.snp__genome_wide_snp_6__broad_mit_edu__Level_3__segmented_scna_minus_germline_cnv_hg19__seg.seg
+    sha256: ec2cb80391d8b428ea2ea4fd330fbebfc8f6b5c6d2d5e1a05d01cd323451a982   # measured 2026-12-28
     gain_loss_threshold: 0.2      # |log2 ratio| above this counts as gained / lost
     example_sample: TCGA-A8-A06R-01A-11D-A011-01
 

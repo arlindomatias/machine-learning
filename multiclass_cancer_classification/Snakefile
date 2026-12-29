@@ -5,10 +5,10 @@
 #
 # The raw matrix is read from $DATA/multiclass_cancer_classification/ and never enters git.
 # Requires Snakemake 9. Usage (from this folder):
-#   conda activate genomic-variants        # Snakemake 9
+#   conda activate genomic-variants        # Snakemake 9.24.0
 #   export DATA=/path/to/datasets
-#   snakemake -n --use-conda               # dry-run
-#   snakemake --use-conda --cores 2
+#   snakemake -n --use-conda --conda-frontend conda          # dry-run
+#   snakemake --use-conda --conda-frontend conda --cores 2
 
 configfile: "config.yaml"
 
@@ -19,6 +19,14 @@ PREPROCESSING = "artifacts/preprocessing.joblib"
 CLASSES = config["dataset"]["classes"]
 STAGES = ["initial", "extension", "reduction"]
 MODELS = ["logistic", "mlp", "svm", "forest", "pca", "autoencoder"]
+
+# The two raw files are inputs of `split`, so Snakemake checks that they exist and notices if
+# they change. Without this a clean clone, or a shell with no DATA, passed the dry-run and
+# failed only when a job ran. The checksum gate inside load_dataset still protects the results.
+RAW_FILES = [
+    os.path.join(os.environ["DATA"], config["dataset"]["directory"], name)
+    for name in ("data.csv", "labels.csv")
+]
 
 # What each module imports from the package, so a rule can depend on exactly the modules its
 # entry point reaches. One shared list used to make every rule depend on figures.py, so editing
@@ -90,6 +98,7 @@ rule split:
         modules=modules("data", "project"),
         config="config.yaml",
         checksums=config["dataset"]["checksums"],
+        raw=RAW_FILES,
     output:
         manifest=MANIFEST,
     log:

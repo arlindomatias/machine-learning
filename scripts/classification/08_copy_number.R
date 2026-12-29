@@ -8,6 +8,7 @@ source(file.path(snakemake@scriptdir, "inputs", "tcga.R"))
 
 ccfg <- cfg$modules$copy_number
 thr <- ccfg$gain_loss_threshold
+verify_raw_digests(list(copy_number = inp$copy_number), list(copy_number = ccfg$sha256))
 cnv <- fread(inp$copy_number)
 message("Segments x columns: ", paste(dim(cnv), collapse = " x "))
 print(summary(cnv$Segment_Mean))

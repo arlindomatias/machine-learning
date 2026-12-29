@@ -27,3 +27,17 @@ Bundle SHA-256: `42a8835640889093dbcc691f63a1d8b1879fcba646e478bc6124601c13c5ca1
 The generated bundle remains outside Git.
 Recreate it from the frozen manifest when needed.
 Model training and test evaluation remain pending.
+
+> **Note added 2026-12-28, after the repository audit (DAT-004).** **This document describes
+> the first run and two of its statements no longer hold.**
+>
+> The bundle is now written as `../artifacts/preprocessing.joblib`, with SHA-256
+> `d7759b9b3f1cb8986394bddc3164bd9af9ee1baa978f5597b61482ee1465517c`. The digest changed
+> because the modules moved from `src.preprocessing` to
+> `expression_classification.preprocessing` during the repository standardization and joblib
+> stores the class module path. The selected columns, their indices and the scaler statistics
+> were verified bit-identical. `../config.yaml` carries the current digest and the reason.
+>
+> Training and test evaluation are no longer pending: all six models have been trained and
+> scored once on the frozen test partition. Nothing else in this document changed, and the
+> preprocessing itself was never refitted.

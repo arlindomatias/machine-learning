@@ -714,6 +714,58 @@ instead of the file name, which was the accessibility half of VIS-013.
 Recorded in `BBB_permeability/reports/decisions.md` and `reports/history.md`, as that project's
 rules require.
 
+**Stage 6 done on 2026-12-28**, by user decision, immediately after stage 5. Eight of its nine
+findings; the ninth, COD-102, is outside this repository and is reported below. Both pipelines
+reran in full, because the brca config and the multiclass Snakefile changed. **All 59 brca and
+all 7 multiclass `results/*.tsv` are byte-identical, no figure moved, and the autoencoder
+reproduced again at epoch 31 and macro F1 0.9728.** Tests stay at 121.
+
+- **DAT-001 (brca).** The two raw Firehose digests are now in `config.yaml`, under
+  `input.sha256` and `modules.copy_number.sha256`, and `verify_raw_digests()` in `00_common.R`
+  measures them in `prepare` and `copy_number` and stops the run on a mismatch. Both logs now
+  print the digest they read. The helper is generic: a project that records no digest is
+  accepted with a message, and the shared README tells a new project to record one. Verified
+  on all three paths, match, absent and wrong. The README gained a provenance table with both
+  digests, both byte counts and the local file date, 2026-11-14. **The stddata release and the
+  download URL were never recorded and are not reconstructed**; the README says so.
+- **DAT-003 (multiclass).** `data_validation.md` carries a dated note closing the expression
+  scale question. The values are already logarithmic and nothing was transformed: 0 to 20.7788,
+  14.2 per cent exact zeros, row sums 120,970 to 145,247, only 12 of 801 samples above 20, and
+  2^20.7788 is about 1.8 million, impossible in a row summing to 145,000. The repository's own
+  `log2(RSEM + 1)` BRCA matrix spans 0 to 20.9784 with 14.3 per cent zeros. The note says the
+  UCI-processing inference was **not** verified against the source.
+- **DAT-004, REP-001 (multiclass).** Seven documents carry a dated note: the two preprocessing
+  and validation documents and the five training and comparison records. Each says it describes
+  the first run, that `../results/*.json` moved to `reports/`, that
+  `artifacts/<stage>_2b31dea12a71/` no longer exists, and that the quoted digests belong to that
+  run. The current digests are deliberately **not** quoted: a run record carries its own
+  timestamp, so its digest moves on every rerun even when every number is identical. Specific
+  corrections: TensorFlow 2.22.1 and Keras 3.16.0 against 2.21.0 and 3.15.1, 36 autoencoder
+  epochs against 31, and the bundle digest.
+- **REP-002, REP-003.** `export DATA=/path/to/datasets` is in all four command blocks, with the
+  reason: the brca workflow reads it at parse time, so even a dry-run stops with
+  `KeyError: 'DATA'`. The READMEs state Snakemake 9.24.0, say that `genomic-variants` is not
+  defined in this repository, give a one-line `conda create` for any equivalent environment,
+  explain `--conda-frontend conda`, and put `conda env create -f envs/multiclass-cancer.yaml`
+  and `conda activate multiclass-cancer` before the multiclass test command, which needs
+  TensorFlow.
+- **REP-004 (multiclass).** `data.csv` and `labels.csv` are inputs of `split`. Without `DATA`
+  the run now stops at parse time instead of planning 12 jobs, and a wrong `DATA` gives
+  `MissingInputException` naming the file as soon as a job needs to run.
+- **DAT-101 (BBB).** `.gitignore` records why `source_manifest.tsv` and `feature_dictionary.tsv`
+  stay tracked while the two other generated files beside them are excluded: neither carries an
+  assay outcome or a label, both are the provenance needed to judge the results without the raw
+  records, and a diff of either shows what changed.
+
+**COD-102 is outside this repository and was not fixed.** `scripts/html_report.py` has eight
+copies in five versions across the user's repositories: `brazil-exposome` and `flow-cytometry`
+share one, `microbiome` and `phylogenetic-analysis` another, and `giab-variant-pipeline`,
+`text-mining`, `omics-analyses` and this one differ. Only `omics-analyses` and this one
+sanitise the home directory, and this one now also writes the caption as figure `alt` text.
+Measured consequence: **`text-mining/chemobrain_pubmed/reports/report.html`, published on
+GitHub, prints `/home/arlindo/github/text-mining/...` twice.** The other five publish no
+personal path today. Fixing it means editing another repository, so it is left for the user.
+
 Two project rules constrain the order and must not be broken:
 `multiclass_cancer_classification/CLAUDE.md` forbids changing any model configuration or
 preprocessing step on the basis of the figures after test evaluation, and

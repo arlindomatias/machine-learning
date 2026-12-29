@@ -50,12 +50,18 @@ edited.
 ## Running
 
 ```bash
-conda activate genomic-variants        # Snakemake 9
+conda activate genomic-variants        # Snakemake 9.24.0; any environment with it works,
+                                       # e.g. conda create -n snakemake-9 -c conda-forge \
+                                       #        -c bioconda snakemake=9.24.0
 cd multiclass_cancer_classification
 export DATA=/path/to/datasets
-snakemake -n --use-conda               # dry-run
-snakemake --use-conda --cores 2
+snakemake -n --use-conda --conda-frontend conda    # dry-run
+snakemake --use-conda --conda-frontend conda --cores 2
 ```
+
+`genomic-variants` is not defined in this repository; it is only the environment that holds the
+Snakemake used here. `--conda-frontend conda` is needed because `mamba` is not on PATH on this
+machine.
 
 The `split` and `preprocess` rules compare their output against the SHA-256 values in
 `config.yaml` and stop the run when either changes. Each writes beside its target and renames
@@ -86,9 +92,12 @@ on 2026-12-28 and the models were retrained.
 The report is rendered by the shared [`../scripts/envs/report.yaml`](../scripts/envs/report.yaml),
 whose lock comes from a fresh installation on 2026-12-28.
 
-Tests run from this directory and need no dataset:
+Tests run from this directory and need no dataset, but they do need the project environment:
+they import TensorFlow, which `genomic-variants` does not have.
 
 ```sh
+conda env create -f envs/multiclass-cancer.yaml   # once
+conda activate multiclass-cancer
 python -m pytest -q
 ```
 

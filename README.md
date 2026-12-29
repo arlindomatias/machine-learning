@@ -37,8 +37,21 @@ Projects follow the same layout as the `bulk-rna-seq` repository:
 ## Running
 
 ```bash
-conda activate genomic-variants        # Snakemake 9
+export DATA=/path/to/datasets          # holds the raw inputs; read while the Snakefile is parsed
+conda activate genomic-variants        # Snakemake 9.24.0, see below
 cd <project>
-snakemake -n --use-conda               # dry-run
-snakemake --use-conda --cores 2
+snakemake -n --use-conda --conda-frontend conda    # dry-run
+snakemake --use-conda --conda-frontend conda --cores 2
 ```
+
+`DATA` is not optional for `brca_tumor_normal_classification`: its workflow reads the variable at parse time, so
+even a dry-run stops with `KeyError: 'DATA'` without it.
+
+`genomic-variants` is not defined in this repository; it is only the environment that happens to hold the
+Snakemake used here. Any environment with Snakemake 9.24.0 works:
+
+```bash
+conda create -n snakemake-9 -c conda-forge -c bioconda snakemake=9.24.0
+```
+
+`mamba` is not on PATH on this machine, which is why every call passes `--conda-frontend conda`.

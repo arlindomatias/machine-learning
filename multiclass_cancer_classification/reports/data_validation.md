@@ -17,6 +17,24 @@ No complete duplicate expression profiles were detected.
 The expression scale requires further investigation before any transformation.
 No gene symbol mapping was available or applied.
 
+> **Note added 2026-12-28, after the repository audit (DAT-003, DAT-004).**
+>
+> **The scale question above is closed: the values are already on a logarithmic scale, and no
+> transformation was applied.** The evidence, all measured on the raw `data.csv`:
+> values span 0 to 20.7788, 14.2 per cent of them are exactly zero, row sums run from 120,970
+> to 145,247, and only 12 of 801 samples hold any value above 20. The same matrix read as raw
+> counts would reach 2^20.7788, about 1.8 million, for a single gene in a row summing to
+> 145,000, which is impossible. For comparison, the `log2(RSEM + 1)` matrix of this
+> repository's TCGA-BRCA project spans 0 to 20.9784 with 14.3 per cent zeros. The inference
+> that the UCI release applied the transform is consistent with the numbers but **was not
+> verified against the source publication**, so it is recorded as a reading of the data, not
+> as a documented property of the dataset.
+>
+> **The last line of this document is out of date.** It described the state before any model
+> ran. All six models have since been trained and scored once on the frozen test partition.
+> The current records are `initial_test_metrics.json`, `extension_test_metrics.json` and
+> `reduction_test_metrics.json` in this folder, and the released tables are in `../results/`.
+
 | Class | Total | Training | Validation | Test |
 | --- | ---: | ---: | ---: | ---: |
 | BRCA | 300 | 210 | 45 | 45 |

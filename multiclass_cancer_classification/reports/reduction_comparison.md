@@ -21,6 +21,12 @@ Result SHA-256: `5d4355207566f9b84624eb6b9bd58e58f02a25fbd7bcc07ce7238ea7b387f9f
 > under 2, the fit returns epoch 31 both times, with identical reconstruction losses and a
 > bit-identical reduced-space scaler. The numbers in the tables are unchanged and are the
 > released ones; they are now reproducible rather than one of three outcomes.
+>
+> **Note added 2026-12-28 (REP-001).** The header above describes the first run. The
+> machine-readable record moved from `../results/reduction_test_metrics.json` to
+> `reduction_test_metrics.json` in this folder, and the result SHA-256 quoted there belongs to
+> that run. A run record carries its own timestamp, so its digest changes on every rerun even
+> when every number in it is identical; read the current one from the file.
 
 ## Findings
 

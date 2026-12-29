@@ -33,11 +33,17 @@ Used by: [`../../brca_tumor_normal_classification/`](../../brca_tumor_normal_cla
 4. Run it:
 
    ```bash
-   conda activate genomic-variants        # Snakemake 9
+   export DATA=/path/to/datasets          # holds <dir>/, read while the Snakefile is parsed
+   conda activate genomic-variants        # Snakemake 9.24.0, see the repository README
    cd <project>
-   snakemake -n --use-conda               # dry-run
-   snakemake --use-conda --cores 2
+   snakemake -n --use-conda --conda-frontend conda    # dry-run
+   snakemake --use-conda --conda-frontend conda --cores 2
    ```
+
+   `DATA` is read at parse time, so a dry-run without it stops with `KeyError: 'DATA'`.
+5. Record the SHA-256 of each raw file under `input.sha256` (and `modules.<name>.sha256`). The `prepare` and
+   `copy_number` rules stop when a file does not match. Without a recorded digest a different release of the
+   same file name is read silently, and the split depends on the input order.
 
 ## Input contract
 

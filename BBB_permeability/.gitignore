@@ -8,3 +8,10 @@
 # Keep record-level exports local pending redistribution review.
 /data/compounds.tsv
 /data/evidence.tsv
+# The other two rule outputs in data/, source_manifest.tsv and feature_dictionary.tsv, are
+# tracked on purpose, against the usual rule that generated files stay out of git. Neither
+# carries an assay outcome or a label. The manifest records one row per retrieval, with the
+# source, version, URL, time, byte count and digest, and for PubChem the identifier that was
+# queried; the dictionary describes the feature columns. Both are the provenance a reader
+# needs to judge the published results without the raw records, and a diff of either shows
+# what changed. Recorded 2026-12-28 after a repository audit (DAT-101).

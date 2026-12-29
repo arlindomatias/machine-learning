@@ -47,3 +47,26 @@ Its initial release check requested a timestamped gate record.
 The gate record is now present.
 The orchestrator released final test evaluation after recheck.
 The reviewed configurations remain frozen.
+
+> **Note added 2026-12-28, after the repository audit (REP-001).** **This document describes
+> the first run.** It is kept as the dated record of that run and is not rewritten. Three
+> things in it no longer resolve:
+>
+> * The machine-readable records moved from `../results/*.json` to `*.json` in this folder,
+>   when the repository was standardized. `../results/` now holds `.tsv` tables only.
+> * The artifact paths `../artifacts/<stage>_2b31dea12a71/...` no longer exist. The artifacts
+>   are written to `../artifacts/<stage>/`.
+> * Every SHA-256 quoted below for a record or a model belongs to that first run and matches
+>   no current file. The current digests are not quoted here on purpose: a run record carries
+>   its own timestamp, so its digest changes on every rerun even when every number in it is
+>   identical. Read them from the JSON files themselves.
+>
+> The frozen split manifest `2b31dea12a714a19607e25945bb99437f8c58aa7a5584ce2b213c6ec3e1cc0e2`
+> is unchanged. The preprocessing bundle is now
+> `d7759b9b3f1cb8986394bddc3164bd9af9ee1baa978f5597b61482ee1465517c`, for the reason given in
+> `preprocessing.md`; its contents were verified bit-identical.
+>
+> The versions at the end of this document are also from the first run. The models were
+> retrained in the conda-forge environment and now use TensorFlow 2.21.0 and Keras 3.15.1,
+> against 2.22.1 and 3.16.0 here. Scikit-learn 1.7.2 is unchanged. The MLP reproduced its
+> released test metrics under both.

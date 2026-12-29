@@ -15,7 +15,8 @@
 source(file.path(snakemake@scriptdir, "00_common.R"))
 
 icfg <- cfg$input
-files <- snakemake@input[setdiff(names(snakemake@input), c("adapter", ""))]
+files <- snakemake@input[setdiff(names(snakemake@input), c("adapter", "common", "helpers", ""))]
+verify_raw_digests(files, icfg$sha256)
 source(inp$adapter)
 d <- load_input(icfg, files, cfg$classes)
 X <- d$X

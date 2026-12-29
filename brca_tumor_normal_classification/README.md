@@ -26,13 +26,32 @@ Broad GDAC Firehose level-3 files (stddata), stored outside the repository in `$
 They are read with the `firehose_rsem` input format. The class comes from the TCGA barcode: sample-type codes `01`–`09`
 are tumors and `10`–`19` are normals. A group is a TCGA participant (patient).
 
+### Provenance of the raw files
+
+| | Expression | Copy-number segments |
+|---|---|---|
+| SHA-256 | `9a87176da671143a4669a4da2e5dd96e2f5d1fda1ca6fef571ecc54d31e0ac35` | `ec2cb80391d8b428ea2ea4fd330fbebfc8f6b5c6d2d5e1a05d01cd323451a982` |
+| Size | 212,145,748 bytes | 17,461,970 bytes |
+| Local file date | 2026-11-14 | 2026-11-14 |
+
+Both digests are in `config.yaml`, under `input.sha256` and `modules.copy_number.sha256`, and the `prepare` and
+`copy_number` rules stop when the file on disk does not match. Every published result was computed from these two
+files. **The stddata release and the download URL were not recorded at the time and are not reconstructed here**;
+the file date above is the modification time of the local copy, which is the only evidence left. Record both for a
+new dataset: the file names carry no release token, and a different Firehose release would otherwise be read
+silently.
+
 ## Usage
 
 ```bash
-conda activate genomic-variants        # Snakemake 9
-snakemake -n --use-conda               # dry-run
-snakemake --use-conda --cores 2
+export DATA=/path/to/datasets          # holds TCGA-BRCA/, read by the workflow at parse time
+conda activate genomic-variants        # Snakemake 9.24.0; see the repository README
+snakemake -n --use-conda --conda-frontend conda    # dry-run
+snakemake --use-conda --conda-frontend conda --cores 2
 ```
+
+`DATA` is not optional: the workflow reads it while Snakemake parses the Snakefile, so even a dry-run stops with
+`KeyError: 'DATA'` without it.
 
 R runs in `../scripts/classification/envs/ml.yaml` (env `ml`), pinned by `ml.linux-64.pin.txt` in the same folder.
 The report uses `envs/report.yaml` there.

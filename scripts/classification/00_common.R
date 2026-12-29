@@ -52,6 +52,27 @@ save_plot <- function(path, plot, ...) {
 
 write_tsv <- function(x, path) fwrite(x, path, sep = "\t")
 
+# Raw inputs live outside the repository, so nothing in git can tell whether the file read
+# today is the file the results came from. A dataset records the digest it was analysed with
+# under `input.sha256` (and `modules.<name>.sha256`); a project that records none is accepted,
+# but then a different release would be read silently.
+verify_raw_digests <- function(files, expected) {
+  files <- files[nzchar(names(files))]
+  for (name in names(files)) {
+    path <- as.character(files[[name]])
+    want <- expected[[name]]
+    if (is.null(want) || !nzchar(want)) {
+      message("No recorded SHA-256 for raw input '", name, "': ", basename(path))
+      next
+    }
+    got <- as.character(tools::sha256sum(path))
+    message("Raw input '", name, "' SHA-256 ", got)
+    if (!identical(got, as.character(want)))
+      stop("Raw input '", name, "' is not the recorded file: measured ", got,
+           ", config ", want, " (", path, ")")
+  }
+}
+
 # --- Input contract ---------------------------------------------------------------
 # The prepare step (01_prepare.R + inputs/<format>.R) is the only dataset-specific step. It writes
 #   data/expression.rds  numeric matrix, samples x features, on the analysis scale (e.g. log2)
