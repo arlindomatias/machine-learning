@@ -766,6 +766,50 @@ Measured consequence: **`text-mining/chemobrain_pubmed/reports/report.html`, pub
 GitHub, prints `/home/arlindo/github/text-mining/...` twice.** The other five publish no
 personal path today. Fixing it means editing another repository, so it is left for the user.
 
+### Stage 7, not executed. Recorded on 2026-12-28 by user decision, for a later session
+
+Stages 1 to 6 are the delivered remediation. Stage 7 is section 6 of the audit report, "Missing
+analyses worth doing", and **none of it is required to publish what is already published**.
+Three of its items were already delivered earlier and are not repeated here: the trivial
+baseline in all three reports (stage 2), the Wilson intervals and error counts (stages 1 and 2),
+and the enrichment split by direction (stage 4).
+
+What is left, with the effort measured against this machine's timings:
+
+| # | Analysis | Project | Estimated cost | Risk |
+|---|---|---|---|---|
+| A | Plate and source-site confounding, measured | brca | about 2 minutes | none, a leaf rule |
+| B | Repeated patient-grouped splits, 20 seeds | brca | about 2 hours | none, separate outputs |
+| C | Composition or purity adjustment | brca | about 1 hour plus decisions | medium, the method is not prescribed |
+| D | Repeated stratified partitions, 30 | multiclass | about 2 hours | none, never replaces the frozen partition |
+| E | Training seeds for the MLP and the autoencoder | multiclass | about 40 minutes | none |
+| F | Learning curves and fewer genes | multiclass | about 1 hour | none, already pending in the project's own CLAUDE.md |
+| G | A second reader for the four BBB files | BBB | — | blocked by the model safety classifier |
+
+- **A** is the only part of SCI-004 still unpublished. Stage 1 wrote the limitation in words;
+  the numbers stayed out. The audit measured them in
+  `agents/statistics-reviewer-brca/checks/sci_design.py`: plate alone gives balanced accuracy
+  0.760, source site alone 0.807, and on the test samples from plates holding both classes, 158
+  tumour and 31 normal, the twelve models keep 0.978 to 0.997. Publishing them turns "it could
+  be technical" into "it was measured and it does not explain the result". A new leaf rule over
+  the saved predictions and the TCGA barcode is enough; nothing refits.
+- **B** repeats the patient-grouped split over 20 seeds and refits the twelve models in each.
+  The statistics reviewer expects the ties to remain.
+- **C** is the open one. The adipose marker score alone reaches 0.9260, measured in stage 2.
+  The audit does not prescribe an adjustment method, so a proposal has to be approved before
+  anything runs.
+- **D** and **E** are items 3 and 4 of the multiclass list. D gives a spread over partitions;
+  E gives a spread over training seeds, which is what the one-sample MLP advantage has never
+  had. With the threads pinned in stage 4, E now measures the seed alone.
+- **F** has been pending in `multiclass_cancer_classification/CLAUDE.md` since before the audit.
+  It is the only regime where the methods could separate here.
+- **G** cannot be delegated: every prompt that describes the BBB project is refused with
+  `[bio]`, a false positive, which is why the four files were written by the orchestrator in the
+  first place. A user-triggered `/code-review ultra` is the available route.
+
+The audit's own "not worth doing" list stands: more models, larger grids, finer pairwise tests,
+label permutation and SHAP. The task is at the ceiling and the validation set saturates.
+
 Two project rules constrain the order and must not be broken:
 `multiclass_cancer_classification/CLAUDE.md` forbids changing any model configuration or
 preprocessing step on the basis of the figures after test evaluation, and
