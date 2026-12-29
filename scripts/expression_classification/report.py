@@ -368,6 +368,169 @@ def baselines(report, tables: dict[str, pd.DataFrame]) -> None:
     )
 
 
+def stability(report, tables: dict[str, pd.DataFrame]) -> None:
+    """Seeds, partitions and smaller regimes. Every number below is read from the tables."""
+    seeds = tables["seed_stability"]
+    partitions = tables["partition_stability"]
+    curve = tables["learning_curve"]
+    test_n = int(seeds["test_samples"].iloc[0])
+    mlp_seeds = seeds.query("model == 'mlp'")
+    auto_seeds = seeds.query("model == 'autoencoder'")
+    released_seed = int(seeds.loc[seeds["released"], "seed"].iloc[0])
+    released_rows = seeds[seeds["released"]].set_index("model")
+
+    counts = partitions.pivot(index="seed", columns="model", values="errors")
+    spread = partitions.groupby("model")["errors"].agg(["min", "median", "max"])
+    paired = (counts["mlp"] - counts["logistic"]) if {"mlp", "logistic"} <= set(counts) else None
+    sizes = curve.query("axis == 'training_fraction'")
+    genes = curve.query("axis == 'n_genes'")
+    smallest = sizes.loc[sizes["train_samples"].idxmin()]
+    fewest = genes.loc[genes["n_features"].idxmin()]
+
+    report.h2("How stable is any of this: seeds, partitions and smaller regimes")
+    report.md(f"""
+        The released numbers come from one partition, and the two TensorFlow pipelines from one
+        training seed. Nothing in the released report says how much either choice is worth.
+        These three analyses say it. **All of them are descriptive**, added on 2026-12-29 after
+        the repository audit: the frozen partition and the frozen preprocessing bundle are read
+        and never replaced, every hyperparameter is the one the released validation records
+        name, and nothing here selected anything.
+
+        **The training seed.** Refitted under {len(mlp_seeds)} seeds on the frozen partitions,
+        the MLP makes {int(mlp_seeds['errors'].min())} to {int(mlp_seeds['errors'].max())}
+        errors of {test_n} and the autoencoder pipeline
+        {int(auto_seeds['errors'].min())} to {int(auto_seeds['errors'].max())}. Seed
+        {released_seed} is the released run: it returns macro F1
+        {released_rows.loc['mlp', 'macro_f1']:.4f} for the MLP and
+        {released_rows.loc['autoencoder', 'macro_f1']:.4f} for the autoencoder, the published
+        values to four decimals, which is the check that this analysis runs the same pipeline.
+        {_released_position(seeds)} The autoencoder's
+        reducer stops anywhere between epoch
+        {min(int(text.split()[-1]) for text in auto_seeds['detail'])} and
+        {max(int(text.split()[-1]) for text in auto_seeds['detail'])} depending on the seed
+        alone. **A one-sample advantage therefore cannot be attributed to an architecture**:
+        the seed moves the result by as much or more.
+
+        **The partition.** Repeated on {partitions['partition'].nunique()} fresh stratified
+        partitions, with preprocessing refitted inside each one, the models make
+        {int(spread['min'].min())} to {int(spread['max'].max())} errors of
+        {int(partitions['test_samples'].median())}.
+        {_paired_sentence(paired)}
+
+        **Smaller regimes.** With {int(smallest['train_samples'])} training samples instead of
+        {int(sizes['train_samples'].max())}, the models still reach macro F1
+        {sizes[sizes['train_samples'] == smallest['train_samples']]['macro_f1'].min():.3f} to
+        {sizes[sizes['train_samples'] == smallest['train_samples']]['macro_f1'].max():.3f}. Only
+        when the selector is cut to {int(fewest['n_features'])} genes do the pipelines separate
+        at all, and even there the span is
+        {genes[genes['n_features'] == fewest['n_features']]['macro_f1'].min():.3f} to
+        {genes[genes['n_features'] == fewest['n_features']]['macro_f1'].max():.3f}. This is the
+        regime the audit expected: with five organs and a thousand genes, the task saturates
+        long before the method matters. {_monotone_sentence(sizes)}
+    """)
+    report.figure(
+        "plots/seed_stability.png",
+        f"Test errors of the two TensorFlow pipelines under {len(mlp_seeds)} training seeds, "
+        f"with the partitions, the preprocessing and every hyperparameter held fixed. "
+        f"Source: `results/seed_stability.tsv`.",
+    )
+    report.figure(
+        "plots/partition_stability.png",
+        f"Test errors on {partitions['partition'].nunique()} fresh stratified partitions. Each "
+        "point is a whole pipeline refitted on that partition, preprocessing included. The "
+        "frozen partition is not among them and keeps every released number. Source: "
+        "`results/partition_stability.tsv`.",
+    )
+    report.figure(
+        "plots/learning_curve.png",
+        "Test macro F1 against training-set size and against the number of genes kept. Both "
+        "axes are logarithmic. The validation partition keeps its frozen membership, because "
+        "here it only provides early stopping. Source: `results/learning_curve.tsv`.",
+    )
+    report.table(
+        spread.reset_index().rename(
+            columns={"model": "Model", "min": "Fewest errors", "median": "Median",
+                     "max": "Most errors"}
+        ),
+        f"Errors over {partitions['partition'].nunique()} partitions, by model. "
+        "Source: `results/partition_stability.tsv`.",
+    )
+    report.table(
+        seeds.rename(
+            columns={"model": "Pipeline", "seed": "Seed", "released": "Released run",
+                     "detail": "Detail",
+                     "macro_f1": "Macro F1", "accuracy": "Accuracy", "errors": "Errors",
+                     "test_samples": "Test samples"}
+        ),
+        "Every seed, with the epoch each fit stopped at. Source: `results/seed_stability.tsv`.",
+        collapsed=True,
+    )
+    report.table(
+        curve.rename(
+            columns={"axis": "Axis", "value": "Value", "model": "Model",
+                     "train_samples": "Training samples", "n_features": "Genes",
+                     "macro_f1": "Macro F1", "accuracy": "Accuracy", "errors": "Errors",
+                     "test_samples": "Test samples"}
+        ),
+        "Every regime of the learning curve. Source: `results/learning_curve.tsv`.",
+        collapsed=True,
+    )
+
+
+def _released_position(seeds: pd.DataFrame) -> str:
+    """Where the released seed falls inside the range its own pipeline spans."""
+    worst = [
+        MODEL_NAMES.get(name, name)
+        for name, rows in seeds.groupby("model")
+        if rows.loc[rows["released"], "errors"].iloc[0] == rows["errors"].max()
+        and rows["errors"].min() < rows["errors"].max()
+    ]
+    if not worst:
+        return ""
+    return (
+        f"The released run is the worst seed of the set for {', '.join(sorted(worst))}, which "
+        f"is luck of the draw in the unfavourable direction and not a flaw: no seed was chosen."
+    )
+
+
+def _monotone_sentence(sizes: pd.DataFrame) -> str:
+    """Name the models that do not peak at the full training set, if there are any."""
+    largest = int(sizes["train_samples"].max())
+    smaller = sizes[sizes["train_samples"] < largest]
+    full = sizes[sizes["train_samples"] == largest].set_index("model")["macro_f1"]
+    # Strictly higher, not merely tied: a tie means the curve is flat, which is the ordinary
+    # reading of a saturated task and not evidence of noise.
+    beats = smaller[smaller["macro_f1"] > smaller["model"].map(full)]
+    if beats.empty:
+        return "No model scores higher on a smaller training set than on the full one."
+    peaks = beats.loc[beats.groupby("model")["macro_f1"].idxmax()]
+    names = ", ".join(
+        f"{MODEL_NAMES.get(row.model, row.model)} on {int(row.train_samples)}"
+        for row in peaks.itertuples()
+    )
+    return (
+        f"Nor is any of it monotone. These score higher on a smaller training set than on all "
+        f"{largest} samples: {names}. A curve that falls when data is added is measuring noise "
+        f"of the same size as every difference the released comparison reports."
+    )
+
+
+def _paired_sentence(paired) -> str:
+    """The MLP minus logistic error difference over the repeated partitions, in words."""
+    if paired is None:
+        return ""
+    better = int((paired < 0).sum())
+    equal = int((paired == 0).sum())
+    worse = int((paired > 0).sum())
+    return (
+        f"The confirmatory contrast, which the frozen partition could not resolve, now has a "
+        f"distribution: the MLP makes fewer errors than logistic regression on **{better}** of "
+        f"those partitions, the same number on **{equal}** and more on **{worse}**, a mean "
+        f"difference of {paired.mean():+.2f} samples. That is the sampling variation the "
+        f"released single-partition comparison never had."
+    )
+
+
 def limits(report, tables: dict[str, pd.DataFrame]) -> None:
     candidates = tables["validation_candidates"]
     ties = candidates.query("validation_macro_f1 == 1.0")
@@ -412,6 +575,12 @@ def limits(report, tables: dict[str, pd.DataFrame]) -> None:
         reduced-space scaler. The published value is what those runs give. The guarantee covers
         the thread count, not the TensorFlow build, and a saved `.keras` archive stores
         modification times, so its digest changes on every rewrite while its contents do not.
+
+        **Reproducible is not the same as stable.** Pinning the threads makes the same seed
+        give the same fit; it does not make the fit independent of the seed. The seed section
+        above refits both TensorFlow pipelines under several seeds and the autoencoder moves
+        between them. The released value is one draw of a reproducible procedure, not a
+        property of the architecture.
     """)
     report.table(
         candidates.query("stage == 'initial'")[
@@ -487,6 +656,7 @@ def render(report, project: Path, manifest: dict, tables, hashes, session) -> No
     exploratory(report, tables)
     across_models(report, tables)
     baselines(report, tables)
+    stability(report, tables)
     limits(report, tables)
     reproducibility(report)
     appendix(report, project, manifest, hashes, session)

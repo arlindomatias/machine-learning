@@ -1,8 +1,8 @@
 {
-  "evaluated_at_utc": "2026-12-29T00:02:53.311757+00:00",
+  "evaluated_at_utc": "2026-12-29T09:27:57.899882+00:00",
   "manifest_sha256": "2b31dea12a714a19607e25945bb99437f8c58aa7a5584ce2b213c6ec3e1cc0e2",
   "preprocessing_sha256": "d7759b9b3f1cb8986394bddc3164bd9af9ee1baa978f5597b61482ee1465517c",
-  "validation_record_sha256": "b9805378371280b46ce40c4c6bd2745f2aca5119910ccf6314127c2c161b5058",
+  "validation_record_sha256": "60a447a36ce21416739955f344fefe633af8c39d20357c8cfaddeabc6776654a",
   "model_sha256": {
     "pca": "fb23c1b669b0fcc563cdd09c3fbe00132c6ffd415b7248432dd2ece5f87a629f",
     "autoencoder": "51da2619e1a1f1f3efb43a5e9ec516660f6ee979799d0ef7562790d06f618e31"
@@ -12,7 +12,7 @@
     "pca/reducer/reducer.joblib": "15279ea6ddc775ead334fbff9832b61ecac83f614e6145f8b16373caf5730a16",
     "pca/reduced_scaler.joblib": "2fe31b4a8e09b943db052e319b0973806a110d97dfafc6111c0aa38161d316e0",
     "autoencoder/model": "51da2619e1a1f1f3efb43a5e9ec516660f6ee979799d0ef7562790d06f618e31",
-    "autoencoder/reducer/encoder.keras": "1008e12d92938f37ff6cf3186d458f989b91b41de0b094881557994a5c702abd",
+    "autoencoder/reducer/encoder.keras": "e4e4e3469c7b9d6f6f2f8bf8c534055896a3898ad6105a0b076b1af529ba6b55",
     "autoencoder/reducer/metadata.json": "b2e2b22234a7a1e8918597a3963dc38ea48a2b14f85c1847c13883c29a71593d",
     "autoencoder/reduced_scaler.joblib": "be06fafdfb42769a8cd27f5deafe2a07586d9048f524d3139490a353886a8bd9"
   },

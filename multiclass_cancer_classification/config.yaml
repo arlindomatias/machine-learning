@@ -53,6 +53,24 @@ baselines:
   n_genes: 10                                   # highest training variance
   logistic_c: 1
 
+# Stability of the released results, added on 2026-12-29 after the repository audit
+# (SCI-203, SCI-204 and the pending list of this project). Descriptive and additive: the three
+# rules below are leaves that only the report reads, they never rewrite the frozen manifest or
+# the frozen bundle, and they re-select nothing. Every hyperparameter is read from the released
+# validation records, so these analyses measure stability and not tuning.
+stability:
+  seed_stability:                               # item E: the training seed alone
+    seeds: [42, 1, 2, 3, 4, 5, 6, 7, 8, 9]      # 42 is the released run and must reproduce it
+  learning_curve:                               # item F: smaller training sets, fewer genes
+    training_fractions: [0.1, 0.25, 0.5, 0.75, 1.0]
+    gene_counts: [10, 50, 250, 1000]            # 1000 is the released feature count
+    subsample_seed: 7                           # draws the class-stratified training subsets
+    models: [logistic, mlp, svm, forest]
+  partitions:                                   # item D: fresh stratified partitions
+    count: 30
+    seed_start: 1000                            # seeds 1000-1029; 42 stays the frozen split
+    models: [logistic, mlp, svm, forest]
+
 # Hashes recorded when the frozen artifacts were first produced. Every training rule
 # verifies them, so a changed split or preprocessing bundle stops the run.
 # The preprocessing digest changed on 2026-12-28 because joblib stores the class module

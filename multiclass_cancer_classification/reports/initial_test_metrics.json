@@ -1,15 +1,15 @@
 {
-  "evaluated_at_utc": "2026-12-29T00:02:12.476876+00:00",
+  "evaluated_at_utc": "2026-12-29T09:27:41.329424+00:00",
   "manifest_sha256": "2b31dea12a714a19607e25945bb99437f8c58aa7a5584ce2b213c6ec3e1cc0e2",
   "preprocessing_sha256": "d7759b9b3f1cb8986394bddc3164bd9af9ee1baa978f5597b61482ee1465517c",
-  "validation_record_sha256": "42cf68fa8ddf74b09c8b9534eb6f642a0f6adcb888d0e44f90fdc175d783259c",
+  "validation_record_sha256": "407ad6456480272de6b8bef5d3f4f9c6c2c5c61eacfbcd6cb1a5c15e8bbd5eab",
   "model_sha256": {
     "logistic": "7099c1bcc56e515e59df3bd54b7d4110fb8d2a27c49e20bb3b5f7ca8297df986",
-    "mlp": "426ebca3d3f69a7856101dbf228a582a487e22c2e29219370f7f0ae05809b540"
+    "mlp": "eb06f7a0e0fbe193e825d616cc8771ab60b2d841211d0ecef48acd82055f5e8d"
   },
   "artifact_sha256": {
     "logistic/model": "7099c1bcc56e515e59df3bd54b7d4110fb8d2a27c49e20bb3b5f7ca8297df986",
-    "mlp/model": "426ebca3d3f69a7856101dbf228a582a487e22c2e29219370f7f0ae05809b540"
+    "mlp/model": "eb06f7a0e0fbe193e825d616cc8771ab60b2d841211d0ecef48acd82055f5e8d"
   },
   "test_sample_count": 121,
   "class_order": [

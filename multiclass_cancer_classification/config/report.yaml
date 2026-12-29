@@ -1,5 +1,5 @@
 # All paths are relative to multiclass_cancer_classification/.
-date: '2026-12-28'
+date: '2026-12-29'
 inputs:
   renderer:
     - config/report.yaml
@@ -13,6 +13,9 @@ inputs:
     - results/confusion_matrices.tsv
     - results/primary_contrast.tsv
     - results/baseline_comparison.tsv
+    - results/seed_stability.tsv
+    - results/learning_curve.tsv
+    - results/partition_stability.tsv
   figures:
     - plots/model_comparison.png
     - plots/per_class_precision.png
@@ -36,9 +39,15 @@ inputs:
     - plots/pca_scree.png
     - plots/pca_component_loadings.png
     - plots/top_features_variance.png
+    - plots/seed_stability.png
+    - plots/learning_curve.png
+    - plots/partition_stability.png
   figure_code:
     - ../scripts/expression_classification/generate_figures.py
     - ../scripts/expression_classification/evaluate.py
+    - ../scripts/expression_classification/run_seed_stability.py
+    - ../scripts/expression_classification/run_learning_curve.py
+    - ../scripts/expression_classification/run_partition_stability.py
   documentation:
     - README.md
     - reports/agent_contracts.md

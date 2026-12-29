@@ -82,6 +82,7 @@ the figures and the report and retrains nothing:
 | `predict.py` or `evaluation.py` | `evaluate`, `tables`, `figures`, `report` |
 | `training.py` | `train`, and everything after it |
 | `baselines.py` | `baselines`, `report` |
+| `stability.py` | `seed_stability`, `learning_curve`, `partition_stability`, `report` |
 | `config.yaml` | every rule, because every rule reads it |
 
 `envs/multiclass-cancer.yaml` takes every package from conda-forge, so
@@ -143,6 +144,27 @@ better.
 **Batch or site may be confounded with tumour type.** The five types were collected and
 processed by different centres. The dataset carries no batch, plate or site column, and a
 random split cannot separate a technical effect from a biological one.
+
+**What one split and one seed are worth, measured.** Three analyses added on 2026-12-29, all
+descriptive: they read the frozen manifest and bundle, never replace them, and take every
+hyperparameter from the released validation records.
+
+- `results/seed_stability.tsv`, rule `seed_stability`. Refitted under 10 training seeds on the
+  frozen partitions, the MLP makes 0 or 1 errors of 121 and the autoencoder pipeline 1 to 3,
+  its reducer stopping anywhere between epoch 18 and 53. Seed 42 is the released run; it
+  reproduces the published values exactly and is the worst seed of the set for both pipelines.
+  Pinning the TensorFlow threads made the same seed reproducible, not the result independent of
+  the seed.
+- `results/partition_stability.tsv`, rule `partition_stability`. Repeated on 30 fresh
+  stratified partitions with preprocessing refitted inside each, the four non-reduction models
+  make 0 to 2 errors of 121. The MLP beats logistic regression on 5 of the 30, ties on 24 and
+  loses on 1, a mean difference of -0.17 samples. That is the sampling variation the released
+  single-partition comparison never had.
+- `results/learning_curve.tsv`, rule `learning_curve`. With 56 training samples instead of 560
+  the models still reach macro F1 0.972 to 0.993. Only when the selector is cut to 10 genes do
+  they separate at all, and even there the span is 0.911 to 0.960. Nothing is monotone: the MLP
+  and the SVM both score higher on 419 training samples than on all 560, and the MLP is perfect
+  there.
 
 ## Status
 

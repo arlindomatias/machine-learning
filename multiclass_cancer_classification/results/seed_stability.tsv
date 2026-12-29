@@ -1,0 +1,21 @@
+model	seed	released	detail	macro_f1	accuracy	errors	test_samples
+mlp	42	True	26 epochs	0.99292414902171	0.9917355371900827	1	121
+autoencoder	42	True	reducer stopped at epoch 31	0.9727815494246232	0.9752066115702479	3	121
+mlp	1	False	89 epochs	0.99292414902171	0.9917355371900827	1	121
+autoencoder	1	False	reducer stopped at epoch 40	0.986122962341858	0.9834710743801653	2	121
+mlp	2	False	100 epochs	1.0	1.0	0	121
+autoencoder	2	False	reducer stopped at epoch 53	0.986122962341858	0.9834710743801653	2	121
+mlp	3	False	97 epochs	1.0	1.0	0	121
+autoencoder	3	False	reducer stopped at epoch 50	0.99292414902171	0.9917355371900827	1	121
+mlp	4	False	69 epochs	0.99292414902171	0.9917355371900827	1	121
+autoencoder	4	False	reducer stopped at epoch 28	0.986122962341858	0.9834710743801653	2	121
+mlp	5	False	66 epochs	0.99292414902171	0.9917355371900827	1	121
+autoencoder	5	False	reducer stopped at epoch 29	0.986122962341858	0.9834710743801653	2	121
+mlp	6	False	99 epochs	1.0	1.0	0	121
+autoencoder	6	False	reducer stopped at epoch 25	0.9788972243060765	0.9752066115702479	3	121
+mlp	7	False	38 epochs	0.99292414902171	0.9917355371900827	1	121
+autoencoder	7	False	reducer stopped at epoch 18	0.9727815494246232	0.9752066115702479	3	121
+mlp	8	False	85 epochs	1.0	1.0	0	121
+autoencoder	8	False	reducer stopped at epoch 21	0.986122962341858	0.9834710743801653	2	121
+mlp	9	False	83 epochs	1.0	1.0	0	121
+autoencoder	9	False	reducer stopped at epoch 29	0.99292414902171	0.9917355371900827	1	121

@@ -361,7 +361,7 @@
         "keras": "3.15.1",
         "tensorflow_threads": 1
       },
-      "model_sha256": "426ebca3d3f69a7856101dbf228a582a487e22c2e29219370f7f0ae05809b540"
+      "model_sha256": "eb06f7a0e0fbe193e825d616cc8771ab60b2d841211d0ecef48acd82055f5e8d"
     }
   }
 }

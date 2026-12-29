@@ -49,8 +49,13 @@ class TrainingResult:
 
 
 class AutoencoderReducer:
-    def __init__(self, n_components: int = 50):
+    # `seed` seeds the weight initialization and the batch shuffling only. The internal
+    # reconstruction split keeps SEED whatever is passed, so a run with another seed differs
+    # from the released one in training alone and not in the data it sees. The released fit
+    # uses the default, so its artifacts are unchanged.
+    def __init__(self, n_components: int = 50, seed: int = SEED):
         self.n_components = n_components
+        self.seed = seed
 
     @staticmethod
     def _validate_features(features: pd.DataFrame) -> None:
@@ -91,7 +96,7 @@ class AutoencoderReducer:
         )
         values = training_x.to_numpy(dtype=np.float32)
         tf.keras.backend.clear_session()
-        tf.keras.utils.set_random_seed(SEED)
+        tf.keras.utils.set_random_seed(self.seed)
         preliminary, _ = build_autoencoder(training_x.shape[1], self.n_components)
         stopping = tf.keras.callbacks.EarlyStopping(
             monitor="val_loss", patience=12, restore_best_weights=True
@@ -107,7 +112,7 @@ class AutoencoderReducer:
         selected_epoch = int(np.argmin(losses)) + 1
 
         tf.keras.backend.clear_session()
-        tf.keras.utils.set_random_seed(SEED)
+        tf.keras.utils.set_random_seed(self.seed)
         final, encoder = build_autoencoder(training_x.shape[1], self.n_components)
         final_history = final.fit(
             values, values, batch_size=32, epochs=selected_epoch, verbose=0
@@ -157,7 +162,7 @@ class AutoencoderReducer:
             "preliminary_history": self.preliminary_history_,
             "final_history": self.final_history_,
             "versions": self.versions_,
-            "seed": SEED,
+            "seed": self.seed,
             "batch_size": 32,
             "learning_rate": 0.001,
         }
@@ -174,7 +179,7 @@ class AutoencoderReducer:
         _configure_tensorflow(tf)
         directory = Path(directory)
         metadata = json.loads((directory / "metadata.json").read_text(encoding="utf-8"))
-        reducer = cls(metadata["n_components"])
+        reducer = cls(metadata["n_components"], metadata.get("seed", SEED))
         reducer.encoder_ = tf.keras.models.load_model(directory / "encoder.keras")
         reducer.input_columns_ = metadata["input_columns"]
         reducer.internal_train_ids_ = metadata["internal_train_ids"]
@@ -448,7 +453,11 @@ def train_mlp_candidates(
     validation_y: pd.Series,
     *,
     grid: tuple = MLP_LEARNING_RATES,
+    seed: int = SEED,
 ) -> TrainingResult:
+    # `seed` seeds the weight initialization and the batch shuffling. The released run uses
+    # the default, so passing another one changes nothing about the released models; the seed
+    # study (`results/seed_stability.tsv`) is the only caller that does.
     _validate_partitions(train_x, train_y, validation_x, validation_y)
     import tensorflow as tf
 
@@ -461,12 +470,12 @@ def train_mlp_candidates(
         config = {
             "learning_rate": rate, "hidden_units": [256, 128, 64],
             "dropout": [0.4, 0.3], "batch_size": 32, "max_epochs": 100,
-            "patience": 12, "seed": SEED, "input_dim": train_x.shape[1],
+            "patience": 12, "seed": seed, "input_dim": train_x.shape[1],
         }
         record = {"config": config}
         try:
             tf.keras.backend.clear_session()
-            tf.keras.utils.set_random_seed(SEED)
+            tf.keras.utils.set_random_seed(seed)
             model = build_mlp(train_x.shape[1], rate)
             stopping = tf.keras.callbacks.EarlyStopping(
                 monitor="val_loss", patience=12, restore_best_weights=True

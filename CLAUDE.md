@@ -781,9 +781,9 @@ What is left, with the effort measured against this machine's timings:
 | A | ~~Plate and source-site confounding, measured~~ **done, see below** | brca | — | — |
 | B | Repeated patient-grouped splits, 20 seeds | brca | about 2 hours | none, separate outputs |
 | C | Composition or purity adjustment | brca | about 1 hour plus decisions | medium, the method is not prescribed |
-| D | Repeated stratified partitions, 30 | multiclass | about 2 hours | none, never replaces the frozen partition |
-| E | Training seeds for the MLP and the autoencoder | multiclass | about 40 minutes | none |
-| F | Learning curves and fewer genes | multiclass | about 1 hour | none, already pending in the project's own CLAUDE.md |
+| D | ~~Repeated stratified partitions, 30~~ **done, see below** | multiclass | — | — |
+| E | ~~Training seeds for the MLP and the autoencoder~~ **done** | multiclass | — | — |
+| F | ~~Learning curves and fewer genes~~ **done** | multiclass | — | — |
 | G | A second reader for the four BBB files | BBB | — | blocked by the model safety classifier |
 
 - **A** is the only part of SCI-004 still unpublished. Stage 1 wrote the limitation in words;
@@ -836,6 +836,36 @@ pass.
   type, which this cohort cannot separate.
 - The disabled path was tested too: with `modules.design.enabled: false` the section disappears
   and the limitation falls back to saying that nothing here measures it.
+
+**Items D, E and F done on 2026-12-29**, by user decision, immediately after item A. Three new
+leaf rules in the multiclass pipeline, one shared module
+`scripts/expression_classification/stability.py` and three entry points. **All seven released
+`results/*.tsv` and all 22 released figures are byte-identical** and the autoencoder reproduced
+again at epoch 31 and macro F1 0.9728. Tests went from 121 to **126**.
+
+- Nothing is re-selected. Every hyperparameter is read from the released validation records by
+  `released_settings()` and passed as a **one-element grid** to the released training function,
+  so each fit runs the released recipe and the analyses measure stability, not tuning. The
+  only change to released code is an optional `seed` argument on `train_mlp_candidates` and
+  `AutoencoderReducer`, both defaulting to the released 42.
+- **The control passed.** At the released seed and the released regime, the reimplementation
+  returns the released numbers exactly: MLP 1 error and macro F1 0.992924 at 26 epochs,
+  autoencoder 3 errors and 0.972782 at epoch 31, logistic 2 errors, SVM 2, forest 3.
+- **E, the training seed.** Over 10 seeds the MLP makes 0 or 1 errors of 121 and the
+  autoencoder 1 to 3, its reducer stopping between epoch 18 and 53. **The released seed is the
+  worst of the ten for both pipelines.** Pinning the threads in stage 4 made the same seed
+  reproducible; it did not make the result independent of the seed, and the report now says so.
+- **D, the partition.** Over 30 fresh stratified partitions, preprocessing refitted inside
+  each, the four non-reduction models make 0 to 2 errors. The MLP beats logistic regression on
+  5, ties on 24 and loses on 1, mean difference -0.17 samples. That is the distribution the
+  released primary contrast could never have had.
+- **F, smaller regimes.** With 56 training samples instead of 560 the models still reach macro
+  F1 0.972 to 0.993. Only at 10 genes do they separate, 0.911 to 0.960. Nothing is monotone:
+  the MLP and the SVM both score higher on 419 training samples than on all 560.
+- Three figures, redrawn once after review: bars instead of lines, because seeds and partitions
+  have no order and four lines over a three-value axis hide each other; counts printed on every
+  bar, because a zero-error seed draws no bar; integer ticks; and the learning-curve panel
+  states what one test error is worth on its zoomed axis.
 
 Two project rules constrain the order and must not be broken:
 `multiclass_cancer_classification/CLAUDE.md` forbids changing any model configuration or

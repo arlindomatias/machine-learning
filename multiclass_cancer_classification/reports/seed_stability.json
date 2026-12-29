@@ -1,0 +1,268 @@
+{
+  "purpose": "training-seed variability of the two TensorFlow pipelines; descriptive",
+  "manifest_sha256": "2b31dea12a714a19607e25945bb99437f8c58aa7a5584ce2b213c6ec3e1cc0e2",
+  "preprocessing_sha256": "d7759b9b3f1cb8986394bddc3164bd9af9ee1baa978f5597b61482ee1465517c",
+  "settings": {
+    "seeds": [
+      42,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "hyperparameters": {
+    "logistic": {
+      "C": 0.01,
+      "penalty": "l2",
+      "solver": "lbfgs",
+      "max_iter": 2000,
+      "seed": 42
+    },
+    "mlp": {
+      "learning_rate": 0.001,
+      "hidden_units": [
+        256,
+        128,
+        64
+      ],
+      "dropout": [
+        0.4,
+        0.3
+      ],
+      "batch_size": 32,
+      "max_epochs": 100,
+      "patience": 12,
+      "seed": 42,
+      "input_dim": 1000
+    },
+    "svm": {
+      "kernel": "linear",
+      "C": 0.01,
+      "probability": true,
+      "seed": 42
+    },
+    "forest": {
+      "n_estimators": 500,
+      "max_features": "sqrt",
+      "max_depth": 20,
+      "min_samples_leaf": 5,
+      "seed": 42,
+      "n_jobs": 1
+    },
+    "autoencoder": {
+      "C": 0.01,
+      "penalty": "l2",
+      "solver": "lbfgs",
+      "max_iter": 2000,
+      "seed": 42
+    }
+  },
+  "rows": [
+    {
+      "model": "mlp",
+      "seed": 42,
+      "released": true,
+      "detail": "26 epochs",
+      "macro_f1": 0.99292414902171,
+      "accuracy": 0.9917355371900827,
+      "errors": 1,
+      "test_samples": 121
+    },
+    {
+      "model": "autoencoder",
+      "seed": 42,
+      "released": true,
+      "detail": "reducer stopped at epoch 31",
+      "macro_f1": 0.9727815494246232,
+      "accuracy": 0.9752066115702479,
+      "errors": 3,
+      "test_samples": 121
+    },
+    {
+      "model": "mlp",
+      "seed": 1,
+      "released": false,
+      "detail": "89 epochs",
+      "macro_f1": 0.99292414902171,
+      "accuracy": 0.9917355371900827,
+      "errors": 1,
+      "test_samples": 121
+    },
+    {
+      "model": "autoencoder",
+      "seed": 1,
+      "released": false,
+      "detail": "reducer stopped at epoch 40",
+      "macro_f1": 0.986122962341858,
+      "accuracy": 0.9834710743801653,
+      "errors": 2,
+      "test_samples": 121
+    },
+    {
+      "model": "mlp",
+      "seed": 2,
+      "released": false,
+      "detail": "100 epochs",
+      "macro_f1": 1.0,
+      "accuracy": 1.0,
+      "errors": 0,
+      "test_samples": 121
+    },
+    {
+      "model": "autoencoder",
+      "seed": 2,
+      "released": false,
+      "detail": "reducer stopped at epoch 53",
+      "macro_f1": 0.986122962341858,
+      "accuracy": 0.9834710743801653,
+      "errors": 2,
+      "test_samples": 121
+    },
+    {
+      "model": "mlp",
+      "seed": 3,
+      "released": false,
+      "detail": "97 epochs",
+      "macro_f1": 1.0,
+      "accuracy": 1.0,
+      "errors": 0,
+      "test_samples": 121
+    },
+    {
+      "model": "autoencoder",
+      "seed": 3,
+      "released": false,
+      "detail": "reducer stopped at epoch 50",
+      "macro_f1": 0.99292414902171,
+      "accuracy": 0.9917355371900827,
+      "errors": 1,
+      "test_samples": 121
+    },
+    {
+      "model": "mlp",
+      "seed": 4,
+      "released": false,
+      "detail": "69 epochs",
+      "macro_f1": 0.99292414902171,
+      "accuracy": 0.9917355371900827,
+      "errors": 1,
+      "test_samples": 121
+    },
+    {
+      "model": "autoencoder",
+      "seed": 4,
+      "released": false,
+      "detail": "reducer stopped at epoch 28",
+      "macro_f1": 0.986122962341858,
+      "accuracy": 0.9834710743801653,
+      "errors": 2,
+      "test_samples": 121
+    },
+    {
+      "model": "mlp",
+      "seed": 5,
+      "released": false,
+      "detail": "66 epochs",
+      "macro_f1": 0.99292414902171,
+      "accuracy": 0.9917355371900827,
+      "errors": 1,
+      "test_samples": 121
+    },
+    {
+      "model": "autoencoder",
+      "seed": 5,
+      "released": false,
+      "detail": "reducer stopped at epoch 29",
+      "macro_f1": 0.986122962341858,
+      "accuracy": 0.9834710743801653,
+      "errors": 2,
+      "test_samples": 121
+    },
+    {
+      "model": "mlp",
+      "seed": 6,
+      "released": false,
+      "detail": "99 epochs",
+      "macro_f1": 1.0,
+      "accuracy": 1.0,
+      "errors": 0,
+      "test_samples": 121
+    },
+    {
+      "model": "autoencoder",
+      "seed": 6,
+      "released": false,
+      "detail": "reducer stopped at epoch 25",
+      "macro_f1": 0.9788972243060765,
+      "accuracy": 0.9752066115702479,
+      "errors": 3,
+      "test_samples": 121
+    },
+    {
+      "model": "mlp",
+      "seed": 7,
+      "released": false,
+      "detail": "38 epochs",
+      "macro_f1": 0.99292414902171,
+      "accuracy": 0.9917355371900827,
+      "errors": 1,
+      "test_samples": 121
+    },
+    {
+      "model": "autoencoder",
+      "seed": 7,
+      "released": false,
+      "detail": "reducer stopped at epoch 18",
+      "macro_f1": 0.9727815494246232,
+      "accuracy": 0.9752066115702479,
+      "errors": 3,
+      "test_samples": 121
+    },
+    {
+      "model": "mlp",
+      "seed": 8,
+      "released": false,
+      "detail": "85 epochs",
+      "macro_f1": 1.0,
+      "accuracy": 1.0,
+      "errors": 0,
+      "test_samples": 121
+    },
+    {
+      "model": "autoencoder",
+      "seed": 8,
+      "released": false,
+      "detail": "reducer stopped at epoch 21",
+      "macro_f1": 0.986122962341858,
+      "accuracy": 0.9834710743801653,
+      "errors": 2,
+      "test_samples": 121
+    },
+    {
+      "model": "mlp",
+      "seed": 9,
+      "released": false,
+      "detail": "83 epochs",
+      "macro_f1": 1.0,
+      "accuracy": 1.0,
+      "errors": 0,
+      "test_samples": 121
+    },
+    {
+      "model": "autoencoder",
+      "seed": 9,
+      "released": false,
+      "detail": "reducer stopped at epoch 29",
+      "macro_f1": 0.99292414902171,
+      "accuracy": 0.9917355371900827,
+      "errors": 1,
+      "test_samples": 121
+    }
+  ]
+}

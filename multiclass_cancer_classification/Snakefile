@@ -41,6 +41,7 @@ IMPORTS = {
     "project": ["data", "preprocessing"],
     "training": ["data", "models", "preprocessing"],
     "predict": ["models", "preprocessing", "training"],
+    "stability": ["data", "models", "preprocessing", "training"],
 }
 
 
@@ -67,6 +68,25 @@ TABLES = [
 # Descriptive, produced after the test release. Deliberately not in MODULES: a baseline
 # must never be able to force a retrain of a released model.
 BASELINES = "results/baseline_comparison.tsv"
+
+# Stability analyses, also post-release and also leaves. Each one refits models, but always
+# with the hyperparameters the released records name, and always beside the frozen results
+# rather than in place of them.
+STABILITY = [
+    "results/seed_stability.tsv",
+    "results/learning_curve.tsv",
+    "results/partition_stability.tsv",
+]
+STABILITY_FIGURES = [
+    "plots/seed_stability.png",
+    "plots/learning_curve.png",
+    "plots/partition_stability.png",
+]
+STABILITY_CODE = [
+    f"{SCRIPTS}/run_seed_stability.py",
+    f"{SCRIPTS}/run_learning_curve.py",
+    f"{SCRIPTS}/run_partition_stability.py",
+]
 
 FIGURES = (
     [f"plots/{model}_confusion.png" for model in MODELS]
@@ -201,6 +221,64 @@ rule baselines:
         "python {input.script} --project . > {log} 2>&1"
 
 
+rule seed_stability:
+    input:
+        script=f"{SCRIPTS}/run_seed_stability.py",
+        modules=modules("stability", "project"),
+        config="config.yaml",
+        manifest=MANIFEST,
+        bundle=PREPROCESSING,
+        validation=expand("reports/{stage}_validation.json", stage=STAGES),
+    output:
+        table="results/seed_stability.tsv",
+        record="reports/seed_stability.json",
+        figure="plots/seed_stability.png",
+    log:
+        "logs/seed_stability.log",
+    conda:
+        ENV
+    shell:
+        "python {input.script} --project . > {log} 2>&1"
+
+
+rule learning_curve:
+    input:
+        script=f"{SCRIPTS}/run_learning_curve.py",
+        modules=modules("stability", "project"),
+        config="config.yaml",
+        manifest=MANIFEST,
+        validation=expand("reports/{stage}_validation.json", stage=STAGES),
+    output:
+        table="results/learning_curve.tsv",
+        record="reports/learning_curve.json",
+        figure="plots/learning_curve.png",
+    log:
+        "logs/learning_curve.log",
+    conda:
+        ENV
+    shell:
+        "python {input.script} --project . > {log} 2>&1"
+
+
+rule partition_stability:
+    input:
+        script=f"{SCRIPTS}/run_partition_stability.py",
+        modules=modules("stability", "project"),
+        config="config.yaml",
+        manifest=MANIFEST,
+        validation=expand("reports/{stage}_validation.json", stage=STAGES),
+    output:
+        table="results/partition_stability.tsv",
+        record="reports/partition_stability.json",
+        figure="plots/partition_stability.png",
+    log:
+        "logs/partition_stability.log",
+    conda:
+        ENV
+    shell:
+        "python {input.script} --project . > {log} 2>&1"
+
+
 rule figures:
     input:
         script=f"{SCRIPTS}/generate_figures.py",
@@ -227,9 +305,9 @@ rule report:
         settings="config/report.yaml",
         config="config.yaml",
         workflow="Snakefile",
-        tables=TABLES + [BASELINES],
-        figures=FIGURES,
-        figure_code=[f"{SCRIPTS}/generate_figures.py", f"{SCRIPTS}/evaluate.py"],
+        tables=TABLES + [BASELINES] + STABILITY,
+        figures=FIGURES + STABILITY_FIGURES,
+        figure_code=[f"{SCRIPTS}/generate_figures.py", f"{SCRIPTS}/evaluate.py"] + STABILITY_CODE,
         documentation=[
             "README.md",
             "reports/agent_contracts.md",
