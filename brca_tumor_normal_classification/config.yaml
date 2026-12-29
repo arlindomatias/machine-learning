@@ -176,5 +176,12 @@ modules:
       source_site:
         field: 2
         description: Tissue source site that contributed the sample (TCGA barcode field 2)
+  repeated_splits:          # The comparison repeated on fresh patient-level splits. Added
+                            # 2026-12-29 after the audit: the released numbers come from one
+                            # split, so none of their differences had a sampling distribution.
+                            # Descriptive, a leaf, and the released seed must not appear here.
+    enabled: true
+    n_splits: 20
+    seed_start: 1000        # seeds 1000-1019; the released split keeps seed 33
 
 seed: 33

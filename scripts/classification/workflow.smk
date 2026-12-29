@@ -84,6 +84,7 @@ MODULE_OUTPUTS = {
     "enrichment": ["results/enrichment/reactome.tsv"],
     "copy_number": ["results/copy_number/per_sample.tsv"],
     "design": ["results/design/covariate_confounding.tsv"],
+    "repeated_splits": ["results/repeated_splits/per_split.tsv"],
 }
 
 
@@ -357,6 +358,35 @@ rule baselines:
 
 
 # ------------------------------------------------------------
+# 11: the whole comparison repeated on fresh group-level splits. The slowest rule here, and a
+# leaf like the two above: only the report reads it, and the released split is not among the
+# replicates.
+# ------------------------------------------------------------
+rule repeated_splits:
+    input:
+        expression=rules.prepare.output.expression,
+        samples=rules.prepare.output.samples,
+        features=rules.prepare.output.features,
+        methods=sorted({f"{SCRIPTS}/models/{m['method']}.R" for m in config["models"].values()}),
+        common=COMMON,
+    output:
+        per_split="results/repeated_splits/per_split.tsv",
+        summary="results/repeated_splits/summary.tsv",
+        plot="plots/repeated_splits/balanced_accuracy.png",
+    params:
+        settings={
+            **settings("models", "classes", "split", "evaluation", "group_name", "seed"),
+            **module_settings("repeated_splits"),
+        },
+    conda:
+        ENV
+    log:
+        "logs/repeated_splits.log",
+    script:
+        "11_repeated_splits.R"
+
+
+# ------------------------------------------------------------
 # 10: technical confounding. Reads the saved predictions and the covariates encoded in the
 # sample id; fits nothing. A leaf: only the report reads its outputs, so it can never change
 # a model or a split.
@@ -437,6 +467,7 @@ def report_input(_):
             f"{SCRIPTS}/05_compare_models.R",
             f"{SCRIPTS}/09_baselines.R",
             *([f"{SCRIPTS}/10_design.R"] if enabled("design") else []),
+            *([f"{SCRIPTS}/11_repeated_splits.R"] if enabled("repeated_splits") else []),
             *([f"{SCRIPTS}/06_clustering.R"] if enabled("clustering") else []),
             *([f"{SCRIPTS}/07_enrichment.R"] if enabled("enrichment") else []),
             *([f"{SCRIPTS}/08_copy_number.R"] if enabled("copy_number") else []),
@@ -452,6 +483,10 @@ def report_input(_):
     if enabled("design"):
         d["design_covariates"] = rules.design.output.covariates
         d["design_mixed"] = rules.design.output.mixed
+    if enabled("repeated_splits"):
+        d["repeated_per_split"] = rules.repeated_splits.output.per_split
+        d["repeated_summary"] = rules.repeated_splits.output.summary
+        d["plots"] += [rules.repeated_splits.output.plot]
     return d
 
 

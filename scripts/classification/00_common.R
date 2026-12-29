@@ -190,6 +190,18 @@ average_precision <- function(score, is_pos) {
   sum(diff(c(0, tp / sum(is_pos))) * tp / n_called)
 }
 
+# Group-level train/test split, stratified by whether the group holds a negative-class sample.
+# Every sample of a group falls on the same side. Used by 02_split.R for the released split and
+# by 11_repeated_splits.R for its replicates, so the two cannot drift apart.
+grouped_split <- function(samples, test_fraction, seed) {
+  strata <- samples[, .(has_negative = any(class == cfg$classes$negative)), by = group]
+  set.seed(seed)
+  test_groups <- unlist(lapply(split(strata$group, strata$has_negative), function(g) {
+    sample(g, round(test_fraction * length(g)))
+  }))
+  ifelse(samples$group %in% test_groups, "test", "train")
+}
+
 # Wilson score interval for a proportion x / n.
 wilson_ci <- function(x, n, level = 0.95) {
   if (n == 0) return(c(NA_real_, NA_real_))

@@ -779,7 +779,7 @@ What is left, with the effort measured against this machine's timings:
 | # | Analysis | Project | Estimated cost | Risk |
 |---|---|---|---|---|
 | A | ~~Plate and source-site confounding, measured~~ **done, see below** | brca | — | — |
-| B | Repeated patient-grouped splits, 20 seeds | brca | about 2 hours | none, separate outputs |
+| B | ~~Repeated patient-grouped splits, 20 seeds~~ **done, see below** | brca | — | — |
 | C | Composition or purity adjustment | brca | about 1 hour plus decisions | medium, the method is not prescribed |
 | D | ~~Repeated stratified partitions, 30~~ **done, see below** | multiclass | — | — |
 | E | ~~Training seeds for the MLP and the autoencoder~~ **done** | multiclass | — | — |
@@ -866,6 +866,34 @@ again at epoch 31 and macro F1 0.9728. Tests went from 121 to **126**.
   have no order and four lines over a three-value axis hide each other; counts printed on every
   bar, because a zero-error seed draws no bar; integer ticks; and the learning-curve panel
   states what one test error is worth on its zoomed axis.
+
+**Item B done on 2026-12-29**, by user decision, immediately after D, E and F. A new optional
+module `repeated_splits` in the shared classification workflow: `11_repeated_splits.R` redraws
+the patient-level split 20 times, ranks the genes and refits all 12 models inside each
+replicate, and scores that replicate's own test patients. **All 59 released `results/*.tsv`,
+all 30 released figures and `data/` are byte-identical**, and the replicate table reproduced
+byte-for-byte on a second run. Runtime about 70 minutes.
+
+- `grouped_split()` moved from `02_split.R` into `00_common.R`, so the replicates and the
+  released split are drawn by the same function and cannot drift. That edit touches a file
+  every rule reads, which is why the whole pipeline reran; nothing moved.
+- The rule stops if a replicate seed equals the released seed. The released split keeps seed
+  33; the replicates use 1000 to 1019.
+- **The models cannot be separated.** Over the 20 splits the top balanced accuracy is reached
+  by **8 different models**, most often `svm_radial` (6 splits), `knn_k1` (4) and
+  `rf_balanced` (2). The widest range of a single model is **0.104** (`xgboost`, 0.896 to
+  1.000) and the narrowest 0.009 (`pamr`), while the whole span between model medians is
+  **0.029**, from 0.968 to 0.997. In other words a model varies more across splits than the
+  models differ from one another, which is what the pairwise tests on the released split had
+  already implied without being able to say it.
+- Specificity is 1.000 in **97 of the 240** fits, so a perfect specificity is an ordinary
+  outcome of having 34 normal test samples and not a property of a model. That is SCI-003 and
+  VIS-002 seen from a second direction.
+- The released split is not unusual: 23 of the 240 model-by-split results reach or beat the
+  published 0.998.
+- The report's first limitation bullet is now derived: it names the repeated-split section as
+  the only part of the report with a sampling distribution behind it, and says that every
+  other difference quoted is a difference on one split.
 
 Two project rules constrain the order and must not be broken:
 `multiclass_cancer_classification/CLAUDE.md` forbids changing any model configuration or

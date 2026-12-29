@@ -137,7 +137,7 @@ To support a new format, add `inputs/<format>.R` with `load_input()`. Nothing el
 | `split.test_fraction` | Share of groups in the test set. |
 | `models` | One entry per model: `method`, `n_features` (number of top training-set BSS/WSS features, or `all`) and method options. The options are documented at the top of `models/<method>.R`. |
 | `evaluation` | `ci_level`, `bootstrap`, `log_loss_eps`, `calibration_bins`. |
-| `modules` | `clustering`, `enrichment` (`organism`: a ReactomePA organism), `copy_number` (TCGA Firehose segments only), `design` (`separator` and `covariates`, each a `field` of the sample id and a `description`). Each has `enabled`. Disabled modules are left out of the workflow and the report. |
+| `modules` | `clustering`, `enrichment` (`organism`: a ReactomePA organism), `copy_number` (TCGA Firehose segments only), `design` (`separator` and `covariates`, each a `field` of the sample id and a `description`), `repeated_splits` (`n_splits` and `seed_start`, which must not reach the released `seed`). Each has `enabled`. Disabled modules are left out of the workflow and the report. |
 | `report.sample_columns` | Extra `samples.csv` columns for the sample table in the report. |
 | `seed` | Random seed for every step. |
 
@@ -172,6 +172,7 @@ Editing `config.yaml` therefore reruns exactly the affected rules, and nothing e
 | `split.test_fraction` | `split`, `baselines`, every model, `compare_models`, `report` |
 | `evaluation.bootstrap` | every model, `compare_models`, `report` |
 | `modules.design` | `design`, `report` |
+| `modules.repeated_splits` | `repeated_splits`, `report` |
 | `00_common.R` | every rule |
 
 ## Files
@@ -185,8 +186,9 @@ Editing `config.yaml` therefore reruns exactly the affected rules, and nothing e
 | `03_feature_selection.R` | Full-cohort ranking and heatmap. |
 | `04_classification.R`, `models/` | One model per job. |
 | `05_compare_models.R` | Metrics, bootstrap intervals, pairwise tests, ROC, calibration, misclassified samples. |
-| `06_clustering.R`, `07_enrichment.R`, `08_copy_number.R`, `10_design.R` | Optional modules. |
+| `06_clustering.R`, `07_enrichment.R`, `08_copy_number.R`, `10_design.R`, `11_repeated_splits.R` | Optional modules. |
 | `09_baselines.R` | Descriptive baselines: majority class, best single feature with one threshold, marker scores. Settings in `baselines:`. No rule reads its outputs except the report, so it can never retrigger a model. |
 | `10_design.R` | Technical confounding: each covariate encoded in the sample id used alone as a classifier, and every model rescored on the samples where it cannot help. Reads the saved predictions and fits nothing. A leaf, like `09_baselines.R`. |
+| `11_repeated_splits.R` | The whole comparison on fresh group-level splits: `grouped_split()` from `00_common.R`, the feature ranking and every model, refitted inside each replicate. The slowest rule, and a leaf. The released split is not among the replicates. |
 | `report.py` | HTML report (uses `../html_report.py`). |
 | `envs/` | Conda environments `ml` (R) and `report` (Python), with pin files. |

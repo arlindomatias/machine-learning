@@ -91,6 +91,7 @@ To add a new method, see [`../scripts/classification/README.md`](../scripts/clas
 | `copy_number` | `08_copy_number.R` | `results/copy_number/per_sample.tsv`, `plots/copy_number/fraction_genome_altered.png` |
 | `baselines` | `09_baselines.R` | `results/baselines/{baselines,single_feature_scan,top_single_features}.tsv` |
 | `design` | `10_design.R` | `results/design/{covariate_confounding,mixed_level_models}.tsv` |
+| `repeated_splits` | `11_repeated_splits.R` | `results/repeated_splits/{per_split,summary}.tsv`, `plots/repeated_splits/balanced_accuracy.png` |
 | `session_info`, `report` | `session_info.R`, `report.py` | `reports/sessionInfo.txt`, `reports/report.html` |
 
 Scripts are in `../scripts/classification/`. Rules are defined in its `workflow.smk`. Logs are written to `logs/`.
@@ -123,6 +124,14 @@ Scripts are in `../scripts/classification/`. Rules are defined in its `workflow.
   models keep 0.978 to 0.997, so **the confounding does not explain the result**. A technical difference that
   follows the tissue type itself is not excluded and cannot be here, because every normal is adjacent tissue.
   Added on 2026-12-28 after a repository audit; it reads the saved predictions and refits nothing.
+- **One split is not a result** (`modules.repeated_splits` in `config.yaml`). The published comparison rests on a
+  single patient-level split. The `repeated_splits` rule redraws that split 20 times, ranks the genes and refits
+  all 12 models inside each one, and scores that split's own test patients. Over the 20 splits the top balanced
+  accuracy is reached by 8 different models; the widest range of a single model is 0.104 (xgboost) against a
+  0.029 span between model medians, and specificity is 1.000 in 97 of the 240 fits. **The models cannot be
+  separated on this task**, which is what the pairwise tests on the released split already implied. The released
+  split is not among the replicates and keeps every published number. Added on 2026-12-29 after a repository
+  audit; descriptive, a leaf rule, nothing tuned.
 - **Descriptive steps.** The full-cohort ranking is used only by the heatmap, clustering and enrichment.
 - **Enrichment sensitivity.** The pathway list depends on two choices, and both are published in
   `results/enrichment/reactome_sensitivity.tsv`. Universe: 23 pathways over all 20,531 annotated genes against 13

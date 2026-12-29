@@ -14,12 +14,7 @@ stopifnot(identical(rownames(X), samples$sample_id))
 if ("set" %in% names(samples)) {
   message("Using the predefined split in samples.csv")
 } else {
-  strata <- samples[, .(has_negative = any(class == cfg$classes$negative)), by = group]
-  set.seed(SEED)
-  test_groups <- unlist(lapply(split(strata$group, strata$has_negative), function(g) {
-    sample(g, round(cfg$split$test_fraction * length(g)))
-  }))
-  samples[, set := ifelse(group %in% test_groups, "test", "train")]
+  samples[, set := grouped_split(samples, cfg$split$test_fraction, SEED)]
 }
 print(samples[, .N, by = .(set, class)][order(set, class)])
 fwrite(samples[, .(sample_id, group, class, set)], out$split)

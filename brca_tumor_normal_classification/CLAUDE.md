@@ -270,7 +270,13 @@ Implementation notes:
 
 ### Later methodological improvements
 
-- Repeated, patient-grouped cross-validation (e.g. 5×5) instead of a single 70/30 split, so models can be
-  separated with variability estimates.
-- Performance as a function of `n_features` (5, 10, 20, 50, 100).
+- ~~Repeated, patient-grouped cross-validation (e.g. 5×5) instead of a single 70/30 split, so models can be
+  separated with variability estimates.~~ **Done on 2026-12-29** as stage 7 item B of the audit remediation, as
+  repeated splits rather than cross-validation: the `repeated_splits` rule redraws the patient-level split 20
+  times, refits all 12 models inside each and writes `results/repeated_splits/`. It is descriptive and a leaf,
+  and the released split keeps every published number. The answer is that **the models cannot be separated**:
+  the top place changes with the split and the spread of a single model is wider than the spread between model
+  medians.
+- Performance as a function of `n_features` (5, 10, 20, 50, 100). Done for the multiclass project in the same
+  stage (`learning_curve`); not done here.
 - A harder task on the same data, e.g. PAM50 subtypes among tumors.

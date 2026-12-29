@@ -80,6 +80,8 @@ baseline_scan = read_tsv(inp.baseline_scan)
 reactome = read_tsv(inp.reactome) if enabled("enrichment") else pd.DataFrame()
 enrich_sens = read_tsv(inp.enrichment_sensitivity) if enabled("enrichment") else pd.DataFrame()
 cn = read_tsv(inp.copy_number) if enabled("copy_number") else pd.DataFrame()
+repeated = read_tsv(inp.repeated_per_split) if enabled("repeated_splits") else pd.DataFrame()
+repeated_summary = read_tsv(inp.repeated_summary) if enabled("repeated_splits") else pd.DataFrame()
 design_cov = read_tsv(inp.design_covariates) if enabled("design") else pd.DataFrame()
 design_mixed = read_tsv(inp.design_mixed) if enabled("design") else pd.DataFrame()
 confusion = by_stem(inp.confusion, "_confusion_matrix.tsv")
@@ -361,6 +363,51 @@ separate.
     r.table(design_mixed, "Every model scored again on the test samples whose covariate level "
             "holds both classes. Source: `results/design/mixed_level_models.tsv`.", digits=4)
 
+if enabled("repeated_splits"):
+    n_splits = int(repeated["seed"].nunique())
+    tops = repeated.loc[repeated.groupby("seed")["balanced_accuracy"].idxmax(), "model"]
+    at_top = tops.value_counts()
+    released_best = float(best["balanced_accuracy"])
+    inside = repeated[(repeated["balanced_accuracy"] >= released_best)]
+    spread = repeated_summary.set_index("model")
+    widest = spread["balanced_accuracy_max"] - spread["balanced_accuracy_min"]
+    perfect = int(repeated["specificity"].eq(1).sum())
+    r.h3(f"Does the split decide it? {n_splits} repeated splits")
+    r.md(f"""
+Everything above rests on **one** {GROUP}-level split, so none of its differences has a
+sampling distribution behind it. This repeats the whole comparison on {n_splits} fresh splits
+drawn the same way, ranking the {FEAT}s and fitting all {len(models)} models inside each one.
+It is **descriptive**, added on 2026-12-29 after a repository audit, and the released split is
+not among the replicates: every published number above is untouched.
+
+* The leading model changes with the split. Over {n_splits} splits the top balanced accuracy
+  is reached by {len(at_top)} different models, most often
+  {", ".join(f"**{name}** ({count})" for name, count in at_top.head(3).items())}. No model
+  holds the top place everywhere.
+* Each model moves by itself: the widest range over the splits is
+  {widest.max():.3f} balanced accuracy ({widest.idxmax()}) and the narrowest
+  {widest.min():.3f} ({widest.idxmin()}). Median balanced accuracy runs from
+  {spread["balanced_accuracy_median"].min():.3f} to
+  {spread["balanced_accuracy_median"].max():.3f} across models, a span of
+  {spread["balanced_accuracy_median"].max() - spread["balanced_accuracy_median"].min():.3f},
+  which is smaller than the spread of several individual models.
+* The released split is not unusual: {len(inside)} of the {len(repeated)} model-by-split
+  results reach or beat the {released_best:.3f} reported above.
+* Specificity is 1.000 in {perfect} of {len(repeated)} fits. A perfect specificity here is an
+  ordinary outcome of having few {NEG} test samples, not a property of a model.
+
+The reading is that this cohort and this task support a statement about the **task**, not a
+ranking of methods. A difference of one or two test samples on one split does not survive
+being drawn again.
+""")
+    r.figure(f"plots/repeated_splits/balanced_accuracy.png",
+             f"Balanced accuracy of every model on {n_splits} fresh {GROUP}-level splits. One "
+             "point is one split. The box is the median and quartiles over splits. Source: "
+             "`results/repeated_splits/per_split.tsv`.")
+    r.table(repeated_summary, f"Spread of every model over the {n_splits} splits. "
+            "`perfect_specificity_splits` counts the splits where the model made no error on "
+            f"the {NEG} samples. Source: `results/repeated_splits/summary.tsv`.", digits=4)
+
 r.h3("Pairwise comparisons")
 n_pairs = len(pairwise)
 sig_m = int((pairwise["mcnemar_p_holm"] < 0.05).sum())
@@ -571,6 +618,22 @@ if enabled("copy_number"):
              "Tumour types come first, then the two normal ones.")
 
 # ---- Limitations ---------------------------------------------------------------------------------
+# Both bullets below are derived, so a limitation cannot keep claiming something the report
+# has since measured.
+if enabled("repeated_splits"):
+    split_limitation = (
+        f"* Every model, table and figure above comes from one cohort and one "
+        f"{GROUP}-level split, and there is no external validation set. The repeated-split "
+        f"section is the only part of this report with a sampling distribution behind it: it "
+        f"redraws the split {int(repeated['seed'].nunique())} times and shows that the ranking "
+        f"of the models does not survive the redraw. Nothing else here carries that "
+        f"uncertainty, so a difference quoted above is a difference on one split.")
+else:
+    split_limitation = (
+        "* Results come from one cohort and one train/test split. There is no external "
+        "validation set here. No number in this report has a sampling distribution over "
+        "splits or seeds behind it.")
+
 # The confounding bullet carries the measured numbers when the `design` module ran, so the
 # limitation and the section above cannot drift apart.
 if enabled("design"):
@@ -593,8 +656,7 @@ else:
         f"* **Processing batch may be confounded with class.** Nothing here measures it.")
 r.h2("Limitations")
 r.md(f"""
-* Results come from one cohort and one train/test split. There is no external validation set here.
-  No number in this report has a sampling distribution over splits or seeds behind it.
+{split_limitation}
 * The test set has few {NEG} samples. Specificity and NPV depend on few cases. Where a model
   makes no error on them, the bootstrap interval collapses to zero width: that is a property
   of resampling an error-free vector, not evidence of certainty.
@@ -641,6 +703,9 @@ outputs = [
     *([("results/design/covariate_confounding.tsv", "Each processing covariate used alone as a classifier"),
        ("results/design/mixed_level_models.tsv", "Every model on the samples where the covariate cannot help")]
       if enabled("design") else []),
+    *([("results/repeated_splits/per_split.tsv", f"Every model on every repeated {GROUP}-level split"),
+       ("results/repeated_splits/summary.tsv", "Spread of each model over the repeated splits")]
+      if enabled("repeated_splits") else []),
     ("data/models/<model>.rds", "Fitted model objects, not versioned"),
 ]
 r.appendix(outputs, env_files=list(inp.envs), config_files=list(inp.config), session_file=inp.session)
